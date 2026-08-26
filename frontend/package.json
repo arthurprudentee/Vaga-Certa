@@ -1,20 +1,4 @@
 {
-<<<<<<< HEAD
-  "name": "vaga-certa-frontend",
-  "type": "module",
-  "private": true,
-  "scripts": {
-    "build": "nuxt build",
-    "dev": "nuxt dev",
-    "generate": "nuxt generate",
-    "preview": "nuxt preview",
-    "postinstall": "nuxt prepare"
-  },
-  "dependencies": {
-    "nuxt": "^4.5.2",
-    "vue": "^3.5.41",
-    "vue-router": "^5.2.0"
-=======
   "name": "vaga-certa",
   "private": true,
   "version": "0.0.0",
@@ -34,6 +18,5 @@
     "typescript": "~6.0.2",
     "vite": "^8.2.2",
     "vue-tsc": "^3.3.11"
->>>>>>> 30f541dd2dc5cfd444ec9d802842e6935afcfd7d
   }
 }

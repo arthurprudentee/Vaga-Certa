@@ -1,0 +1,18 @@
+services:
+  backend:
+    build:
+      context: ../backend
+      dockerfile: ../devops/backend/Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      NODE_ENV: production
+
+  frontend:
+    build:
+      context: ../frontend
+      dockerfile: ../devops/frontend/Dockerfile
+    ports:
+      - "8080:80"
+    depends_on:
+      - backend
