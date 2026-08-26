@@ -1,4 +1,8 @@
+<<<<<<< HEAD
 name: CI
+=======
+name: CI - Frontend
+>>>>>>> 30f541dd2dc5cfd444ec9d802842e6935afcfd7d
 
 on:
   push:
@@ -9,6 +13,7 @@ on:
       - main
 
 jobs:
+<<<<<<< HEAD
   backend:
     runs-on: ubuntu-latest
     defaults:
@@ -32,6 +37,9 @@ jobs:
         run: npm run build
 
   frontend:
+=======
+  build:
+>>>>>>> 30f541dd2dc5cfd444ec9d802842e6935afcfd7d
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -48,7 +56,11 @@ jobs:
           cache-dependency-path: frontend/package-lock.json
 
       - name: Instalar dependências
+<<<<<<< HEAD
         run: npm install --legacy-peer-deps
+=======
+        run: npm ci
+>>>>>>> 30f541dd2dc5cfd444ec9d802842e6935afcfd7d
 
       - name: Build
         run: npm run build

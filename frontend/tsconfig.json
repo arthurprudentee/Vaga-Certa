@@ -1,4 +1,5 @@
 {
+<<<<<<< HEAD
   // https://nuxt.com/docs/guide/concepts/typescript
   "files": [],
   "references": [
@@ -14,5 +15,11 @@
     {
       "path": "./.nuxt/tsconfig.node.json"
     }
+=======
+  "files": [],
+  "references": [
+    { "path": "./tsconfig.app.json" },
+    { "path": "./tsconfig.node.json" }
+>>>>>>> 30f541dd2dc5cfd444ec9d802842e6935afcfd7d
   ]
 }
