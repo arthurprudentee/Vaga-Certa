@@ -1,0 +1,63 @@
+Este arquivo foi gerado como resumo textual do projeto.
+
+Resumo geral do projeto Vaga Certa
+
+1. Visão geral
+O projeto é composto por duas aplicações principais:
+- Frontend em Vue.js/Vite
+- Backend em NestJS/Node.js
+
+Além disso, há uma pasta de infraestrutura em devops com arquivos de containerização e Docker Compose.
+
+2. Estrutura principal
+- backend/
+  - Aplicação API em NestJS
+  - Arquivos principais: src/, test/, package.json
+  - Tecnologias: TypeScript, NestJS, Jest
+
+- frontend/
+  - Aplicação web em Vue 3 + Vite
+  - Arquivos principais: app/, src/, public/, package.json
+  - Tecnologias: TypeScript, Vue, Vite
+
+- devops/
+  - docker-compose.yml
+  - backend/Dockerfile
+  - frontend/Dockerfile
+  - src/ (arquivos estáticos do projeto anterior)
+
+3. Docker
+A estrutura atual usa:
+- um Dockerfile para o backend
+- um Dockerfile para o frontend
+- um docker-compose.yml para orquestrar os serviços
+
+Serviços configurados:
+- backend -> porta 3000
+- frontend -> porta 8080
+
+4. Dependências e build
+- Frontend usa Vite, Vue, TypeScript e vue-tsc
+- Backend usa NestJS, TypeScript, Jest, ESLint
+- Ambos compilaram com sucesso após instalação das dependências
+
+5. Estado atual verificado
+Foram validados:
+- instalação das dependências
+- build do frontend
+- build do backend
+- compose com imagens Docker configuradas
+- containers subindo com sucesso
+
+6. Observações
+- O projeto está em boa estrutura para desenvolvimento local e containerização
+- Há um arquivo Dockerfile vazio anteriormente removido
+- O ambiente atual está funcional para desenvolvimento local via Docker
+
+7. Próximo passo recomendado
+- Preparar variáveis de ambiente (.env)
+- Adicionar banco de dados, se necessário
+- Definir deploy em ambiente real
+
+---
+Documento gerado em 2026-09-01

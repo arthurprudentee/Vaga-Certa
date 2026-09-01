@@ -1,5 +1,6 @@
 services:
   backend:
+    image: vaga-certa-backend:latest
     build:
       context: ../backend
       dockerfile: ../devops/backend/Dockerfile
@@ -9,6 +10,7 @@ services:
       NODE_ENV: production
 
   frontend:
+    image: vaga-certa-frontend:latest
     build:
       context: ../frontend
       dockerfile: ../devops/frontend/Dockerfile
