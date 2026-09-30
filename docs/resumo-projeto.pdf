@@ -1,63 +1,124 @@
-Este arquivo foi gerado como resumo textual do projeto.
+%PDF-1.4
+%���� ReportLab Generated PDF document (opensource)
+1 0 obj
+<<
+/F1 2 0 R /F2 3 0 R /F3 4 0 R /F4 5 0 R
+>>
+endobj
+2 0 obj
+<<
+/BaseFont /Helvetica /Encoding /WinAnsiEncoding /Name /F1 /Subtype /Type1 /Type /Font
+>>
+endobj
+3 0 obj
+<<
+/BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding /Name /F2 /Subtype /Type1 /Type /Font
+>>
+endobj
+4 0 obj
+<<
+/BaseFont /Courier /Encoding /WinAnsiEncoding /Name /F3 /Subtype /Type1 /Type /Font
+>>
+endobj
+5 0 obj
+<<
+/BaseFont /ZapfDingbats /Name /F4 /Subtype /Type1 /Type /Font
+>>
+endobj
+6 0 obj
+<<
+/Contents 12 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 11 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-Resumo geral do projeto Vaga Certa
+>> 
+  /Type /Page
+>>
+endobj
+7 0 obj
+<<
+/Contents 13 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 11 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-1. Visão geral
-O projeto é composto por duas aplicações principais:
-- Frontend em Vue.js/Vite
-- Backend em NestJS/Node.js
+>> 
+  /Type /Page
+>>
+endobj
+8 0 obj
+<<
+/Contents 14 0 R /MediaBox [ 0 0 595.2756 841.8898 ] /Parent 11 0 R /Resources <<
+/Font 1 0 R /ProcSet [ /PDF /Text /ImageB /ImageC /ImageI ]
+>> /Rotate 0 /Trans <<
 
-Além disso, há uma pasta de infraestrutura em devops com arquivos de containerização e Docker Compose.
+>> 
+  /Type /Page
+>>
+endobj
+9 0 obj
+<<
+/PageMode /UseNone /Pages 11 0 R /Type /Catalog
+>>
+endobj
+10 0 obj
+<<
+/Author (\(anonymous\)) /CreationDate (D:20260922194958-03'00') /Creator (\(unspecified\)) /Keywords () /ModDate (D:20260922194958-03'00') /Producer (ReportLab PDF Library - \(opensource\)) 
+  /Subject (\(unspecified\)) /Title (Vaga Certa - Resumo do Projeto) /Trapped /False
+>>
+endobj
+11 0 obj
+<<
+/Count 3 /Kids [ 6 0 R 7 0 R 8 0 R ] /Type /Pages
+>>
+endobj
+12 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2434
+>>
+stream
+Gatm<bBDVu&Dd46AgoYs`J6u]m4(i$T&c\AR]'A'"-\h(PU'p+m%e"G4!7(VQ>F*SNdNC/!+tX-k&C]g>^S[*5KSb2?ISh[8"NNB/U7_:60i`:[6D2_oBaUJG(Rg0Bc/NDD\]CY%C;)X@c5Z4mqR%NOkrXP3emp3I%u8m^E[[]3O.a94IadcZe,S1-*'M*e+sHSJ"Y!L$K1^^T-K^=h?_RuZ,__bUWs_?Z$MehrDbqJI?\lDCJ"cP\uFD\XTYJhb"@/GNM_^(052daJS-_Co!uB$qlV%6+<O)7qbFBi<(qL<ns4cIIij/'/'O<L(1HQ_+^hmGdAI617I`d;)of,n/,WE6"tO^\oAIFUEUS0kZ1n1?F6Ks12o-]b`jkB223Efl3:>hJG='l$krPEV-tn%L5njf8G?M=h54%k7Zp/?["JJ>&::7)@R1$Tif2N(s_@GbV+\X2SNC]9d6nXBef/OgoM^,381J;i;<'$5UlkXX-$bDUb)CB<uleX=^6-UZTEX,#JG-Y*6'WIJOK%Ho0F7.D%/1G_DTK<K1V5]++Ofil%;#f05\7l,B0[`GA5E\lRgh^et?&Rc^=etb2mt)G8^ARJ4F+2NS)K"/.0]`!M;._9Y`l56)#^cam#>.p?X3:@\IWgiMKrb9(OKpkoGp'uWWTLDXH@Dcm^UKWF4!mZ&k,oW=@I`^"U,="i?2)ppXRC=OUM*hn?''1;<;6)!n+C`7V(>#/!_[8g:;NIJ,<n,nCTT?pQ'l=H"Z<=H:,1;0dB5rb):MXRg+c8P]l$i9ZKl6FiO1=387a7cWAL=V\`72?@o@T?8WG^-"tEWK_E"#1@5Q8mkN/Z2d+,iS8VA"&TKWZjYmeW`@MM@P'[Zes5U_HSl6>l4dM'5`fF#[iK+U0H(_N*C;b4ScW<8$KV5^:tZrjoe_)LO;BDJCGo!s>-"oP+Pg.RnM7:F(b310"U[*PXF:B0h`IN\kBA!p,I^E[LNI[WCQbgtZDq'i:Bfkes+CJ5iGca;irZmnc3:a$l9nT-3.j5@HpFf"9u*0:'p7H;Ii/Mb&34F]('V.S7hU2s99q-5]cb26\EI8Hca:fXF_d]$kd]m7&%Fn0r$Hf4&;Pe#h*[$apK+AEmaKJ-M=FmgS&6X.6rT.M.g?N0NMQ'8,D94&6X2hi#+oWrC7)d<oU.?>VXiWiU!YSic!(bsarqbj6?d'^ZLqHhet6(Lc<2s$C)80B15r$+_LEghXKIE39o=ZX)ggIseV\KtME`(.7t4@3n0="UIWPoS9$2-279eREi9kr,iJ1RML^H\58TSt0qL:79a?clP\O\tr#o4i1(/!q_Sb_4D5)3<D"$22"TaNc1>YSF=Qdb&ULEA1\p<G'q2#8c"0Jb-)GZ5bI0>JNJn1UMTb23-]3EVu19X0u9"t>_a1pc^?^J-GF!HHU2N)Z4o:X@N`@>9R9)q;7X-8:e[m_1t;r7Vn-Tm/KURti](gZ_pD;hQ'Eo1?=:\k=oo!qg^f^^9'-,4j.4)Yo'<Qe\+F#-HY$PTY[O1bZeFn&W$)iq[1bbFKHt>Id%0M&XG"iMn4$Z)#)\Q[.c]a+qk+i[CKc0L^g_f>HaapA.uV.R0%ZggN189KQ:-X#hb;*Q6?S+DH^o/XeX1RG/i*^.k$?Kh;Bf.e%D9P72BB-ZJN,k6VCUQor,<C7(GDC]1&4NY06acgFa!^+U.[n"`tmWGo(k4gq)bn#=Y3[W&+XEpU(KW2NM;VG(Q8;GQ5d[c@a10n:Fj`-Xh>p/UIMd4djj^)FgdT-TejA\@cZ"c;D/BIPoGJT*IlXd['WWr1OIO?W7Ig4'XmDEmjF>0)d[Sb0R)LAN1T,Pm#*=bHFjA^9;/[STk;sM:)1BAln#%s,2Zb\Q!@Zl80-:8U>-NaZ'iX8O37?]QDND^oa--eH9iW&fec<%VqbkXI6`kD`V>^cdkNSfWHR=^].l6'*dp%i@_AbEO<XG55Q5s5WHU_$jSRTi+lDPnQTb;coW^J]3*Pm'+QV3h#,?VKaY]I%W1Q<^N@$@E-]f7A$&lG%0+9pd0ns,`A,,)8`oeqF=AYSS_%mNomdCE>r6"R5!Z"5K^Z+a42W"3*>D`@5#JC[kh(k/rRYCUAD$s$AmY3lW)qngI&,O\7[^DTjA7"S_2RS/q<p]Y+<`ch^lH]fH?4`Vo8]H#@>+kt6n8_Vl\#m:cb61Ot.s1kXopkJ8$l^ueRr=_jd5EJTkBnk7^4d%Gl[5lI4JQFfnK;:[]OQbs8(uO@:=jr3bcR1b=JD,Rh:k$lQ'34QTi)Ec4L9.*];<-C^B@br*9TtsMZXs]nqh*VD.6,Va!44s1LE9[M;iO<bW3:U1Fp%_@-AEr,lkk6)#4/%(%=QpX8#"Q(A>&>pCI.RY6SV_g"U1)ohB5cRBiVp&9@s$W*=>XPH2g%R^iMXSc\:'M['CD?4,'4^Y;74QN~>endstream
+endobj
+13 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 2554
+>>
+stream
+GauHMgN)%.&q0LUi6Cho9_0Ib]U,Wl3SD[.b\WG>G$jkCPE63.,T)VBSGE"E%:3PdTq"e&W^J$2U72DDVb])YZgi%Z^Ic`'cYI^sb$g=Rem%:<X;+t>_HsCk5+Xdjarn"&^i`csXK3NS@bc]@guf)MXXp*HF1U2*gWbI2D.oE"hQ]MDMBlsqT'rSIWJ2-,DriFV<KcI<8huFc6tn5fSr9<YCpVcPHd4UO"I=f0nmKQhFfP[Em+oi$2o!)^>Z_eYIF$J/Oje7=3T@Of5NTBgch[O6@O83m?EmJF_7W_N\Q?TZU%^;S'bd[JAVTXY=k+^/3>ROQDEZkJ5:!Bj$XS\l5Ig^FaM"U@[?L7g+j/%5gUM,,9_nus<-[mYj0AY3*DUhRE`anKCf.u;ElW5dL5im3c!J&.c"(-mJtSmtVa6/FbAmJ?@Y*]<:pFh$MVJrQgc2UQQs%-@!!Hp<mY`9tEZE8G]msAi;OkPr-gXEsDFkBZ>@PRPfQNYt#HQ2]n4gM*gTFS`gLBej92,,l/>`O)ROC)A4#uAXKjG^iMmZ(_Q)U>8'6kisS\VR@g\8`MhH+Ht[#^*N/nr%7eT\Sfrn@_@bnqE9^X<Df:J-+E3;`HRO5C^-2srVk[@#Wo=Sm.aZP:fUMS0=&TqC%&liHugMVf(!bBaZ&mY5(ZZ"s,0jHK6NHiM+Cq_KbnHoFNV4o0X%cSOAVWK4E64E4V;lut6o:WMiUL@'!:AB"(U&>kWt>kJbd`Q87cq?[;\A-,j"K]DssZ]h6EU9jLc#qGN+'9hhlQAPrP$?KiKn`H9b>PJuG&URLj\_O.EK@$*G=YB=ehf=`u@GoG;pl4&9D<Nu[lshjBE5u!.W*G6DZ1g7k\H3`7o?G5eldFA9HUD<q4ZZ!0XN<K7jV@?t.2&TeSmAgIf0@KUD;!bqFp#2P`"l(mb_3gM\CWnB<bA(qkoF,]]/@_?p;`&BJmUCC<rMMg_aBB8Cbq;&-RY'A@N[N4/e.b\_YTd8#DNKmPU76GHG==WDlR?ued<m:MGC5HVVnOT]&q5CD0n9f1QFtKA>@#HQ_q&BPfDJ/9u>,=V*e;nbZC')XrdCP8dbY`PTZu#`Z^kCGd-W$4BnP+ahkVZI4O8&;Am5L@1LFl\"?On:pB.l!MN$e4W-5i153D=/Udf8U4hj4/RTQZVPV^#Jl8HDIC\(TPg>]c<B(HBn&q39@W)7R1)6>^n3LC)]A^AcoUV;#""c@hhWNAIVU:%u,Rl,j:*qFR'c<R"!rAkHVP<Zuf8tZI1fd2j']2>k@#/dZo1T_T.Kd0bekVYJ[4E6!YNMOpp'*4CP(/c.`X;m#(dF`>cft*KCZC*,(H+dAOaCd3&aO\uA(GW1=Jqu4/#W:kflYj$?;Z^;B'N<;Pt4M<AmiafLM\AR'8a9H44,RW(,D;XK@GT51ZUt9RSBZt'=qW9R7,?2:3`eC:S2`8^W#*S^e%o"?[.q?(Tn7Vr-S>(KU)RNG<Yh<Z5[f,l`*j=[8\L.`#%X@`=4X7Z'@5']3>DUE[Mn_gL``.7*O!ig0\%S=W3HWE8PnkBBFPQ"*JEk!qfneaMJ@mWgHS206I2HG]gl%UNL<iVI)<AeQ4njVbNRN$CJl,?W6XH9as!g,i9/_`7D^n9P/`h*bs.]PVeT&Y.4NaCUN>POgSI-lGPrr$#_:gKc(>"Y+CIK'B&TD*t.h]hQu0IbH`Gb<97)3$E6MUX+Taf7O^TBR>S*tABY"(:INq&)leeJ'#\b>(<7?TEes`a%:NKN1OTXDW4=?&@[s4?;40n'(:jZYSn60,lP%XS_]Og9`87iJs'J:57p&o*gsC)FoKY!9Oe_890L@1J>s;7Po-OI8C>/,KJQ-Sr"9.JM"o>%\ErpV?rh'6N^LZ^Kaj#Z%_&;lOd4u[nd`)Q[7l'.Ye8Qcjj@:2M)a:7PkMKPBV\a["jD8rB7VHgb#s,U5[BdqsHZ1enk7Gnn@1gUZ8<+CSbt*O$ZFpDDliX9UB$h2c[ph>%2`Iqm^/[=qg0FQ@R<'e+hJa,jl-?'7X_M".(Ia\D.7`CrH-.go1=T:1*b7G;*aIDb\Yc.)J'o,\Nb62h\7k4q_O679WI^u>B,_[XjQF-]1TDZD$$e@-=fnQ)R[4279VoHE]+Z_QAIE&h5J&s6B]i-l)4Ar2H_%Z#.p#C8H;&b??1>Ga,?=@?b!rF1hX<Hjn9qOQF0JFKHir_C(K0O(_aYB3!,G\<p!^/V2$]mu:-AXZhtKm&bW-[J00+mqcl3h(UY,Zr1"_mNJkO"*?".t<)5XGjmk&*sOpH,0dEq_P&*3/d_SVd0H",b.c.2^*llos*,GO*n2=?<:'EfdKi6CT7Y=#O_K>;P?"77W;V,9%;jWN!qjE=->LcTF\iKHaZ]RiD.*L7fTT*9o.I:k,+F$NDMHohnPU$@?1(o7BMFdcgGU1RVDZr?Uo7EErF-?@2.aT#kL$"fcUC>dc=o6U0R!0[RH<O0!Rg/KK=Nij&Da.ips/G<HcLo\4^6qM(b&d<PN!1C=sTiBkJ4-UZ#9U8'dl,`T^GKlm!\DtK?4_&.)#D8Yn:]~>endstream
+endobj
+14 0 obj
+<<
+/Filter [ /ASCII85Decode /FlateDecode ] /Length 265
+>>
+stream
+GarW40os1*%#+HRMDkT(g4VA$f961@YoI:bYongZ85mqZr]Y31h13eZ&k2M@q.,2L;bcGs"()hs>!ZlT+/hLAYWJqf\-qu$1ppR,X\i*+/0!'BN4[NraWk"5CVs$.oA4CR2`Z*s,qDXf,0(,tn]gljIJI=O>O`mS;>j?JT:^r*$!<7uZb7;!52bEESHJ)<Ju@+iaLa&b&:055NAqTM4"^n`CBlf4H5[EI-%-2'QNE\4elgj?3nHjH@BZnnE?-8[`!`9J96:~>endstream
+endobj
+xref
+0 15
+0000000000 65535 f 
+0000000061 00000 n 
+0000000122 00000 n 
+0000000229 00000 n 
+0000000341 00000 n 
+0000000446 00000 n 
+0000000529 00000 n 
+0000000734 00000 n 
+0000000939 00000 n 
+0000001144 00000 n 
+0000001213 00000 n 
+0000001511 00000 n 
+0000001583 00000 n 
+0000004109 00000 n 
+0000006755 00000 n 
+trailer
+<<
+/ID 
+[<911c0d9a963b45bed27b96015645f323><911c0d9a963b45bed27b96015645f323>]
+% ReportLab generated PDF document -- digest (opensource)
 
-2. Estrutura principal
-- backend/
-  - Aplicação API em NestJS
-  - Arquivos principais: src/, test/, package.json
-  - Tecnologias: TypeScript, NestJS, Jest
-
-- frontend/
-  - Aplicação web em Vue 3 + Vite
-  - Arquivos principais: app/, src/, public/, package.json
-  - Tecnologias: TypeScript, Vue, Vite
-
-- devops/
-  - docker-compose.yml
-  - backend/Dockerfile
-  - frontend/Dockerfile
-  - src/ (arquivos estáticos do projeto anterior)
-
-3. Docker
-A estrutura atual usa:
-- um Dockerfile para o backend
-- um Dockerfile para o frontend
-- um docker-compose.yml para orquestrar os serviços
-
-Serviços configurados:
-- backend -> porta 3000
-- frontend -> porta 8080
-
-4. Dependências e build
-- Frontend usa Vite, Vue, TypeScript e vue-tsc
-- Backend usa NestJS, TypeScript, Jest, ESLint
-- Ambos compilaram com sucesso após instalação das dependências
-
-5. Estado atual verificado
-Foram validados:
-- instalação das dependências
-- build do frontend
-- build do backend
-- compose com imagens Docker configuradas
-- containers subindo com sucesso
-
-6. Observações
-- O projeto está em boa estrutura para desenvolvimento local e containerização
-- Há um arquivo Dockerfile vazio anteriormente removido
-- O ambiente atual está funcional para desenvolvimento local via Docker
-
-7. Próximo passo recomendado
-- Preparar variáveis de ambiente (.env)
-- Adicionar banco de dados, se necessário
-- Definir deploy em ambiente real
-
----
-Documento gerado em 2026-09-01
+/Info 10 0 R
+/Root 9 0 R
+/Size 15
+>>
+startxref
+7111
+%%EOF

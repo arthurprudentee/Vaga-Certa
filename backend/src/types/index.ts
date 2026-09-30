@@ -18,5 +18,5 @@ export interface RegistroEstacionamento {
   vagaId: string;
   veiculoId: string;
   entrada: string; // ISO date string
-  saida?: string;  // ISO date string
+  saida?: string; // ISO date string
 }
