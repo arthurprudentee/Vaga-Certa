@@ -28,8 +28,19 @@ jobs:
       - name: Instalar dependências
         run: npm ci
 
+      # O build vem antes do lint porque gera o Prisma Client,
+      # cujos tipos o lint precisa para checar src/prisma/db.ts.
       - name: Build
         run: npm run build
+
+      - name: Lint
+        run: npm run lint:check
+
+      - name: Testes unitários
+        run: npm test
+
+      - name: Testes e2e
+        run: npm run test:e2e
 
   frontend:
     runs-on: ubuntu-latest
