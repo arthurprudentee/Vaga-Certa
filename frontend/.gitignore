@@ -1,10 +1,6 @@
-# Build outputs (Vite e Nuxt)
+# Build outputs
 dist
 dist-ssr
-.output
-.data
-.nuxt
-.nitro
 .cache
 
 # Node dependencies
