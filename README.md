@@ -38,8 +38,6 @@ Vaga Certa/
     └── ci.yml            # Build automático de backend e frontend a cada push/PR
 ```
 
-> ⚠️ O frontend ainda contém arquivos de uma tentativa com Nuxt (`app/`, `nuxt.config.ts`, `types/`). A stack definitiva (Vite ou Nuxt) ainda será decidida.
-
 ## 🛠️ Tecnologias
 
 **Frontend**
@@ -97,7 +95,6 @@ O workflow `.github/workflows/ci.yml` builda backend e frontend separadamente a 
 
 ## 🎯 Próximos passos
 
-- [ ] Definir a stack do frontend (Vite ou Nuxt) e remover a outra
 - [ ] Modelar o banco com as entidades reais (vagas, veículos, registros, usuários)
 - [ ] Definir autenticação (admin/porteiro)
 - [ ] Implementar módulos do backend (vagas, veículos, registros)
