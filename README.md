@@ -4,66 +4,46 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 
 ## 🚧 Status
 
-<<<<<<< HEAD
-Em desenvolvimento — infraestrutura inicial de backend e frontend montada. Devops ainda a definir.
-=======
-Em desenvolvimento — infraestrutura inicial do front-end montada. Backend e devops ainda a definir.
->>>>>>> 30f541dd2dc5cfd444ec9d802842e6935afcfd7d
+Em desenvolvimento — infraestrutura inicial de backend e frontend montada. Devops em andamento.
 
 ## 📁 Estrutura do projeto
 
 ```
 Vaga Certa/
-<<<<<<< HEAD
-├── frontend/            # Aplicação web (Nuxt + Vue 3 + TypeScript)
-│   ├── app/
-│   │   ├── app.vue
-│   │   ├── pages/        # Rotas da aplicação (roteamento por arquivo)
+├── frontend/             # Aplicação web (Vite + Vue 3 + TypeScript)
+│   ├── src/
+│   │   ├── App.vue
+│   │   ├── main.ts
 │   │   ├── components/   # Componentes Vue reutilizáveis
 │   │   ├── services/     # Comunicação com a API do backend
+│   │   ├── types/        # Interfaces e tipos TypeScript do domínio
+│   │   ├── styles/       # CSS global e de componentes
 │   │   ├── utils/        # Funções auxiliares
-│   │   └── assets/       # CSS, imagens, ícones etc.
-│   ├── types/            # Interfaces e tipos TypeScript do domínio
-│   ├── nuxt.config.ts
-│   └── package.json
+│   │   └── assets/       # Imagens, ícones etc.
+│   ├── index.html
+│   ├── package.json
+│   └── tsconfig*.json
 ├── backend/              # API (NestJS + Node + TypeScript)
 │   ├── src/
 │   │   ├── main.ts
 │   │   ├── app.module.ts
 │   │   ├── app.controller.ts
 │   │   ├── app.service.ts
-│   │   └── types/         # Interfaces e tipos TypeScript do domínio
+│   │   ├── domain/       # Entidades e tipos do domínio
+│   │   └── prisma/       # Contrato e cliente do banco (Prisma + PostgreSQL)
 │   ├── test/
 │   └── package.json
-├── devops/               # Infraestrutura e containerização (a montar)
+├── devops/               # Dockerfiles e docker-compose
 └── .github/workflows/
-    └── ci.yml             # Build automático de backend e frontend a cada push/PR
-=======
-├── frontend/           # Aplicação web (Vite + Vue + TypeScript)
-│   ├── src/
-│   │   ├── App.vue
-│   │   ├── main.ts
-│   │   ├── components/  # Componentes Vue reutilizáveis
-│   │   ├── services/    # Comunicação com a API/backend (quando existir)
-│   │   ├── types/       # Interfaces e tipos TypeScript do domínio
-│   │   ├── styles/      # CSS global e de componentes
-│   │   ├── utils/       # Funções auxiliares
-│   │   └── assets/      # Imagens, ícones etc.
-│   ├── index.html
-│   ├── package.json
-│   └── tsconfig*.json
-├── backend/            # API/servidor (a definir)
-├── devops/             # Infraestrutura e containerização (a montar)
-└── .github/workflows/  # Pipelines de CI
-    └── ci.yml          # Build automático do frontend a cada push/PR
->>>>>>> 30f541dd2dc5cfd444ec9d802842e6935afcfd7d
+    └── ci.yml            # Build automático de backend e frontend a cada push/PR
 ```
+
+> ⚠️ O frontend ainda contém arquivos de uma tentativa com Nuxt (`app/`, `nuxt.config.ts`, `types/`). A stack definitiva (Vite ou Nuxt) ainda será decidida.
 
 ## 🛠️ Tecnologias
 
 **Frontend**
-<<<<<<< HEAD
-- Nuxt 4
+- Vite
 - Vue 3
 - TypeScript
 
@@ -71,26 +51,19 @@ Vaga Certa/
 - NestJS
 - Node.js
 - TypeScript
-=======
-- Vite
-- Vue 3
-- TypeScript
-- HTML / CSS
-
-**Backend**
-- _A definir_
->>>>>>> 30f541dd2dc5cfd444ec9d802842e6935afcfd7d
+- Prisma ORM + PostgreSQL
 
 **Infraestrutura**
-- _A definir_
+- Docker / Docker Compose
+- GitHub Actions
 
-<<<<<<< HEAD
 ## 📦 Instalação e uso
 
 ### Backend
 
 ```bash
 cd backend
+cp .env.example .env   # ajuste a DATABASE_URL
 npm install
 npm run start:dev
 ```
@@ -99,11 +72,9 @@ npm run start:dev
 
 ```bash
 cd frontend
-npm install --legacy-peer-deps
+npm install
 npm run dev
 ```
-
-> O flag `--legacy-peer-deps` contorna um bug conhecido do npm 10.x na resolução de peer dependencies do Nuxt 4. Sem ele, o `npm install` pode falhar com o erro `Cannot read properties of null (reading 'edgesOut')`.
 
 ### Scripts disponíveis
 
@@ -113,45 +84,25 @@ npm run dev
 - `npm run start:prod` — roda o build de produção
 - `npm run test` — testes unitários
 - `npm run test:e2e` — testes end-to-end
+- `npm run contract:emit` — regenera os arquivos do contrato Prisma
 
 **Frontend**
-=======
-## 📦 Instalação e uso (frontend)
-
-```bash
-cd frontend
-npm install
-npm run dev
-```
-
-### Scripts disponíveis
-
->>>>>>> 30f541dd2dc5cfd444ec9d802842e6935afcfd7d
 - `npm run dev` — ambiente de desenvolvimento
 - `npm run build` — build de produção
 - `npm run preview` — pré-visualização do build
 
 ## 🔄 Integração contínua
 
-<<<<<<< HEAD
-O workflow `.github/workflows/ci.yml` builda backend e frontend separadamente a cada `push` ou `pull request` na branch `main`.
+O workflow `.github/workflows/ci.yml` builda backend e frontend separadamente a cada `push` ou `pull request` na branch `master`.
 
 ## 🎯 Próximos passos
 
-- [ ] Definir modelo de dados e persistência (banco de dados) no backend
+- [ ] Definir a stack do frontend (Vite ou Nuxt) e remover a outra
+- [ ] Modelar o banco com as entidades reais (vagas, veículos, registros, usuários)
 - [ ] Definir autenticação (admin/porteiro)
 - [ ] Implementar módulos do backend (vagas, veículos, registros)
-=======
-O workflow `.github/workflows/ci.yml` instala as dependências e executa o build do frontend a cada `push` ou `pull request` na branch `main`.
-
-## 🎯 Próximos passos
-
-- [ ] Definir escopo e módulos do backend
-- [ ] Definir modelo de dados e persistência
-- [ ] Definir autenticação (admin/porteiro)
->>>>>>> 30f541dd2dc5cfd444ec9d802842e6935afcfd7d
 - [ ] Implementar telas principais do frontend
-- [ ] Montar infraestrutura de devops (containerização, deploy)
+- [ ] Completar a infraestrutura de devops (banco no compose, deploy)
 
 ## 🤝 Contribuindo
 

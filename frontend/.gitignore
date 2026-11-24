@@ -1,29 +1,15 @@
-<<<<<<< HEAD
-# Nuxt dev/build outputs
+# Build outputs (Vite e Nuxt)
+dist
+dist-ssr
 .output
 .data
 .nuxt
 .nitro
 .cache
-dist
 
 # Node dependencies
 node_modules
 
-# Logs
-logs
-*.log
-
-# Misc
-.DS_Store
-.fleet
-.idea
-
-# Local env files
-.env
-.env.*
-!.env.example
-=======
 # Logs
 logs
 *.log
@@ -33,19 +19,20 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
+# Local env files
 *.local
+.env
+.env.*
+!.env.example
 
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json
 .idea
+.fleet
 .DS_Store
 *.suo
 *.ntvs*
 *.njsproj
 *.sln
 *.sw?
->>>>>>> 30f541dd2dc5cfd444ec9d802842e6935afcfd7d
