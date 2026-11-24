@@ -30,7 +30,9 @@ Vaga Certa/
 │   │   ├── app.controller.ts
 │   │   ├── app.service.ts
 │   │   ├── domain/       # Entidades e tipos do domínio
-│   │   └── prisma/       # Contrato e cliente do banco (Prisma + PostgreSQL)
+│   │   └── prisma/       # Cliente do banco (db.ts)
+│   ├── prisma/
+│   │   └── schema.prisma # Modelos do banco (Prisma 7 + PostgreSQL)
 │   ├── test/
 │   └── package.json
 ├── devops/               # Dockerfiles e docker-compose
@@ -49,7 +51,7 @@ Vaga Certa/
 - NestJS
 - Node.js
 - TypeScript
-- Prisma ORM + PostgreSQL
+- Prisma ORM 7 + PostgreSQL
 
 **Infraestrutura**
 - Docker / Docker Compose
@@ -82,7 +84,8 @@ npm run dev
 - `npm run start:prod` — roda o build de produção
 - `npm run test` — testes unitários
 - `npm run test:e2e` — testes end-to-end
-- `npm run contract:emit` — regenera os arquivos do contrato Prisma
+- `npm run prisma:generate` — gera o Prisma Client a partir do schema (o build já roda isso)
+- `npm run prisma:migrate` — cria/aplica migrations no banco (requer `DATABASE_URL`)
 
 **Frontend**
 - `npm run dev` — ambiente de desenvolvimento
