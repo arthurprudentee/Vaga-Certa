@@ -84,6 +84,7 @@ npm run dev
 - `npm run start:prod` — roda o build de produção
 - `npm run test` — testes unitários
 - `npm run test:e2e` — testes end-to-end
+- `npm run lint:check` — lint sem alterar arquivos (usado no CI)
 - `npm run prisma:generate` — gera o Prisma Client a partir do schema (o build já roda isso)
 - `npm run prisma:migrate` — cria/aplica migrations no banco (requer `DATABASE_URL`)
 
@@ -94,7 +95,10 @@ npm run dev
 
 ## 🔄 Integração contínua
 
-O workflow `.github/workflows/ci.yml` builda backend e frontend separadamente a cada `push` ou `pull request` na branch `master`.
+O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na branch `master`:
+
+- **Backend:** build, lint (`npm run lint:check`), testes unitários e e2e
+- **Frontend:** checagem de tipos e build
 
 ## 🎯 Próximos passos
 
