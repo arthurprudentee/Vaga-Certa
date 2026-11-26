@@ -95,7 +95,7 @@ npm run dev
 
 ## 🔄 Integração contínua
 
-O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na branch `master`:
+O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na branch `main`:
 
 - **Backend:** build, lint (`npm run lint:check`), testes unitários e e2e
 - **Frontend:** checagem de tipos e build

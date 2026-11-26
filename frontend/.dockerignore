@@ -1,0 +1,12 @@
+# Não levar para a imagem: dependências locais (serão instaladas no container),
+# builds antigos e segredos.
+node_modules
+dist
+dist-ssr
+.env
+.env.*
+!.env.example
+*.log
+.git
+.vscode
+.idea
