@@ -5,7 +5,9 @@ import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { ClientesModule } from './clientes/clientes.module';
 import { validateEnv } from './config/env.validation';
+import { PrecosModule } from './precos/precos.module';
 import { PrismaModule } from './prisma/prisma.module';
+import { RegistrosModule } from './registros/registros.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { VagasModule } from './vagas/vagas.module';
 import { VeiculosModule } from './veiculos/veiculos.module';
@@ -19,6 +21,8 @@ import { VeiculosModule } from './veiculos/veiculos.module';
     VagasModule,
     ClientesModule,
     VeiculosModule,
+    PrecosModule,
+    RegistrosModule,
   ],
   controllers: [AppController],
   providers: [AppService],

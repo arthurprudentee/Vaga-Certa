@@ -83,3 +83,30 @@ export interface ResumoVagas {
   ocupada: number;
   manutencao: number;
 }
+
+// ---------- Cobrança e registros ----------
+
+/** Preço por tipo de veículo (valores em reais). */
+export interface TabelaPreco {
+  tipo: TipoVeiculo;
+  primeiraHora: number;
+  horaAdicional: number;
+  diariaMaxima: number;
+  toleranciaMinutos: number;
+}
+
+/** Registro com os dados necessários para exibir em tela. */
+export interface RegistroDetalhado extends RegistroEstacionamento {
+  vaga: Pick<Vaga, 'id' | 'numero'>;
+  veiculo: Pick<Veiculo, 'id' | 'placa' | 'tipo' | 'modelo'>;
+  cliente: Pick<Cliente, 'id' | 'nome'>;
+}
+
+/** GET /registros/:id/valor — quanto custaria sair agora. */
+export interface PreviaSaida {
+  registroId: string;
+  entrada: string;
+  saida: string;
+  minutos: number;
+  valor: number;
+}

@@ -123,3 +123,19 @@ model Registro {
   @@index([entrada])
   @@map("registros")
 }
+
+/// Preço por tipo de veículo. Editável pelo administrador via API.
+model TabelaPreco {
+  tipo              TipoVeiculo @id
+  /// Valor da primeira hora (ou fração).
+  primeiraHora      Decimal     @map("primeira_hora") @db.Decimal(10, 2)
+  /// Valor de cada hora adicional (ou fração).
+  horaAdicional     Decimal     @map("hora_adicional") @db.Decimal(10, 2)
+  /// Teto cobrado a cada 24h.
+  diariaMaxima      Decimal     @map("diaria_maxima") @db.Decimal(10, 2)
+  /// Permanência até este tempo não é cobrada.
+  toleranciaMinutos Int         @default(15) @map("tolerancia_minutos")
+  atualizadoEm      DateTime    @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  @@map("tabela_precos")
+}
