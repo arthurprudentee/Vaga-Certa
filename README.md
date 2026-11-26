@@ -34,6 +34,10 @@ Vaga Certa/
 │   │   ├── config/       # Validação das variáveis de ambiente
 │   │   ├── auth/         # Login JWT, guards e decorators (@Publica, @Papeis)
 │   │   ├── usuarios/     # Gestão de usuários (somente admin)
+│   │   ├── vagas/        # Cadastro de vagas
+│   │   ├── clientes/     # Cadastro de clientes
+│   │   ├── veiculos/     # Cadastro de veículos
+│   │   ├── common/       # Validação de CPF/placa, paginação, erros, conversores
 │   │   └── prisma/       # PrismaService (acesso ao banco no Nest)
 │   ├── prisma/
 │   │   ├── schema.prisma # Modelos do banco (Prisma 7 + PostgreSQL)
@@ -102,6 +106,25 @@ Todas as rotas exigem o header `Authorization: Bearer <token>`, exceto as marcad
 | GET | `/api/usuarios/:id` | admin | Detalha um usuário |
 | POST | `/api/usuarios` | admin | `{ nome, email, senha, papel }` — cria usuário |
 | PATCH | `/api/usuarios/:id` | admin | Altera `nome`, `senha`, `papel` e/ou `ativo` (desativar = `{ "ativo": false }`) |
+| GET | `/api/vagas` | logado | Lista vagas (`?status=livre&tipo=carro`) |
+| GET | `/api/vagas/resumo` | logado | Contagem de vagas por status |
+| GET | `/api/vagas/:id` | logado | Detalha uma vaga |
+| POST | `/api/vagas` | admin | `{ numero, tipo, status?, observacoes? }` |
+| PATCH | `/api/vagas/:id` | admin | Altera número, tipo, status (`livre`/`manutencao`) e observações; status e tipo não mudam com a vaga ocupada |
+| DELETE | `/api/vagas/:id` | admin | Exclui vaga sem histórico (com histórico: use manutenção) |
+| GET | `/api/clientes` | logado | Lista paginada; `?busca=` por nome, CPF ou telefone |
+| GET | `/api/clientes/:id` | logado | Detalha o cliente com seus veículos |
+| POST | `/api/clientes` | logado | `{ nome, cpf, telefone, email? }` — CPF e telefone aceitam máscara |
+| PATCH | `/api/clientes/:id` | logado | Altera dados do cliente (`email: null` apaga) |
+| DELETE | `/api/clientes/:id` | admin | Exclui cliente sem veículos |
+| GET | `/api/veiculos` | logado | Lista paginada com o dono; `?busca=` por placa ou modelo, `?clienteId=` |
+| GET | `/api/veiculos/placa/:placa` | logado | Busca exata pela placa (aceita `abc-1d23`) |
+| GET | `/api/veiculos/:id` | logado | Detalha o veículo com o dono |
+| POST | `/api/veiculos` | logado | `{ placa, tipo, clienteId, modelo?, cor? }` |
+| PATCH | `/api/veiculos/:id` | logado | Altera dados ou transfere para outro cliente (`clienteId`) |
+| DELETE | `/api/veiculos/:id` | admin | Exclui veículo sem histórico de registros |
+
+Listagens paginadas aceitam `?pagina=1&porPagina=20` (máx. 100) e respondem `{ itens, total, pagina, porPagina }`.
 
 Exemplo de login:
 
@@ -161,7 +184,8 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 
 - [x] Modelar o banco com as entidades reais (vagas, veículos, clientes, registros, usuários)
 - [x] Autenticação (login JWT, papéis administrador/porteiro, gestão de usuários)
-- [ ] Implementar módulos do backend (vagas, clientes, veículos, registros) e tabela de preços
+- [x] Cadastros de vagas, clientes e veículos
+- [ ] Entrada/saída de veículos e tabela de preços
 - [ ] Implementar telas principais do frontend
 - [ ] Completar a infraestrutura de devops (deploy)
 
