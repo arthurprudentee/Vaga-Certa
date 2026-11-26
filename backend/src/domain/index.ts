@@ -55,3 +55,31 @@ export interface RegistroEstacionamento {
   usuarioEntradaId: string;
   usuarioSaidaId?: string;
 }
+
+// ---------- Respostas compostas da API ----------
+
+/** Resposta de listagens paginadas. */
+export interface Pagina<T> {
+  itens: T[];
+  total: number;
+  pagina: number;
+  porPagina: number;
+}
+
+/** GET /clientes/:id — cliente com seus veículos. */
+export interface ClienteDetalhado extends Cliente {
+  veiculos: Veiculo[];
+}
+
+/** GET /veiculos/:id e /veiculos/placa/:placa — veículo com o dono. */
+export interface VeiculoDetalhado extends Veiculo {
+  cliente: Pick<Cliente, 'id' | 'nome' | 'cpf' | 'telefone'>;
+}
+
+/** GET /vagas/resumo — contagem de vagas por status. */
+export interface ResumoVagas {
+  total: number;
+  livre: number;
+  ocupada: number;
+  manutencao: number;
+}

@@ -1,14 +1,19 @@
 import {
   BadRequestException,
-  ConflictException,
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
 import { hash } from 'bcryptjs';
-import { Prisma } from '../generated/prisma/client';
+import { traduzirErroPrisma } from '../common/erros-prisma';
+import type { Prisma } from '../generated/prisma/client';
 import type { Usuario } from '../domain';
 import { PrismaService } from '../prisma/prisma.service';
 import { AtualizarUsuarioDto, CriarUsuarioDto } from './dto/usuario.dto';
+
+const MENSAGENS = {
+  duplicado: 'Já existe um usuário com este email',
+  naoEncontrado: 'Usuário não encontrado',
+};
 
 // Campos devolvidos pela API — nunca inclui senhaHash.
 const CAMPOS_PUBLICOS = {
@@ -60,7 +65,7 @@ export class UsuariosService {
       });
       return paraApi(usuario);
     } catch (error) {
-      throw this.traduzirErro(error);
+      throw traduzirErroPrisma(error, MENSAGENS);
     }
   }
 
@@ -95,19 +100,7 @@ export class UsuariosService {
       });
       return paraApi(usuario);
     } catch (error) {
-      throw this.traduzirErro(error);
+      throw traduzirErroPrisma(error, MENSAGENS);
     }
-  }
-
-  private traduzirErro(error: unknown): unknown {
-    if (error instanceof Prisma.PrismaClientKnownRequestError) {
-      if (error.code === 'P2002') {
-        return new ConflictException('Já existe um usuário com este email');
-      }
-      if (error.code === 'P2025') {
-        return new NotFoundException('Usuário não encontrado');
-      }
-    }
-    return error;
   }
 }
