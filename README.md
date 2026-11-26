@@ -4,7 +4,7 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 
 ## 🚧 Status
 
-Em desenvolvimento — infraestrutura e banco de dados prontos; API e telas em construção.
+Em desenvolvimento — API completa (autenticação, cadastros, entrada/saída e cobrança); telas do frontend em construção.
 
 ## 📁 Estrutura do projeto
 
@@ -37,6 +37,8 @@ Vaga Certa/
 │   │   ├── vagas/        # Cadastro de vagas
 │   │   ├── clientes/     # Cadastro de clientes
 │   │   ├── veiculos/     # Cadastro de veículos
+│   │   ├── precos/       # Tabela de preços
+│   │   ├── registros/    # Entrada, saída, cancelamento, histórico e cálculo do valor
 │   │   ├── common/       # Validação de CPF/placa, paginação, erros, conversores
 │   │   └── prisma/       # PrismaService (acesso ao banco no Nest)
 │   ├── prisma/
@@ -123,6 +125,14 @@ Todas as rotas exigem o header `Authorization: Bearer <token>`, exceto as marcad
 | POST | `/api/veiculos` | logado | `{ placa, tipo, clienteId, modelo?, cor? }` |
 | PATCH | `/api/veiculos/:id` | logado | Altera dados ou transfere para outro cliente (`clienteId`) |
 | DELETE | `/api/veiculos/:id` | admin | Exclui veículo sem histórico de registros |
+| GET | `/api/precos` | logado | Tabela de preços por tipo de veículo |
+| PUT | `/api/precos/:tipo` | admin | `{ primeiraHora, horaAdicional, diariaMaxima, toleranciaMinutos }` |
+| POST | `/api/registros/entrada` | logado | `{ placa, vagaId }` — ocupa a vaga e abre o registro |
+| GET | `/api/registros/:id/valor` | logado | Prévia: quanto custaria sair agora (não grava) |
+| POST | `/api/registros/:id/saida` | logado | Calcula o valor, finaliza o registro e libera a vaga |
+| POST | `/api/registros/:id/cancelar` | admin | Cancela entrada lançada por engano (libera a vaga sem cobrar) |
+| GET | `/api/registros` | logado | Histórico paginado; `?status=`, `?placa=`, `?vagaId=`, `?clienteId=`, `?de=`, `?ate=` (datas ISO) |
+| GET | `/api/registros/:id` | logado | Detalha um registro |
 
 Listagens paginadas aceitam `?pagina=1&porPagina=20` (máx. 100) e respondem `{ itens, total, pagina, porPagina }`.
 
@@ -161,6 +171,22 @@ npm run dev
 - `npm run build` — build de produção
 - `npm run preview` — pré-visualização do build
 
+## 💰 Regra de cobrança
+
+1. **Tolerância:** permanência até a tolerância (padrão 15 min) não é cobrada.
+2. **Primeira hora** (ou fração) com valor fixo; cada **hora adicional** (ou fração) soma o valor adicional.
+3. **Diária máxima:** cada período de 24h nunca passa do teto.
+4. **Acima de 24h:** cada 24h completas custa uma diária máxima, e o tempo restante é cobrado de novo a partir da primeira hora (sem nova tolerância).
+
+| Tipo | 1ª hora | Hora adicional | Diária máx. | Tolerância |
+|---|---|---|---|---|
+| carro | R$ 10,00 | R$ 5,00 | R$ 50,00 | 15 min |
+| moto | R$ 6,00 | R$ 3,00 | R$ 30,00 | 15 min |
+| van | R$ 15,00 | R$ 7,00 | R$ 70,00 | 15 min |
+| caminhão | R$ 20,00 | R$ 10,00 | R$ 100,00 | 15 min |
+
+Valores iniciais criados pela migration; o administrador altera via `PUT /api/precos/:tipo`. O cálculo está em `backend/src/registros/calculo-preco.ts` (com testes unitários).
+
 ## 🗄️ Modelo de dados
 
 | Tabela | Descrição |
@@ -169,6 +195,7 @@ npm run dev
 | `clientes` | Donos dos veículos (sem login) |
 | `veiculos` | Veículos, cada um pertencente a um cliente |
 | `vagas` | Vagas do estacionamento, com tipo de veículo e status |
+| `tabela_precos` | Preço por tipo de veículo (editável pelo admin) |
 | `registros` | Entradas e saídas; o banco impede dois registros em aberto na mesma vaga ou para o mesmo veículo |
 
 O schema completo está em `backend/prisma/schema.prisma`.
@@ -185,7 +212,7 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 - [x] Modelar o banco com as entidades reais (vagas, veículos, clientes, registros, usuários)
 - [x] Autenticação (login JWT, papéis administrador/porteiro, gestão de usuários)
 - [x] Cadastros de vagas, clientes e veículos
-- [ ] Entrada/saída de veículos e tabela de preços
+- [x] Entrada/saída de veículos e tabela de preços
 - [ ] Implementar telas principais do frontend
 - [ ] Completar a infraestrutura de devops (deploy)
 

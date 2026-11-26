@@ -1,4 +1,8 @@
-import { Injectable, NotFoundException } from '@nestjs/common';
+import {
+  ConflictException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { normalizarPlaca } from '../common/documentos';
 import { traduzirErroPrisma } from '../common/erros-prisma';
 import {
@@ -90,6 +94,18 @@ export class VeiculosService {
   }
 
   async atualizar(id: string, dto: AtualizarVeiculoDto): Promise<Veiculo> {
+    if (dto.tipo !== undefined) {
+      const estacionado = await this.prisma.registro.findFirst({
+        where: { veiculoId: id, status: 'em_aberto' },
+        select: { id: true },
+      });
+      if (estacionado) {
+        throw new ConflictException(
+          'Veículo está estacionado: registre a saída antes de mudar o tipo',
+        );
+      }
+    }
+
     const data: Prisma.VeiculoUncheckedUpdateInput = {};
     if (dto.placa !== undefined) data.placa = dto.placa;
     if (dto.tipo !== undefined) data.tipo = dto.tipo;
