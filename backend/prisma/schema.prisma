@@ -1,34 +1,125 @@
 // Schema do banco (Prisma 7 + PostgreSQL).
-// Após alterar, rode `npm run prisma:generate` (o build já faz isso automaticamente).
-// Os modelos abaixo ainda são os de exemplo — serão substituídos pelas
-// entidades reais (Usuario, Vaga, Veiculo, RegistroEstacionamento) na Etapa 2.
+// Após alterar, rode `npm run prisma:migrate` (cria a migration e regenera o client).
 
 generator client {
-  provider     = "prisma-client"
-  output       = "../src/generated/prisma"
-  moduleFormat = "cjs"
+  provider        = "prisma-client"
+  output          = "../src/generated/prisma"
+  moduleFormat    = "cjs"
+  previewFeatures = ["partialIndexes"]
 }
 
 datasource db {
   provider = "postgresql"
 }
 
-model User {
-  id        Int      @id @default(autoincrement())
-  email     String   @unique
-  username  String?
-  name      String?
-  posts     Post[]
-  createdAt DateTime @default(now()) @db.Timestamptz
-  updatedAt DateTime @updatedAt @db.Timestamptz
+// ---------- Enums ----------
+// Valores em minúsculo para casar com os tipos do domínio (src/domain).
+
+enum PapelUsuario {
+  administrador
+  porteiro
 }
 
-model Post {
-  id        Int      @id @default(autoincrement())
-  title     String
-  content   String?
-  author    User     @relation(fields: [authorId], references: [id])
-  authorId  Int
-  createdAt DateTime @default(now()) @db.Timestamptz
-  updatedAt DateTime @updatedAt @db.Timestamptz
+enum TipoVeiculo {
+  carro
+  moto
+  van
+  caminhao
+}
+
+enum StatusVaga {
+  livre
+  ocupada
+  manutencao
+}
+
+enum StatusRegistro {
+  em_aberto
+  finalizado
+  cancelado
+}
+
+// ---------- Modelos ----------
+
+/// Quem opera o sistema (tem login).
+model Usuario {
+  id           String       @id @default(uuid()) @db.Uuid
+  nome         String
+  email        String       @unique
+  senhaHash    String       @map("senha_hash")
+  papel        PapelUsuario
+  ativo        Boolean      @default(true)
+  criadoEm     DateTime     @default(now()) @map("criado_em") @db.Timestamptz
+  atualizadoEm DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  entradasRegistradas Registro[] @relation("UsuarioEntrada")
+  saidasRegistradas   Registro[] @relation("UsuarioSaida")
+
+  @@map("usuarios")
+}
+
+/// Dono dos veículos (não tem login).
+model Cliente {
+  id           String    @id @default(uuid()) @db.Uuid
+  nome         String
+  cpf          String    @unique @db.Char(11)
+  telefone     String
+  email        String?
+  criadoEm     DateTime  @default(now()) @map("criado_em") @db.Timestamptz
+  atualizadoEm DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  veiculos Veiculo[]
+
+  @@map("clientes")
+}
+
+model Veiculo {
+  id        String      @id @default(uuid()) @db.Uuid
+  placa     String      @unique @db.VarChar(7)
+  modelo    String?
+  cor       String?
+  tipo      TipoVeiculo
+  clienteId String      @map("cliente_id") @db.Uuid
+  criadoEm  DateTime    @default(now()) @map("criado_em") @db.Timestamptz
+
+  cliente   Cliente    @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  registros Registro[]
+
+  @@index([clienteId])
+  @@map("veiculos")
+}
+
+model Vaga {
+  id          String      @id @default(uuid()) @db.Uuid
+  numero      String      @unique
+  tipo        TipoVeiculo
+  status      StatusVaga  @default(livre)
+  observacoes String?
+
+  registros Registro[]
+
+  @@map("vagas")
+}
+
+model Registro {
+  id               String         @id @default(uuid()) @db.Uuid
+  vagaId           String         @map("vaga_id") @db.Uuid
+  veiculoId        String         @map("veiculo_id") @db.Uuid
+  entrada          DateTime       @default(now()) @db.Timestamptz
+  saida            DateTime?      @db.Timestamptz
+  status           StatusRegistro @default(em_aberto)
+  valorCobrado     Decimal?       @map("valor_cobrado") @db.Decimal(10, 2)
+  usuarioEntradaId String         @map("usuario_entrada_id") @db.Uuid
+  usuarioSaidaId   String?        @map("usuario_saida_id") @db.Uuid
+
+  vaga           Vaga     @relation(fields: [vagaId], references: [id], onDelete: Restrict)
+  veiculo        Veiculo  @relation(fields: [veiculoId], references: [id], onDelete: Restrict)
+  usuarioEntrada Usuario  @relation("UsuarioEntrada", fields: [usuarioEntradaId], references: [id], onDelete: Restrict)
+  usuarioSaida   Usuario? @relation("UsuarioSaida", fields: [usuarioSaidaId], references: [id], onDelete: Restrict)
+
+  // Garante no banco: no máximo um registro em aberto por vaga e por veículo.
+  @@unique([vagaId], map: "registros_vaga_em_aberto_key", where: raw("status = 'em_aberto'"))
+  @@unique([veiculoId], map: "registros_veiculo_em_aberto_key", where: raw("status = 'em_aberto'"))
+  @@index([entrada])
+  @@map("registros")
 }

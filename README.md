@@ -4,7 +4,7 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 
 ## 🚧 Status
 
-Em desenvolvimento — infraestrutura inicial de backend e frontend montada. Devops em andamento.
+Em desenvolvimento — infraestrutura e banco de dados prontos; API e telas em construção.
 
 ## 📁 Estrutura do projeto
 
@@ -30,14 +30,17 @@ Vaga Certa/
 │   │   ├── app.controller.ts
 │   │   ├── app.service.ts
 │   │   ├── domain/       # Entidades e tipos do domínio
-│   │   └── prisma/       # Cliente do banco (db.ts)
+│   │   ├── config/       # Validação das variáveis de ambiente
+│   │   └── prisma/       # PrismaService (acesso ao banco no Nest)
 │   ├── prisma/
-│   │   └── schema.prisma # Modelos do banco (Prisma 7 + PostgreSQL)
+│   │   ├── schema.prisma # Modelos do banco (Prisma 7 + PostgreSQL)
+│   │   ├── migrations/   # Histórico de alterações do banco
+│   │   └── seed.ts       # Dados iniciais
 │   ├── test/
 │   └── package.json
 ├── devops/               # Dockerfiles e docker-compose
 └── .github/workflows/
-    └── ci.yml            # Build automático de backend e frontend a cada push/PR
+    └── ci.yml            # Build, lint e testes a cada push/PR
 ```
 
 ## 🛠️ Tecnologias
@@ -59,16 +62,30 @@ Vaga Certa/
 
 ## 📦 Instalação e uso
 
-### Backend
+**Pré-requisitos:** Node.js 22 e Docker Desktop.
+
+### 1. Banco de dados (PostgreSQL via Docker)
+
+```bash
+docker compose -f devops/docker-compose.yml up -d postgres
+```
+
+Sobe um PostgreSQL 17 em `localhost:5432` (usuário, senha e banco: `vagacerta`). Os dados ficam no volume `postgres-data` e sobrevivem a reinicializações. Para parar: `docker compose -f devops/docker-compose.yml stop postgres`.
+
+### 2. Backend
 
 ```bash
 cd backend
-cp .env.example .env   # ajuste a DATABASE_URL
+cp .env.example .env       # os valores padrão já batem com o banco do Docker
 npm install
+npm run prisma:deploy      # cria as tabelas
+npm run prisma:seed        # dados iniciais: admin, 15 vagas e um cliente de exemplo
 npm run start:dev
 ```
 
-### Frontend
+O usuário administrador do seed usa `SEED_ADMIN_EMAIL` / `SEED_ADMIN_SENHA` do `.env`.
+
+### 3. Frontend
 
 ```bash
 cd frontend
@@ -80,33 +97,47 @@ npm run dev
 
 **Backend**
 - `npm run start:dev` — ambiente de desenvolvimento com reload automático
-- `npm run build` — build de produção
+- `npm run build` — build de produção (gera o Prisma Client antes)
 - `npm run start:prod` — roda o build de produção
 - `npm run test` — testes unitários
-- `npm run test:e2e` — testes end-to-end
+- `npm run test:e2e` — testes end-to-end (precisa do banco rodando)
 - `npm run lint:check` — lint sem alterar arquivos (usado no CI)
-- `npm run prisma:generate` — gera o Prisma Client a partir do schema (o build já roda isso)
-- `npm run prisma:migrate` — cria/aplica migrations no banco (requer `DATABASE_URL`)
+- `npm run prisma:migrate` — após alterar o `schema.prisma`: cria e aplica uma nova migration e regenera o client
+- `npm run prisma:deploy` — aplica as migrations existentes (sem criar novas)
+- `npm run prisma:seed` — popula o banco com dados iniciais (pode rodar várias vezes)
+- `npm run prisma:generate` — regenera o Prisma Client
 
 **Frontend**
 - `npm run dev` — ambiente de desenvolvimento
 - `npm run build` — build de produção
 - `npm run preview` — pré-visualização do build
 
+## 🗄️ Modelo de dados
+
+| Tabela | Descrição |
+|---|---|
+| `usuarios` | Quem opera o sistema (administrador ou porteiro), com login |
+| `clientes` | Donos dos veículos (sem login) |
+| `veiculos` | Veículos, cada um pertencente a um cliente |
+| `vagas` | Vagas do estacionamento, com tipo de veículo e status |
+| `registros` | Entradas e saídas; o banco impede dois registros em aberto na mesma vaga ou para o mesmo veículo |
+
+O schema completo está em `backend/prisma/schema.prisma`.
+
 ## 🔄 Integração contínua
 
 O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na branch `main`:
 
-- **Backend:** build, lint (`npm run lint:check`), testes unitários e e2e
+- **Backend:** build, lint, testes unitários, migrations e testes e2e (com um PostgreSQL temporário)
 - **Frontend:** checagem de tipos e build
 
 ## 🎯 Próximos passos
 
-- [ ] Modelar o banco com as entidades reais (vagas, veículos, registros, usuários)
-- [ ] Definir autenticação (admin/porteiro)
-- [ ] Implementar módulos do backend (vagas, veículos, registros)
+- [x] Modelar o banco com as entidades reais (vagas, veículos, clientes, registros, usuários)
+- [ ] Autenticação (login JWT, papéis administrador/porteiro)
+- [ ] Implementar módulos do backend (vagas, clientes, veículos, registros) e tabela de preços
 - [ ] Implementar telas principais do frontend
-- [ ] Completar a infraestrutura de devops (banco no compose, deploy)
+- [ ] Completar a infraestrutura de devops (deploy)
 
 ## 🤝 Contribuindo
 
