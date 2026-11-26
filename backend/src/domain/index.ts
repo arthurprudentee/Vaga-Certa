@@ -1,9 +1,12 @@
-export type PapelUsuario = 'administrador' | 'porteiro' | 'cliente';
-export type StatusVaga = 'livre' | 'ocupada' | 'manutencao';
-export type TipoVaga = 'carro' | 'moto' | 'van' | 'caminhao';
+// Tipos do domínio no formato trafegado pela API (datas como string ISO).
+// Mantenha em sincronia com frontend/src/types/index.ts e com prisma/schema.prisma.
+
+export type PapelUsuario = 'administrador' | 'porteiro';
 export type TipoVeiculo = 'carro' | 'moto' | 'van' | 'caminhao';
+export type StatusVaga = 'livre' | 'ocupada' | 'manutencao';
 export type StatusRegistro = 'em_aberto' | 'finalizado' | 'cancelado';
 
+/** Quem opera o sistema (tem login). */
 export interface Usuario {
   id: string;
   nome: string;
@@ -13,12 +16,14 @@ export interface Usuario {
   criadoEm: string;
 }
 
-export interface Vaga {
+/** Dono dos veículos (não tem login). */
+export interface Cliente {
   id: string;
-  numero: string;
-  status: StatusVaga;
-  tipo: TipoVaga;
-  observacoes?: string;
+  nome: string;
+  cpf: string;
+  telefone: string;
+  email?: string;
+  criadoEm: string;
 }
 
 export interface Veiculo {
@@ -27,6 +32,16 @@ export interface Veiculo {
   modelo?: string;
   cor?: string;
   tipo: TipoVeiculo;
+  clienteId: string;
+}
+
+export interface Vaga {
+  id: string;
+  numero: string;
+  /** Tipo de veículo que a vaga comporta. */
+  tipo: TipoVeiculo;
+  status: StatusVaga;
+  observacoes?: string;
 }
 
 export interface RegistroEstacionamento {
@@ -37,4 +52,6 @@ export interface RegistroEstacionamento {
   saida?: string;
   status: StatusRegistro;
   valorCobrado?: number;
+  usuarioEntradaId: string;
+  usuarioSaidaId?: string;
 }

@@ -1,9 +1,10 @@
-import {
+import type {
+  Cliente,
+  RegistroEstacionamento,
   StatusVaga,
   Usuario,
   Vaga,
   Veiculo,
-  RegistroEstacionamento,
 } from './index';
 
 describe('Domain entities', () => {
@@ -16,6 +17,14 @@ describe('Domain entities', () => {
       email: 'joao@vaga-certa.com',
       papel: 'porteiro',
       ativo: true,
+      criadoEm: '2026-01-01T00:00:00.000Z',
+    };
+
+    const cliente: Cliente = {
+      id: 'c-001',
+      nome: 'Maria Souza',
+      cpf: '52998224725',
+      telefone: '11999999999',
       criadoEm: '2026-01-01T00:00:00.000Z',
     };
 
@@ -33,20 +42,22 @@ describe('Domain entities', () => {
       modelo: 'Toyota Corolla',
       cor: 'prata',
       tipo: 'carro',
+      clienteId: cliente.id,
     };
 
     const registro: RegistroEstacionamento = {
       id: 'r-001',
-      vagaId: 'v-001',
-      veiculoId: 've-001',
+      vagaId: vaga.id,
+      veiculoId: veiculo.id,
       entrada: '2026-01-01T08:00:00.000Z',
       status: 'em_aberto',
+      usuarioEntradaId: usuario.id,
     };
 
     expect(status).toBe('ocupada');
     expect(usuario.papel).toBe('porteiro');
-    expect(vaga.status).toBe('ocupada');
-    expect(veiculo.placa).toBe('ABC1D23');
+    expect(veiculo.clienteId).toBe(cliente.id);
+    expect(vaga.tipo).toBe(veiculo.tipo);
     expect(registro.status).toBe('em_aberto');
   });
 });

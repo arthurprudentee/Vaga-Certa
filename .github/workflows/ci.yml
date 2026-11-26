@@ -14,6 +14,22 @@ jobs:
     defaults:
       run:
         working-directory: backend
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: vagacerta
+          POSTGRES_PASSWORD: vagacerta
+          POSTGRES_DB: vagacerta
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U vagacerta -d vagacerta"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+    env:
+      DATABASE_URL: postgresql://vagacerta:vagacerta@localhost:5432/vagacerta
     steps:
       - name: Baixar código
         uses: actions/checkout@v4
@@ -29,7 +45,7 @@ jobs:
         run: npm ci
 
       # O build vem antes do lint porque gera o Prisma Client,
-      # cujos tipos o lint precisa para checar src/prisma/db.ts.
+      # cujos tipos o lint precisa para checar o código que usa o banco.
       - name: Build
         run: npm run build
 
@@ -38,6 +54,9 @@ jobs:
 
       - name: Testes unitários
         run: npm test
+
+      - name: Aplicar migrations
+        run: npm run prisma:deploy
 
       - name: Testes e2e
         run: npm run test:e2e
