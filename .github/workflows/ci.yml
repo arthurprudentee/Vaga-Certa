@@ -30,6 +30,8 @@ jobs:
           --health-retries 10
     env:
       DATABASE_URL: postgresql://vagacerta:vagacerta@localhost:5432/vagacerta
+      # Segredo só para os testes do CI (não é usado em nenhum ambiente real).
+      JWT_SECRET: ci-segredo-de-teste-com-mais-de-32-caracteres-123
     steps:
       - name: Baixar código
         uses: actions/checkout@v4

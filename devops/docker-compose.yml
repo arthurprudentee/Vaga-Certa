@@ -32,6 +32,9 @@ services:
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-vagacerta}:${POSTGRES_PASSWORD:-vagacerta}@postgres:5432/${POSTGRES_DB:-vagacerta}
+      # Defina JWT_SECRET no ambiente antes de subir o backend (sem ele, a API não inicia).
+      JWT_SECRET: ${JWT_SECRET:-}
+      CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
     depends_on:
       postgres:
         condition: service_healthy

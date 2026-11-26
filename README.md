@@ -29,8 +29,11 @@ Vaga Certa/
 │   │   ├── app.module.ts
 │   │   ├── app.controller.ts
 │   │   ├── app.service.ts
+│   │   ├── app.setup.ts  # Prefixo /api, CORS e validação (usado também nos testes)
 │   │   ├── domain/       # Entidades e tipos do domínio
 │   │   ├── config/       # Validação das variáveis de ambiente
+│   │   ├── auth/         # Login JWT, guards e decorators (@Publica, @Papeis)
+│   │   ├── usuarios/     # Gestão de usuários (somente admin)
 │   │   └── prisma/       # PrismaService (acesso ao banco no Nest)
 │   ├── prisma/
 │   │   ├── schema.prisma # Modelos do banco (Prisma 7 + PostgreSQL)
@@ -76,14 +79,37 @@ Sobe um PostgreSQL 17 em `localhost:5432` (usuário, senha e banco: `vagacerta`)
 
 ```bash
 cd backend
-cp .env.example .env       # os valores padrão já batem com o banco do Docker
+cp .env.example .env       # os valores padrão já batem com o banco do Docker;
+                           # troque o JWT_SECRET (o comando para gerar está no arquivo)
 npm install
 npm run prisma:deploy      # cria as tabelas
 npm run prisma:seed        # dados iniciais: admin, 15 vagas e um cliente de exemplo
 npm run start:dev
 ```
 
-O usuário administrador do seed usa `SEED_ADMIN_EMAIL` / `SEED_ADMIN_SENHA` do `.env`.
+A API fica em `http://localhost:3000/api`. O usuário administrador do seed usa `SEED_ADMIN_EMAIL` / `SEED_ADMIN_SENHA` do `.env`.
+
+### Endpoints disponíveis
+
+Todas as rotas exigem o header `Authorization: Bearer <token>`, exceto as marcadas como públicas.
+
+| Método | Rota | Acesso | Descrição |
+|---|---|---|---|
+| GET | `/api/health` | público | Status da API e do banco |
+| POST | `/api/auth/login` | público | `{ email, senha }` → `{ accessToken, usuario }` |
+| GET | `/api/auth/me` | logado | Dados do usuário do token |
+| GET | `/api/usuarios` | admin | Lista usuários |
+| GET | `/api/usuarios/:id` | admin | Detalha um usuário |
+| POST | `/api/usuarios` | admin | `{ nome, email, senha, papel }` — cria usuário |
+| PATCH | `/api/usuarios/:id` | admin | Altera `nome`, `senha`, `papel` e/ou `ativo` (desativar = `{ "ativo": false }`) |
+
+Exemplo de login:
+
+```bash
+curl -X POST http://localhost:3000/api/auth/login \
+  -H "Content-Type: application/json" \
+  -d '{"email":"admin@vagacerta.local","senha":"troque-esta-senha"}'
+```
 
 ### 3. Frontend
 
@@ -134,7 +160,7 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 ## 🎯 Próximos passos
 
 - [x] Modelar o banco com as entidades reais (vagas, veículos, clientes, registros, usuários)
-- [ ] Autenticação (login JWT, papéis administrador/porteiro)
+- [x] Autenticação (login JWT, papéis administrador/porteiro, gestão de usuários)
 - [ ] Implementar módulos do backend (vagas, clientes, veículos, registros) e tabela de preços
 - [ ] Implementar telas principais do frontend
 - [ ] Completar a infraestrutura de devops (deploy)

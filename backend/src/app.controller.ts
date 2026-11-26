@@ -1,12 +1,15 @@
 import { Controller, Get } from '@nestjs/common';
-import { AppService } from './app.service';
+import { AppService, StatusSaude } from './app.service';
+import { Publica } from './auth/decorators';
 
 @Controller()
 export class AppController {
   constructor(private readonly appService: AppService) {}
 
-  @Get()
-  getHello(): string {
-    return this.appService.getHello();
+  /** GET /api/health — verifica se a API e o banco estão no ar. */
+  @Publica()
+  @Get('health')
+  saude(): Promise<StatusSaude> {
+    return this.appService.saude();
   }
 }
