@@ -13,7 +13,7 @@ const prisma = new PrismaClient({
 });
 
 async function seedAdmin(): Promise<void> {
-  const email = process.env['SEED_ADMIN_EMAIL'];
+  const email = process.env['SEED_ADMIN_EMAIL']?.trim().toLowerCase();
   const senha = process.env['SEED_ADMIN_SENHA'];
   if (!email || !senha) {
     throw new Error('Defina SEED_ADMIN_EMAIL e SEED_ADMIN_SENHA no .env');
