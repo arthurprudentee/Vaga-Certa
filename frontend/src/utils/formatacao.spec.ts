@@ -5,6 +5,8 @@ import {
   formatarMoeda,
   formatarPlaca,
   formatarTelefone,
+  mascararCpf,
+  mascararTelefone,
 } from './formatacao'
 
 describe('formatação', () => {
@@ -42,5 +44,33 @@ describe('formatação', () => {
     [-5, '0min'],
   ])('duração %d min → %s', (minutos, esperado) => {
     expect(formatarDuracao(minutos)).toBe(esperado)
+  })
+})
+
+describe('máscaras progressivas', () => {
+  it.each([
+    ['', ''],
+    ['529', '529'],
+    ['5299', '529.9'],
+    ['5299822', '529.982.2'],
+    ['52998224725', '529.982.247-25'],
+    ['529.982.247-25', '529.982.247-25'],
+    ['529982247259999', '529.982.247-25'],
+    ['abc52', '52'],
+  ])('CPF %s → %s', (entrada, esperado) => {
+    expect(mascararCpf(entrada)).toBe(esperado)
+  })
+
+  it.each([
+    ['', ''],
+    ['1', '(1'],
+    ['11', '(11'],
+    ['1198', '(11) 98'],
+    ['113333444', '(11) 3333-444'],
+    ['1133334444', '(11) 3333-4444'],
+    ['11988887777', '(11) 98888-7777'],
+    ['(11) 98888-7777', '(11) 98888-7777'],
+  ])('telefone %s → %s', (entrada, esperado) => {
+    expect(mascararTelefone(entrada)).toBe(esperado)
   })
 })
