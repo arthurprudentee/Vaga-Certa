@@ -10,15 +10,19 @@ Em desenvolvimento — API completa (autenticação, cadastros, entrada/saída e
 
 ```
 Vaga Certa/
-├── frontend/             # Aplicação web (Vite + Vue 3 + TypeScript)
+├── frontend/             # Aplicação web (Vite + Vue 3 + TypeScript + PrimeVue)
 │   ├── src/
 │   │   ├── App.vue
-│   │   ├── main.ts
+│   │   ├── main.ts       # Inicialização: Pinia, rotas, PrimeVue (tema Aura, textos em pt-BR)
+│   │   ├── router/       # Rotas e proteção por login/papel
+│   │   ├── stores/       # Estado global (Pinia): sessão do usuário
+│   │   ├── layouts/      # Layout com menu (lateral no computador, gaveta no celular)
+│   │   ├── views/        # Telas
 │   │   ├── components/   # Componentes Vue reutilizáveis
-│   │   ├── services/     # Comunicação com a API do backend
-│   │   ├── types/        # Interfaces e tipos TypeScript do domínio
-│   │   ├── styles/       # CSS global e de componentes
-│   │   ├── utils/        # Funções auxiliares
+│   │   ├── services/     # Cliente da API e sessão
+│   │   ├── types/        # Tipos do domínio (cópia de backend/src/domain)
+│   │   ├── styles/       # CSS global
+│   │   ├── utils/        # Formatação (moeda, CPF, placa, duração) e textos pt-BR
 │   │   └── assets/       # Imagens, ícones etc.
 │   ├── index.html
 │   ├── package.json
@@ -55,9 +59,10 @@ Vaga Certa/
 ## 🛠️ Tecnologias
 
 **Frontend**
-- Vite
-- Vue 3
-- TypeScript
+- Vite + Vue 3 + TypeScript
+- PrimeVue 4 (componentes, tema Aura) + PrimeIcons 7 — versões com licença MIT
+- Vue Router + Pinia
+- Vitest (testes)
 
 **Backend**
 - NestJS
@@ -149,8 +154,12 @@ curl -X POST http://localhost:3000/api/auth/login \
 ```bash
 cd frontend
 npm install
-npm run dev
+npm run dev                # http://localhost:5173
 ```
+
+Com o backend rodando, acesse `http://localhost:5173` e entre com o administrador do seed. Em desenvolvimento, o Vite repassa as chamadas `/api` para `http://localhost:3000` (para outra porta, defina `VITE_API_PROXY`).
+
+> **Licença do PrimeVue:** a partir da versão 5, PrimeVue e PrimeIcons passaram a exigir chave de licença. O projeto usa as últimas versões MIT (PrimeVue 4.x e PrimeIcons 7.x) — não atualize para PrimeVue 5 / PrimeIcons 8 sem avaliar a licença.
 
 ### Scripts disponíveis
 
@@ -168,7 +177,8 @@ npm run dev
 
 **Frontend**
 - `npm run dev` — ambiente de desenvolvimento
-- `npm run build` — build de produção
+- `npm run build` — checagem de tipos + build de produção
+- `npm test` — testes unitários (Vitest)
 - `npm run preview` — pré-visualização do build
 
 ## 💰 Regra de cobrança
@@ -205,7 +215,7 @@ O schema completo está em `backend/prisma/schema.prisma`.
 O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na branch `main`:
 
 - **Backend:** build, lint, testes unitários, migrations e testes e2e (com um PostgreSQL temporário)
-- **Frontend:** checagem de tipos e build
+- **Frontend:** testes, checagem de tipos e build
 
 ## 🎯 Próximos passos
 
@@ -213,7 +223,10 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 - [x] Autenticação (login JWT, papéis administrador/porteiro, gestão de usuários)
 - [x] Cadastros de vagas, clientes e veículos
 - [x] Entrada/saída de veículos e tabela de preços
-- [ ] Implementar telas principais do frontend
+- [x] Frontend: base, login e menu por papel (4A)
+- [ ] Frontend: painel de vagas, entrada e saída (4B)
+- [ ] Frontend: cadastros de clientes e veículos (4C)
+- [ ] Frontend: administração e histórico (4D)
 - [ ] Completar a infraestrutura de devops (deploy)
 
 ## 🤝 Contribuindo
