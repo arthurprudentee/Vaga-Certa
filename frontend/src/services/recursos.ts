@@ -2,6 +2,7 @@
 
 import type {
   Cliente,
+  ClienteDetalhado,
   Pagina,
   PreviaSaida,
   RegistroDetalhado,
@@ -39,23 +40,63 @@ export const vagasApi = {
   resumo: () => api.get<ResumoVagas>('/vagas/resumo'),
 }
 
+export interface FiltroPaginado {
+  busca?: string
+  pagina?: number
+  porPagina?: number
+}
+
+export interface DadosVeiculo {
+  placa: string
+  tipo: TipoVeiculo
+  clienteId: string
+  modelo?: string
+  cor?: string
+}
+
+/** Na edição, `null` apaga o campo opcional. */
+export interface AlteracaoVeiculo {
+  placa?: string
+  tipo?: TipoVeiculo
+  clienteId?: string
+  modelo?: string | null
+  cor?: string | null
+}
+
 export const veiculosApi = {
+  listar: (filtro: FiltroPaginado & { clienteId?: string } = {}) =>
+    api.get<Pagina<VeiculoDetalhado>>(`/veiculos${query({ ...filtro })}`),
+  obter: (id: string) => api.get<VeiculoDetalhado>(`/veiculos/${id}`),
   porPlaca: (placa: string) =>
     api.get<VeiculoDetalhado>(`/veiculos/placa/${encodeURIComponent(placa)}`),
-  criar: (dados: {
-    placa: string
-    tipo: TipoVeiculo
-    clienteId: string
-    modelo?: string
-    cor?: string
-  }) => api.post<Veiculo>('/veiculos', dados),
+  criar: (dados: DadosVeiculo) => api.post<Veiculo>('/veiculos', dados),
+  atualizar: (id: string, dados: AlteracaoVeiculo) => api.patch<Veiculo>(`/veiculos/${id}`, dados),
+  remover: (id: string) => api.delete(`/veiculos/${id}`),
+}
+
+export interface DadosCliente {
+  nome: string
+  cpf: string
+  telefone: string
+  email?: string
+}
+
+export interface AlteracaoCliente {
+  nome?: string
+  cpf?: string
+  telefone?: string
+  email?: string | null
 }
 
 export const clientesApi = {
+  listar: (filtro: FiltroPaginado = {}) =>
+    api.get<Pagina<Cliente>>(`/clientes${query({ ...filtro })}`),
   buscar: (busca: string) =>
     api.get<Pagina<Cliente>>(`/clientes${query({ busca, porPagina: 10 })}`),
-  criar: (dados: { nome: string; cpf: string; telefone: string; email?: string }) =>
-    api.post<Cliente>('/clientes', dados),
+  obter: (id: string) => api.get<ClienteDetalhado>(`/clientes/${id}`),
+  criar: (dados: DadosCliente) => api.post<Cliente>('/clientes', dados),
+  atualizar: (id: string, dados: AlteracaoCliente) => api.patch<Cliente>(`/clientes/${id}`, dados),
+  remover: (id: string) => api.delete(`/clientes/${id}`),
 }
 
 export const registrosApi = {

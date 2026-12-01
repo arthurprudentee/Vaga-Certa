@@ -225,7 +225,7 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 - [x] Entrada/saída de veículos e tabela de preços
 - [x] Frontend: base, login e menu por papel (4A)
 - [x] Frontend: painel de vagas, entrada e saída (4B)
-- [ ] Frontend: cadastros de clientes e veículos (4C)
+- [x] Frontend: cadastros de clientes e veículos (4C)
 - [ ] Frontend: administração e histórico (4D)
 - [ ] Completar a infraestrutura de devops (deploy)
 
