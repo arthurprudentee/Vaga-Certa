@@ -6,6 +6,9 @@ export interface Env {
   JWT_EXPIRES_IN: string;
   /** Origens liberadas no CORS, separadas por vírgula. */
   CORS_ORIGIN: string[];
+  /** Primeiro administrador, criado só se o banco não tiver nenhum usuário. */
+  ADMIN_EMAIL?: string;
+  ADMIN_SENHA?: string;
 }
 
 function obrigatoria(config: Record<string, unknown>, nome: string): string {
@@ -56,11 +59,23 @@ export function validateEnv(config: Record<string, unknown>): Env {
     .map((origem) => origem.trim())
     .filter(Boolean);
 
+  const adminEmail = opcional(config, 'ADMIN_EMAIL', '').trim().toLowerCase();
+  const adminSenha = opcional(config, 'ADMIN_SENHA', '');
+  if (Boolean(adminEmail) !== Boolean(adminSenha)) {
+    throw new Error(
+      'Defina ADMIN_EMAIL e ADMIN_SENHA juntos (ou nenhum dos dois).',
+    );
+  }
+  if (adminSenha && adminSenha.length < 8) {
+    throw new Error('ADMIN_SENHA precisa ter pelo menos 8 caracteres.');
+  }
+
   return {
     DATABASE_URL: databaseUrl,
     PORT: port,
     JWT_SECRET: jwtSecret,
     JWT_EXPIRES_IN: jwtExpiresIn,
     CORS_ORIGIN: corsOrigin,
+    ...(adminEmail && { ADMIN_EMAIL: adminEmail, ADMIN_SENHA: adminSenha }),
   };
 }

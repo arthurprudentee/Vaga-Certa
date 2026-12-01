@@ -3,8 +3,6 @@ import AppLayout from '../layouts/AppLayout.vue'
 import { useAuthStore } from '../stores/auth'
 import { decidirNavegacao } from './guarda'
 
-// Telas ainda não implementadas usam esta página provisória (são feitas nas etapas 4B–4D).
-const EmConstrucao = () => import('../views/EmConstrucaoView.vue')
 const SO_ADMIN = ['administrador' as const]
 
 const routes: RouteRecordRaw[] = [
@@ -20,13 +18,13 @@ const routes: RouteRecordRaw[] = [
     children: [
       { path: '', name: 'painel', component: () => import('../views/PainelView.vue'), meta: { titulo: 'Painel de vagas' } },
       { path: 'estacionados', name: 'estacionados', component: () => import('../views/EstacionadosView.vue'), meta: { titulo: 'Estacionados agora' } },
-      { path: 'historico', name: 'historico', component: EmConstrucao, meta: { titulo: 'Histórico' } },
+      { path: 'historico', name: 'historico', component: () => import('../views/HistoricoView.vue'), meta: { titulo: 'Histórico' } },
       { path: 'clientes', name: 'clientes', component: () => import('../views/ClientesView.vue'), meta: { titulo: 'Clientes' } },
       { path: 'clientes/:id', name: 'cliente-detalhe', component: () => import('../views/ClienteDetalheView.vue'), props: true, meta: { titulo: 'Cliente' } },
       { path: 'veiculos', name: 'veiculos', component: () => import('../views/VeiculosView.vue'), meta: { titulo: 'Veículos' } },
-      { path: 'admin/vagas', name: 'admin-vagas', component: EmConstrucao, meta: { titulo: 'Vagas', papeis: SO_ADMIN } },
-      { path: 'admin/usuarios', name: 'admin-usuarios', component: EmConstrucao, meta: { titulo: 'Usuários', papeis: SO_ADMIN } },
-      { path: 'admin/precos', name: 'admin-precos', component: EmConstrucao, meta: { titulo: 'Tabela de preços', papeis: SO_ADMIN } },
+      { path: 'admin/vagas', name: 'admin-vagas', component: () => import('../views/admin/AdminVagasView.vue'), meta: { titulo: 'Vagas', papeis: SO_ADMIN } },
+      { path: 'admin/usuarios', name: 'admin-usuarios', component: () => import('../views/admin/AdminUsuariosView.vue'), meta: { titulo: 'Usuários', papeis: SO_ADMIN } },
+      { path: 'admin/precos', name: 'admin-precos', component: () => import('../views/admin/AdminPrecosView.vue'), meta: { titulo: 'Tabela de preços', papeis: SO_ADMIN } },
     ],
   },
   { path: '/:caminho(.*)*', redirect: '/' },
