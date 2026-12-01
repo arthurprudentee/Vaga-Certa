@@ -4,7 +4,17 @@
     <meta charset="UTF-8" />
     <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="theme-color" content="#0f172a" />
     <title>Vaga Certa</title>
+    <script>
+      // Aplica o tema escuro antes de carregar o app (evita piscar branco).
+      try {
+        var t = localStorage.getItem('vagacerta.tema')
+        if (t === 'escuro' || (t !== 'claro' && matchMedia('(prefers-color-scheme: dark)').matches)) {
+          document.documentElement.classList.add('tema-escuro')
+        }
+      } catch (e) {}
+    </script>
   </head>
   <body>
     <div id="app"></div>

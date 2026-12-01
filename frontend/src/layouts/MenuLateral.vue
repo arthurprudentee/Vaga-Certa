@@ -49,10 +49,11 @@ const grupos = computed(() =>
 </template>
 
 <style scoped>
+/* Menu sobre fundo escuro (lateral e gaveta), nos dois temas. */
 .menu {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.5rem;
 }
 .grupo {
   display: flex;
@@ -60,29 +61,49 @@ const grupos = computed(() =>
   gap: 0.125rem;
 }
 .grupo-titulo {
-  font-size: 0.75rem;
+  font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
-  color: var(--p-text-muted-color);
-  padding: 0 0.75rem 0.25rem;
+  letter-spacing: 0.08em;
+  color: var(--vc-lateral-texto-suave);
+  padding: 0 0.75rem 0.375rem;
 }
 .item {
+  position: relative;
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  padding: 0.625rem 0.75rem;
-  border-radius: var(--p-border-radius-md);
-  color: var(--p-text-color);
+  padding: 0.575rem 0.75rem;
+  border-radius: 9px;
+  color: var(--vc-lateral-texto);
   text-decoration: none;
   font-weight: 500;
+  font-size: 0.925rem;
+  transition:
+    background-color 0.15s,
+    color 0.15s;
 }
 .item:hover {
-  background: var(--p-surface-100);
+  background: var(--vc-lateral-hover);
+  color: #ffffff;
+}
+.item:focus-visible {
+  outline: 2px solid var(--vc-lateral-ativo-texto);
+  outline-offset: 1px;
 }
 .item.ativo {
-  background: var(--p-primary-50);
-  color: var(--p-primary-700);
+  background: var(--vc-lateral-ativo-fundo);
+  color: var(--vc-lateral-ativo-texto);
+}
+.item.ativo::before {
+  content: '';
+  position: absolute;
+  left: -0.875rem;
+  top: 20%;
+  bottom: 20%;
+  width: 3px;
+  border-radius: 0 3px 3px 0;
+  background: var(--vc-lateral-ativo-texto);
 }
 .item i {
   font-size: 1rem;

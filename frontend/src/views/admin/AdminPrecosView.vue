@@ -144,10 +144,10 @@ function desfazer(tipo: TipoVeiculo) {
   align-items: flex-start;
   margin: 0;
   padding: 0.75rem 1rem;
-  border-radius: var(--p-border-radius-md);
-  background: var(--p-sky-50);
-  color: var(--p-sky-900);
-  border: 1px solid var(--p-sky-200);
+  border-radius: var(--vc-raio-sm);
+  background: color-mix(in srgb, var(--vc-info) 8%, var(--vc-cartao));
+  color: var(--vc-info-texto);
+  border: 1px solid color-mix(in srgb, var(--vc-info) 30%, var(--vc-borda));
   line-height: 1.5;
 }
 .regra i {
@@ -173,8 +173,8 @@ function desfazer(tipo: TipoVeiculo) {
   font-size: 0.9rem;
 }
 .exemplos {
-  background: var(--p-surface-100);
-  border-radius: var(--p-border-radius-md);
+  background: var(--vc-hover);
+  border-radius: var(--vc-raio-sm);
   padding: 0.625rem 0.75rem;
   font-size: 0.875rem;
 }

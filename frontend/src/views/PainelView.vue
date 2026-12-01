@@ -34,6 +34,11 @@ const opcoesTipo = [
 
 const visiveis = computed(() => filtrarPorTipo(mapa.value, tipo.value))
 const resumo = computed(() => contarStatus(visiveis.value))
+/** Ocupadas sobre as vagas utilizáveis (sem contar as em manutenção). */
+const ocupacao = computed(() => {
+  const utilizaveis = resumo.value.livre + resumo.value.ocupada
+  return utilizaveis ? Math.round((resumo.value.ocupada / utilizaveis) * 100) : 0
+})
 
 async function carregar() {
   try {
@@ -79,21 +84,40 @@ function rotuloAcessivel(item: VagaNoMapa): string {
 <template>
   <div class="painel">
     <div class="barra">
-      <div class="contadores">
-        <div class="contador livre">
-          <span class="numero">{{ resumo.livre }}</span><span>livres</span>
+      <div class="estatisticas">
+        <div class="estatistica livre">
+          <span class="estatistica-icone"><i class="pi pi-check-circle" aria-hidden="true" /></span>
+          <span class="estatistica-dados">
+            <span class="estatistica-numero">{{ resumo.livre }}</span>
+            <span class="estatistica-rotulo">Livres</span>
+          </span>
         </div>
-        <div class="contador ocupada">
-          <span class="numero">{{ resumo.ocupada }}</span><span>ocupadas</span>
+        <div class="estatistica ocupada">
+          <span class="estatistica-icone"><i class="pi pi-car" aria-hidden="true" /></span>
+          <span class="estatistica-dados">
+            <span class="estatistica-numero">{{ resumo.ocupada }}</span>
+            <span class="estatistica-rotulo">Ocupadas</span>
+          </span>
         </div>
-        <div class="contador manutencao">
-          <span class="numero">{{ resumo.manutencao }}</span><span>manutenção</span>
+        <div class="estatistica manutencao">
+          <span class="estatistica-icone"><i class="pi pi-wrench" aria-hidden="true" /></span>
+          <span class="estatistica-dados">
+            <span class="estatistica-numero">{{ resumo.manutencao }}</span>
+            <span class="estatistica-rotulo">Manutenção</span>
+          </span>
+        </div>
+        <div class="estatistica ocupacao">
+          <span class="estatistica-dados">
+            <span class="estatistica-numero">{{ ocupacao }}%</span>
+            <span class="estatistica-rotulo">Ocupação</span>
+          </span>
+          <span class="barra-ocupacao" aria-hidden="true"><span :style="{ width: `${ocupacao}%` }" /></span>
         </div>
       </div>
-      <Button label="Registrar entrada" icon="pi pi-plus" @click="abrirEntrada()" />
     </div>
 
-    <SelectButton
+    <div class="acoes">
+      <SelectButton
       v-model="tipo"
       :options="opcoesTipo"
       option-label="label"
@@ -101,7 +125,9 @@ function rotuloAcessivel(item: VagaNoMapa): string {
       :allow-empty="false"
       class="filtro"
       aria-label="Filtrar por tipo de vaga"
-    />
+      />
+      <Button label="Registrar entrada" icon="pi pi-plus" @click="abrirEntrada()" />
+    </div>
 
     <Message v-if="erro" severity="error" :closable="false">
       Não foi possível atualizar o painel: {{ erro }}
@@ -127,10 +153,11 @@ function rotuloAcessivel(item: VagaNoMapa): string {
       >
         <span class="vaga-topo">
           <strong class="vaga-numero">{{ item.vaga.numero }}</strong>
-          <span class="vaga-tipo">{{ NOMES_TIPO[item.vaga.tipo] }}</span>
+          <span class="vaga-status-ponto" aria-hidden="true" />
         </span>
+        <span class="vaga-tipo">{{ NOMES_TIPO[item.vaga.tipo] }}</span>
         <template v-if="item.registro">
-          <span class="vaga-placa">{{ formatarPlaca(item.registro.veiculo.placa) }}</span>
+          <span class="placa-veiculo vaga-placa">{{ formatarPlaca(item.registro.veiculo.placa) }}</span>
           <span class="vaga-info">
             <i class="pi pi-clock" aria-hidden="true" />
             {{ formatarDuracao(minutosDesde(item.registro.entrada, agora)) }}
@@ -153,130 +180,228 @@ function rotuloAcessivel(item: VagaNoMapa): string {
 .painel {
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 1.25rem;
 }
 .barra {
+  display: block;
+}
+
+/* ---------- Estatísticas ---------- */
+.estatisticas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 1rem;
+}
+.estatistica {
+  display: flex;
+  align-items: center;
+  gap: 0.875rem;
+  padding: 1rem 1.125rem;
+  border-radius: var(--vc-raio);
+  background: var(--vc-cartao);
+  border: 1px solid var(--vc-borda);
+  box-shadow: var(--vc-sombra);
+}
+.estatistica-icone {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  flex-shrink: 0;
+  border-radius: 12px;
+  font-size: 1.2rem;
+}
+.estatistica-dados {
+  display: flex;
+  flex-direction: column;
+}
+.estatistica-numero {
+  font-size: 1.625rem;
+  font-weight: 700;
+  line-height: 1.1;
+  letter-spacing: -0.02em;
+  font-variant-numeric: tabular-nums;
+}
+.estatistica-rotulo {
+  font-size: 0.85rem;
+  color: var(--vc-texto-suave);
+}
+.estatistica.livre .estatistica-icone {
+  background: color-mix(in srgb, var(--vc-livre) 14%, transparent);
+  color: var(--vc-livre);
+}
+.estatistica.ocupada .estatistica-icone {
+  background: color-mix(in srgb, var(--vc-ocupada) 14%, transparent);
+  color: var(--vc-ocupada);
+}
+.estatistica.manutencao .estatistica-icone {
+  background: color-mix(in srgb, var(--vc-manutencao) 14%, transparent);
+  color: var(--vc-manutencao);
+}
+.estatistica.ocupacao {
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: center;
+  gap: 0.5rem;
+}
+.barra-ocupacao {
+  height: 6px;
+  border-radius: 999px;
+  background: var(--vc-hover);
+  overflow: hidden;
+}
+.barra-ocupacao span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--p-primary-400), var(--p-primary-600));
+  transition: width 0.4s ease;
+}
+
+/* ---------- Filtro + ação ---------- */
+.acoes {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
 }
-.contadores {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
-.contador {
-  display: flex;
-  align-items: baseline;
-  gap: 0.375rem;
-  padding: 0.5rem 0.875rem;
-  border-radius: var(--p-border-radius-md);
-  background: var(--p-surface-0);
-  border: 1px solid var(--p-surface-200);
-  border-left-width: 4px;
-  font-size: 0.9rem;
-}
-.contador .numero {
-  font-size: 1.375rem;
-  font-weight: 700;
-}
-.contador.livre {
-  border-left-color: var(--p-green-500);
-}
-.contador.ocupada {
-  border-left-color: var(--p-red-500);
-}
-.contador.manutencao {
-  border-left-color: var(--p-amber-500);
-}
 .filtro {
   flex-wrap: wrap;
 }
+/* No celular, os tipos ficam numa linha que rola para o lado. */
+@media (max-width: 768px) {
+  .filtro {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filtro :deep(.p-togglebutton) {
+    flex-shrink: 0;
+  }
+}
 
+/* ---------- Grade de vagas ---------- */
 .grade {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(8.5rem, 1fr));
-  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fill, minmax(9rem, 1fr));
+  gap: 0.875rem;
 }
 .vaga {
+  --cor: var(--vc-livre);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
   gap: 0.25rem;
-  min-height: 6.5rem;
-  padding: 0.75rem;
-  border-radius: var(--p-border-radius-lg);
-  border: 2px solid transparent;
+  min-height: 7.25rem;
+  padding: 0.875rem;
+  border-radius: var(--vc-raio);
+  border: 1px solid color-mix(in srgb, var(--cor) 28%, var(--vc-borda));
+  background: color-mix(in srgb, var(--cor) 6%, var(--vc-cartao));
+  color: var(--vc-texto);
   font: inherit;
   text-align: left;
   cursor: pointer;
+  box-shadow: var(--vc-sombra);
   transition:
-    transform 0.1s,
-    box-shadow 0.1s;
+    transform 0.15s ease,
+    box-shadow 0.15s ease,
+    border-color 0.15s ease;
 }
 .vaga:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 12px rgb(0 0 0 / 0.08);
+  transform: translateY(-3px);
+  box-shadow: var(--vc-sombra-elevada);
+  border-color: color-mix(in srgb, var(--cor) 60%, transparent);
 }
 .vaga:focus-visible {
   outline: 3px solid var(--p-primary-color);
   outline-offset: 2px;
 }
-.vaga.livre {
-  background: var(--p-green-50);
-  border-color: var(--p-green-300);
-  color: var(--p-green-900);
-}
 .vaga.ocupada {
-  background: var(--p-red-50);
-  border-color: var(--p-red-300);
-  color: var(--p-red-900);
+  --cor: var(--vc-ocupada);
 }
 .vaga.manutencao {
-  background: var(--p-amber-50);
-  border-color: var(--p-amber-300);
-  color: var(--p-amber-900);
+  --cor: var(--vc-manutencao);
   border-style: dashed;
+  background: repeating-linear-gradient(
+    -45deg,
+    color-mix(in srgb, var(--cor) 9%, var(--vc-cartao)) 0 10px,
+    var(--vc-cartao) 10px 20px
+  );
 }
 .vaga-topo {
   display: flex;
   justify-content: space-between;
-  align-items: baseline;
+  align-items: center;
   width: 100%;
-  gap: 0.25rem;
 }
 .vaga-numero {
-  font-size: 1.125rem;
+  font-size: 1.2rem;
+  font-weight: 700;
+  letter-spacing: -0.01em;
+}
+.vaga-status-ponto {
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--cor);
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor) 20%, transparent);
 }
 .vaga-tipo {
-  font-size: 0.75rem;
-  opacity: 0.8;
+  font-size: 0.775rem;
+  color: var(--vc-texto-suave);
 }
 .vaga-placa {
-  font-weight: 700;
-  letter-spacing: 0.04em;
   margin-top: auto;
 }
 .vaga-info,
 .vaga-status {
-  font-size: 0.85rem;
   display: flex;
   align-items: center;
-  gap: 0.25rem;
+  gap: 0.3rem;
+  font-size: 0.825rem;
+  font-weight: 500;
+}
+.vaga-info {
+  color: var(--vc-ocupada-texto);
 }
 .vaga-status {
   margin-top: auto;
-  font-weight: 500;
+}
+.vaga.livre .vaga-status {
+  color: var(--vc-livre-texto);
+}
+.vaga.manutencao .vaga-status {
+  color: var(--vc-manutencao-texto);
 }
 .vazio {
-  padding: 2rem 0;
+  padding: 3rem 0;
   text-align: center;
 }
 
+@media (max-width: 1100px) {
+  .estatisticas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
 @media (max-width: 768px) {
-  .barra > :deep(.p-button) {
+  .estatisticas {
+    gap: 0.625rem;
+  }
+  .estatistica {
+    padding: 0.75rem;
+    gap: 0.625rem;
+  }
+  .estatistica-icone {
+    width: 2.25rem;
+    height: 2.25rem;
+    font-size: 1rem;
+  }
+  .estatistica-numero {
+    font-size: 1.35rem;
+  }
+  .acoes > :deep(.p-button) {
     width: 100%;
   }
   .grade {
@@ -284,8 +409,11 @@ function rotuloAcessivel(item: VagaNoMapa): string {
     gap: 0.5rem;
   }
   .vaga {
-    min-height: 5.75rem;
+    min-height: 6.25rem;
     padding: 0.625rem;
+  }
+  .vaga-placa {
+    font-size: 0.75rem;
   }
 }
 </style>

@@ -103,7 +103,7 @@ function cancelarEntrada() {
   >
     <div v-if="registro" class="conteudo">
       <div class="veiculo">
-        <span class="placa">{{ formatarPlaca(registro.veiculo.placa) }}</span>
+        <span class="placa-veiculo grande">{{ formatarPlaca(registro.veiculo.placa) }}</span>
         <span class="texto-suave">
           {{ NOMES_TIPO[registro.veiculo.tipo] }}
           <template v-if="registro.veiculo.modelo"> · {{ registro.veiculo.modelo }}</template>
@@ -166,11 +166,8 @@ function cancelarEntrada() {
 .veiculo {
   display: flex;
   flex-direction: column;
-}
-.placa {
-  font-size: 1.5rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  align-items: flex-start;
+  gap: 0.375rem;
 }
 .dados {
   display: grid;
@@ -191,12 +188,12 @@ function cancelarEntrada() {
   align-items: center;
   gap: 0.25rem;
   padding: 1rem;
-  border-radius: var(--p-border-radius-md);
-  background: var(--p-surface-100);
+  border-radius: var(--vc-raio-sm);
+  background: var(--vc-hover);
 }
 .valor strong {
   font-size: 2rem;
-  color: var(--p-primary-700);
+  color: var(--p-primary-color);
 }
 .rodape {
   display: flex;

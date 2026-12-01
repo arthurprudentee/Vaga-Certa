@@ -1,4 +1,4 @@
-import Aura from '@primeuix/themes/aura'
+import '@fontsource-variable/inter'
 import { createPinia } from 'pinia'
 import 'primeicons/primeicons.css'
 import PrimeVue from 'primevue/config'
@@ -9,6 +9,8 @@ import App from './App.vue'
 import { router } from './router'
 import { definirAoExpirarSessao } from './services/api'
 import { useAuthStore } from './stores/auth'
+import { TemaVagaCerta } from './tema'
+import './composables/useTema' // aplica o tema salvo (claro/escuro) antes de montar
 import './styles/global.css'
 import { localePtBr } from './utils/locale-pt-br'
 
@@ -18,8 +20,8 @@ app.use(createPinia())
 app.use(router)
 app.use(PrimeVue, {
   theme: {
-    preset: Aura,
-    options: { darkModeSelector: false }, // tema claro sempre (modo escuro pode vir depois)
+    preset: TemaVagaCerta,
+    options: { darkModeSelector: '.tema-escuro' },
   },
   locale: localePtBr,
 })
