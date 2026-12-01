@@ -1,13 +1,73 @@
-/* Estilos globais. Cores e componentes vêm do tema Aura do PrimeVue. */
+/*
+ * Estilos globais e tokens de design do Vaga Certa.
+ * Cores dos componentes vêm do tema PrimeVue (src/tema.ts); aqui ficam os tokens
+ * próprios do app (--vc-*), com versão clara (:root) e escura (.tema-escuro).
+ */
 
+/* ---------- Tokens: tema claro ---------- */
 :root {
-  font-family:
-    Inter, system-ui, -apple-system, 'Segoe UI', Roboto, Helvetica, Arial,
-    sans-serif;
+  --vc-fundo: #f1f5f9;
+  --vc-cartao: var(--p-content-background);
+  --vc-borda: var(--p-content-border-color);
+  --vc-hover: var(--p-content-hover-background);
+  --vc-texto: var(--p-text-color);
+  --vc-texto-suave: var(--p-text-muted-color);
+  --vc-raio: 14px;
+  --vc-raio-sm: 10px;
+  --vc-sombra: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 8px rgb(15 23 42 / 0.04);
+  --vc-sombra-elevada: 0 4px 6px rgb(15 23 42 / 0.05), 0 12px 28px rgb(15 23 42 / 0.1);
+
+  /* Status (vagas e registros) */
+  --vc-livre: #16a34a;
+  --vc-livre-texto: #166534;
+  --vc-ocupada: #dc2626;
+  --vc-ocupada-texto: #991b1b;
+  --vc-manutencao: #d97706;
+  --vc-manutencao-texto: #92400e;
+  --vc-info: #0284c7;
+  --vc-info-texto: #075985;
+
+  /* Menu lateral (escuro nos dois temas) */
+  --vc-lateral-fundo: #0f172a;
+  --vc-lateral-borda: rgb(255 255 255 / 0.06);
+  --vc-lateral-texto: #cbd5e1;
+  --vc-lateral-texto-suave: #64748b;
+  --vc-lateral-hover: rgb(255 255 255 / 0.06);
+  --vc-lateral-ativo-fundo: rgb(16 185 129 / 0.16);
+  --vc-lateral-ativo-texto: #6ee7b7;
+
+  color-scheme: light;
+}
+
+/* ---------- Tokens: tema escuro ---------- */
+.tema-escuro {
+  --vc-fundo: #020617;
+  --vc-sombra: 0 1px 2px rgb(0 0 0 / 0.3);
+  --vc-sombra-elevada: 0 8px 30px rgb(0 0 0 / 0.5);
+
+  --vc-livre: #22c55e;
+  --vc-livre-texto: #86efac;
+  --vc-ocupada: #ef4444;
+  --vc-ocupada-texto: #fca5a5;
+  --vc-manutencao: #f59e0b;
+  --vc-manutencao-texto: #fcd34d;
+  --vc-info: #38bdf8;
+  --vc-info-texto: #7dd3fc;
+
+  --vc-lateral-fundo: #0b1222;
+
+  color-scheme: dark;
+}
+
+/* ---------- Base ---------- */
+:root {
+  font-family: 'Inter Variable', Inter, system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  font-feature-settings: 'cv11', 'ss01'; /* dígitos mais legíveis no Inter */
   line-height: 1.5;
-  color: var(--p-text-color);
-  background-color: var(--p-surface-50);
+  color: var(--vc-texto);
+  background-color: var(--vc-fundo);
   -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
 }
 
 *,
@@ -20,6 +80,7 @@ body {
   margin: 0;
   min-width: 320px;
   min-height: 100vh;
+  background-color: var(--vc-fundo);
 }
 
 h1,
@@ -27,9 +88,107 @@ h2,
 h3 {
   margin: 0;
   line-height: 1.25;
+  letter-spacing: -0.015em;
 }
 
-/* Utilitários simples */
+a {
+  color: var(--p-primary-color);
+}
+
 .texto-suave {
-  color: var(--p-text-muted-color);
+  color: var(--vc-texto-suave);
+}
+
+/* Troca de tema suave (sem animar a primeira pintura). */
+.tema-transicao,
+.tema-transicao *,
+.tema-transicao *::before,
+.tema-transicao *::after {
+  transition:
+    background-color 0.25s ease,
+    border-color 0.25s ease,
+    color 0.25s ease !important;
+}
+
+/* ---------- Placa de veículo (visual de placa Mercosul) ---------- */
+.placa-veiculo {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.125rem 0.5rem;
+  border: 1.5px solid #1e293b;
+  border-top: 4px solid #1d4ed8;
+  border-radius: 5px;
+  background: #ffffff;
+  color: #0f172a;
+  font-family: 'Inter Variable', Inter, sans-serif;
+  font-weight: 700;
+  font-size: 0.9em;
+  letter-spacing: 0.08em;
+  line-height: 1.3;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.placa-veiculo.grande {
+  font-size: 1.35rem;
+  padding: 0.25rem 0.75rem;
+  border-top-width: 6px;
+}
+
+/* ---------- Ajustes globais nos componentes PrimeVue ---------- */
+
+/* Cartões */
+.p-card {
+  border: 1px solid var(--vc-borda);
+  border-radius: var(--vc-raio) !important;
+  box-shadow: var(--vc-sombra) !important;
+}
+
+/* Tabelas viram cartões arredondados, com cabeçalho discreto */
+.p-datatable {
+  background: var(--vc-cartao);
+  border: 1px solid var(--vc-borda);
+  border-radius: var(--vc-raio);
+  box-shadow: var(--vc-sombra);
+  overflow: hidden;
+}
+.p-datatable .p-datatable-thead > tr > th {
+  font-size: 0.75rem;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--vc-texto-suave);
+  background: var(--vc-cartao);
+  padding-top: 0.875rem;
+  padding-bottom: 0.875rem;
+}
+.p-datatable .p-datatable-tbody > tr > td {
+  padding-top: 0.75rem;
+  padding-bottom: 0.75rem;
+}
+.p-datatable .p-datatable-tbody > tr:last-child > td {
+  border-bottom: none;
+}
+.p-datatable .p-datatable-tbody > tr.p-datatable-row-selected,
+.p-datatable .p-datatable-tbody > tr:not(.p-datatable-empty-message):hover {
+  background: var(--vc-hover);
+}
+
+/* Diálogos */
+.p-dialog {
+  border-radius: var(--vc-raio) !important;
+  box-shadow: var(--vc-sombra-elevada) !important;
+}
+.p-dialog-mask {
+  backdrop-filter: blur(3px);
+}
+
+/* Paginação */
+.p-paginator {
+  background: transparent;
+}
+
+/* Tags um pouco mais arredondadas */
+.p-tag {
+  border-radius: 999px;
+  padding-inline: 0.625rem;
 }

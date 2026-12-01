@@ -90,7 +90,7 @@ useAtualizacaoPeriodica(carregar, 30_000)
         @click="registroParaSaida = r"
       >
         <span class="cartao-topo">
-          <strong class="placa">{{ formatarPlaca(r.veiculo.placa) }}</strong>
+          <strong class="placa-veiculo">{{ formatarPlaca(r.veiculo.placa) }}</strong>
           <span class="vaga">{{ r.vaga.numero }}</span>
         </span>
         <span class="texto-suave">{{ r.cliente.nome }} · {{ NOMES_TIPO[r.veiculo.tipo] }}</span>
@@ -113,7 +113,7 @@ useAtualizacaoPeriodica(carregar, 30_000)
       <template #empty>Nenhum veículo estacionado.</template>
       <Column header="Placa">
         <template #body="{ data }">
-          <strong class="placa">{{ formatarPlaca((data as RegistroDetalhado).veiculo.placa) }}</strong>
+          <strong class="placa-veiculo">{{ formatarPlaca((data as RegistroDetalhado).veiculo.placa) }}</strong>
         </template>
       </Column>
       <Column header="Veículo">
@@ -171,9 +171,6 @@ useAtualizacaoPeriodica(carregar, 30_000)
   min-width: 14rem;
   max-width: 28rem;
 }
-.placa {
-  letter-spacing: 0.04em;
-}
 .cartoes {
   display: flex;
   flex-direction: column;
@@ -184,10 +181,11 @@ useAtualizacaoPeriodica(carregar, 30_000)
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.875rem 1rem;
-  border: 1px solid var(--p-surface-200);
-  border-left: 4px solid var(--p-red-400);
-  border-radius: var(--p-border-radius-md);
-  background: var(--p-surface-0);
+  border: 1px solid var(--vc-borda);
+  border-left: 4px solid var(--vc-ocupada);
+  border-radius: var(--vc-raio-sm);
+  background: var(--vc-cartao);
+  box-shadow: var(--vc-sombra);
   font: inherit;
   text-align: left;
   cursor: pointer;
@@ -196,9 +194,6 @@ useAtualizacaoPeriodica(carregar, 30_000)
   display: flex;
   justify-content: space-between;
   align-items: baseline;
-}
-.cartao .placa {
-  font-size: 1.125rem;
 }
 .vaga {
   font-weight: 600;

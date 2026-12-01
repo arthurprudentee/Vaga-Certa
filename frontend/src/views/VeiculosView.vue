@@ -76,7 +76,7 @@ function excluir(v: VeiculoDetalhado) {
       <p v-if="!carregando && itens.length === 0" class="texto-suave vazio">Nenhum veículo encontrado.</p>
       <div v-for="v in itens" :key="v.id" class="cartao">
         <div class="cartao-dados">
-          <strong class="placa">{{ formatarPlaca(v.placa) }}</strong>
+          <strong class="placa-veiculo">{{ formatarPlaca(v.placa) }}</strong>
           <span class="texto-suave">
             {{ NOMES_TIPO[v.tipo] }}<template v-if="v.modelo"> · {{ v.modelo }}</template>
           </span>
@@ -94,7 +94,7 @@ function excluir(v: VeiculoDetalhado) {
       <template #empty>Nenhum veículo encontrado.</template>
       <Column header="Placa">
         <template #body="{ data }">
-          <strong class="placa">{{ formatarPlaca((data as VeiculoDetalhado).placa) }}</strong>
+          <strong class="placa-veiculo">{{ formatarPlaca((data as VeiculoDetalhado).placa) }}</strong>
         </template>
       </Column>
       <Column header="Tipo">
@@ -161,9 +161,6 @@ function excluir(v: VeiculoDetalhado) {
   min-width: 14rem;
   max-width: 28rem;
 }
-.placa {
-  letter-spacing: 0.04em;
-}
 a {
   color: var(--p-primary-color);
   text-decoration: none;
@@ -182,9 +179,10 @@ a:hover {
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 0.5rem 0.75rem 1rem;
-  border: 1px solid var(--p-surface-200);
-  border-radius: var(--p-border-radius-md);
-  background: var(--p-surface-0);
+  border: 1px solid var(--vc-borda);
+  border-radius: var(--vc-raio-sm);
+  background: var(--vc-cartao);
+  box-shadow: var(--vc-sombra);
 }
 .cartao-dados {
   display: flex;

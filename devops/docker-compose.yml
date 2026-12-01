@@ -58,7 +58,7 @@ services:
       additional_contexts:
         devops: ./frontend
     ports:
-      - "8080:80"
+      - "${FRONTEND_PORTA:-8080}:80"
     depends_on:
       backend:
         condition: service_healthy

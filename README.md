@@ -21,7 +21,7 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 - **Tabela de preços** por tipo de veículo, com simulação de valores
 - Cancelar entradas lançadas por engano e excluir cadastros sem histórico
 
-**Geral:** funciona no computador e no celular; textos em português; o banco impede dois veículos na mesma vaga mesmo com cliques simultâneos.
+**Geral:** visual moderno com **tema claro e escuro** (segue o sistema ou o botão ☀/☾, e lembra a escolha); funciona no computador e no celular; textos em português; o banco impede dois veículos na mesma vaga mesmo com cliques simultâneos.
 
 ## 📁 Estrutura do projeto
 
@@ -39,7 +39,8 @@ Vaga Certa/
 │   │   ├── composables/  # Lógica reutilizável: listas paginadas, atualização periódica, tela pequena
 │   │   ├── services/     # Cliente da API, sessão e funções de cada recurso
 │   │   ├── types/        # Tipos do domínio (cópia de backend/src/domain)
-│   │   ├── styles/       # CSS global
+│   │   ├── tema.ts       # Tema PrimeVue (verde-esmeralda, claro/escuro)
+│   │   ├── styles/       # CSS global e tokens de design (--vc-*: cores, sombras, status)
 │   │   ├── utils/        # Formatação, máscaras, validação de CPF/placa, simulação de preço, textos pt-BR
 │   │   └── assets/       # Imagens, ícones etc.
 │   ├── index.html
@@ -83,7 +84,8 @@ Vaga Certa/
 
 **Frontend**
 - Vite + Vue 3 + TypeScript
-- PrimeVue 4 (componentes, tema Aura) + PrimeIcons 7 — versões com licença MIT
+- PrimeVue 4 (componentes, tema Aura personalizado em `src/tema.ts`) + PrimeIcons 7 — versões com licença MIT
+- Fonte Inter (empacotada no app, licença OFL)
 - Vue Router + Pinia
 - Vitest (testes)
 
@@ -244,7 +246,7 @@ Com o backend rodando, acesse `http://localhost:5173` e entre com o administrado
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_SENHA` | só para o seed | Administrador criado por `npm run prisma:seed` |
 | `ADMIN_EMAIL` / `ADMIN_SENHA` | não | Primeiro administrador, criado ao iniciar se não houver nenhum usuário |
 
-**`devops/.env`** (sistema completo no Docker) — modelo em `devops/.env.example`: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_SENHA` (e opcionalmente `JWT_EXPIRES_IN` e `CORS_ORIGIN`).
+**`devops/.env`** (sistema completo no Docker) — modelo em `devops/.env.example`: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_SENHA` (e opcionalmente `JWT_EXPIRES_IN`, `CORS_ORIGIN` e `FRONTEND_PORTA` — porta do site, padrão 8080).
 
 Os arquivos `.env` têm segredos e **não vão para o Git**.
 
@@ -305,7 +307,7 @@ O schema completo está em `backend/prisma/schema.prisma`.
 | API não sobe no Docker, log com "authentication failed" | A senha em `devops/.env` difere da usada quando o banco foi criado — veja o aviso em *Rodar o sistema completo* |
 | API não sobe: "JWT_SECRET não definida" ou "pelo menos 32 caracteres" | Preencha `JWT_SECRET` no `.env` com um segredo longo |
 | Login recusado com o `ADMIN_EMAIL` do `.env` | O banco já tinha usuários, então o primeiro administrador não foi criado — use um usuário existente |
-| `Port 5432/8080 is already in use` | Outro programa usa a porta; pare-o ou mude a porta no `docker-compose.yml` |
+| `Port 5432/8080 is already in use` | Outro programa usa a porta; pare-o, ou para o site defina `FRONTEND_PORTA=8090` (por exemplo) no `devops/.env` |
 | `npm test` do backend falha no Windows com "Module ts-jest ... was not found" | Instale o **Microsoft Visual C++ Redistributable (x64)** (necessário para o Jest 30 no Windows) |
 
 ## 🔄 Integração contínua
@@ -328,17 +330,19 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 - [x] Frontend: administração e histórico (4D)
 - [x] Sistema completo via Docker (migrations automáticas, nginx, primeiro administrador)
 
-**Etapa 5 — Produção**
-- [ ] Limite de tentativas de login
-- [ ] Backup automático do banco (com restauração testada)
-- [ ] Cabeçalhos de segurança no nginx e logs da API
-- [ ] Hospedagem com HTTPS, domínio e deploy automático
-
-**Etapa 6 — Funcionalidades de negócio**
+**Melhorias e funcionalidades** (antes da publicação)
 - [ ] Recuperação de senha
 - [ ] Forma de pagamento na saída e fechamento de caixa
 - [ ] LGPD: aviso de privacidade e exclusão de dados do cliente
 - [ ] Relatórios (faturamento, ocupação) e mensalistas
+
+**Preparação para produção**
+- [ ] Limite de tentativas de login
+- [ ] Backup automático do banco (com restauração testada)
+- [ ] Cabeçalhos de segurança no nginx e logs da API
+
+**Publicação (última etapa)**
+- [ ] Hospedagem com HTTPS, domínio e deploy automático
 
 ## 🤝 Contribuindo
 

@@ -134,7 +134,7 @@ function permanencia(r: RegistroDetalhado): string {
       <p v-if="!carregando && itens.length === 0" class="texto-suave vazio">Nenhum registro encontrado.</p>
       <div v-for="r in itens" :key="r.id" class="cartao" :class="r.status">
         <span class="cartao-topo">
-          <strong class="placa">{{ formatarPlaca(r.veiculo.placa) }}</strong>
+          <strong class="placa-veiculo">{{ formatarPlaca(r.veiculo.placa) }}</strong>
           <Tag :value="STATUS[r.status].rotulo" :severity="STATUS[r.status].cor" />
         </span>
         <span class="texto-suave">{{ r.cliente.nome }} · vaga {{ r.vaga.numero }}</span>
@@ -159,7 +159,7 @@ function permanencia(r: RegistroDetalhado): string {
       </Column>
       <Column header="Placa">
         <template #body="{ data }">
-          <strong class="placa">{{ formatarPlaca((data as RegistroDetalhado).veiculo.placa) }}</strong>
+          <strong class="placa-veiculo">{{ formatarPlaca((data as RegistroDetalhado).veiculo.placa) }}</strong>
           <small class="texto-suave tipo">{{ NOMES_TIPO[(data as RegistroDetalhado).veiculo.tipo] }}</small>
         </template>
       </Column>
@@ -234,9 +234,6 @@ function permanencia(r: RegistroDetalhado): string {
 .filtro-periodo {
   width: 16rem;
 }
-.placa {
-  letter-spacing: 0.04em;
-}
 .tipo {
   margin-left: 0.375rem;
 }
@@ -254,19 +251,20 @@ function permanencia(r: RegistroDetalhado): string {
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.875rem 1rem;
-  border: 1px solid var(--p-surface-200);
+  border: 1px solid var(--vc-borda);
   border-left-width: 4px;
-  border-radius: var(--p-border-radius-md);
-  background: var(--p-surface-0);
+  border-radius: var(--vc-raio-sm);
+  background: var(--vc-cartao);
+  box-shadow: var(--vc-sombra);
 }
 .cartao.em_aberto {
-  border-left-color: var(--p-sky-500);
+  border-left-color: var(--vc-info);
 }
 .cartao.finalizado {
-  border-left-color: var(--p-green-500);
+  border-left-color: var(--vc-livre);
 }
 .cartao.cancelado {
-  border-left-color: var(--p-surface-400);
+  border-left-color: var(--vc-texto-suave);
 }
 .cartao-topo,
 .cartao-rodape {

@@ -291,9 +291,10 @@ async function salvar() {
   flex-direction: column;
   gap: 0.25rem;
   padding: 0.875rem 1rem;
-  border: 1px solid var(--p-surface-200);
-  border-radius: var(--p-border-radius-md);
-  background: var(--p-surface-0);
+  border: 1px solid var(--vc-borda);
+  border-radius: var(--vc-raio-sm);
+  background: var(--vc-cartao);
+  box-shadow: var(--vc-sombra);
   font: inherit;
   text-align: left;
   cursor: pointer;

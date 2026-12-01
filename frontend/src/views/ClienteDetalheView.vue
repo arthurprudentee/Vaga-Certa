@@ -159,7 +159,7 @@ function excluirCliente() {
           <ul v-else class="veiculos">
             <li v-for="v in cliente.veiculos" :key="v.id" class="veiculo">
               <div class="veiculo-dados">
-                <strong class="placa">{{ formatarPlaca(v.placa) }}</strong>
+                <strong class="placa-veiculo">{{ formatarPlaca(v.placa) }}</strong>
                 <span class="texto-suave">
                   {{ NOMES_TIPO[v.tipo] }}<template v-if="v.modelo"> · {{ v.modelo }}</template><template v-if="v.cor"> · {{ v.cor }}</template>
                 </span>
@@ -250,7 +250,7 @@ function excluirCliente() {
   justify-content: space-between;
   gap: 0.5rem;
   padding: 0.625rem 0;
-  border-bottom: 1px solid var(--p-surface-200);
+  border-bottom: 1px solid var(--vc-borda);
 }
 .veiculo:last-child {
   border-bottom: none;
@@ -258,9 +258,6 @@ function excluirCliente() {
 .veiculo-dados {
   display: flex;
   flex-direction: column;
-}
-.placa {
-  letter-spacing: 0.04em;
 }
 .mb {
   margin-bottom: 0.75rem;

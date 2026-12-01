@@ -249,7 +249,7 @@ async function confirmarEntrada() {
 
       <!-- Veículo identificado / placa nova -->
       <div v-else class="resumo-veiculo">
-        <span class="placa">{{ formatarPlaca(veiculo?.placa ?? placaNormalizada) }}</span>
+        <span class="placa-veiculo grande">{{ formatarPlaca(veiculo?.placa ?? placaNormalizada) }}</span>
         <span v-if="veiculo" class="texto-suave">
           {{ NOMES_TIPO[veiculo.tipo] }}<template v-if="veiculo.modelo"> · {{ veiculo.modelo }}</template>
           · {{ veiculo.nomeCliente }}
@@ -416,13 +416,10 @@ async function confirmarEntrada() {
 .resumo-veiculo {
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
+  gap: 0.375rem;
   padding: 0.75rem 1rem;
-  border-radius: var(--p-border-radius-md);
-  background: var(--p-surface-100);
-}
-.placa {
-  font-size: 1.375rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  border-radius: var(--vc-raio-sm);
+  background: var(--vc-hover);
 }
 </style>

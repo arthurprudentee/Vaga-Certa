@@ -277,6 +277,18 @@ const corStatus = (s: StatusVaga) => COR_STATUS_VAGA[s]
 .filtro {
   flex-wrap: wrap;
 }
+/* No celular, os tipos ficam numa linha que rola para o lado. */
+@media (max-width: 768px) {
+  .filtro {
+    flex-wrap: nowrap;
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+  .filtro :deep(.p-togglebutton) {
+    flex-shrink: 0;
+  }
+}
 .formulario {
   display: flex;
   flex-direction: column;
@@ -301,9 +313,10 @@ const corStatus = (s: StatusVaga) => COR_STATUS_VAGA[s]
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 0.5rem 0.75rem 1rem;
-  border: 1px solid var(--p-surface-200);
-  border-radius: var(--p-border-radius-md);
-  background: var(--p-surface-0);
+  border: 1px solid var(--vc-borda);
+  border-radius: var(--vc-raio-sm);
+  background: var(--vc-cartao);
+  box-shadow: var(--vc-sombra);
 }
 .cartao-dados {
   display: flex;
