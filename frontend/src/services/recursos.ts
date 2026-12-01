@@ -1,0 +1,73 @@
+// Funções tipadas para cada recurso da API usado pelas telas.
+
+import type {
+  Cliente,
+  Pagina,
+  PreviaSaida,
+  RegistroDetalhado,
+  ResumoVagas,
+  StatusVaga,
+  TipoVeiculo,
+  Vaga,
+  Veiculo,
+  VeiculoDetalhado,
+} from '../types'
+import { api } from './api'
+
+function query(params: Record<string, string | number | undefined>): string {
+  const pares = Object.entries(params).filter(
+    (par): par is [string, string | number] => par[1] !== undefined && par[1] !== '',
+  )
+  return pares.length ? `?${new URLSearchParams(pares.map(([k, v]) => [k, String(v)]))}` : ''
+}
+
+/** Busca todas as páginas de uma listagem paginada (máx. 100 por página). */
+async function todasAsPaginas<T>(
+  buscar: (pagina: number) => Promise<Pagina<T>>,
+): Promise<T[]> {
+  const itens: T[] = []
+  for (let pagina = 1; ; pagina++) {
+    const resposta = await buscar(pagina)
+    itens.push(...resposta.itens)
+    if (itens.length >= resposta.total || resposta.itens.length === 0) return itens
+  }
+}
+
+export const vagasApi = {
+  listar: (filtro: { status?: StatusVaga; tipo?: TipoVeiculo } = {}) =>
+    api.get<Vaga[]>(`/vagas${query(filtro)}`),
+  resumo: () => api.get<ResumoVagas>('/vagas/resumo'),
+}
+
+export const veiculosApi = {
+  porPlaca: (placa: string) =>
+    api.get<VeiculoDetalhado>(`/veiculos/placa/${encodeURIComponent(placa)}`),
+  criar: (dados: {
+    placa: string
+    tipo: TipoVeiculo
+    clienteId: string
+    modelo?: string
+    cor?: string
+  }) => api.post<Veiculo>('/veiculos', dados),
+}
+
+export const clientesApi = {
+  buscar: (busca: string) =>
+    api.get<Pagina<Cliente>>(`/clientes${query({ busca, porPagina: 10 })}`),
+  criar: (dados: { nome: string; cpf: string; telefone: string; email?: string }) =>
+    api.post<Cliente>('/clientes', dados),
+}
+
+export const registrosApi = {
+  emAberto: () =>
+    todasAsPaginas((pagina) =>
+      api.get<Pagina<RegistroDetalhado>>(
+        `/registros${query({ status: 'em_aberto', pagina, porPagina: 100 })}`,
+      ),
+    ),
+  entrada: (placa: string, vagaId: string) =>
+    api.post<RegistroDetalhado>('/registros/entrada', { placa, vagaId }),
+  previa: (id: string) => api.get<PreviaSaida>(`/registros/${id}/valor`),
+  saida: (id: string) => api.post<RegistroDetalhado>(`/registros/${id}/saida`),
+  cancelar: (id: string) => api.post<RegistroDetalhado>(`/registros/${id}/cancelar`),
+}

@@ -18,8 +18,8 @@ const routes: RouteRecordRaw[] = [
     path: '/',
     component: AppLayout,
     children: [
-      { path: '', name: 'painel', component: EmConstrucao, meta: { titulo: 'Painel de vagas' } },
-      { path: 'estacionados', name: 'estacionados', component: EmConstrucao, meta: { titulo: 'Estacionados agora' } },
+      { path: '', name: 'painel', component: () => import('../views/PainelView.vue'), meta: { titulo: 'Painel de vagas' } },
+      { path: 'estacionados', name: 'estacionados', component: () => import('../views/EstacionadosView.vue'), meta: { titulo: 'Estacionados agora' } },
       { path: 'historico', name: 'historico', component: EmConstrucao, meta: { titulo: 'Histórico' } },
       { path: 'clientes', name: 'clientes', component: EmConstrucao, meta: { titulo: 'Clientes' } },
       { path: 'veiculos', name: 'veiculos', component: EmConstrucao, meta: { titulo: 'Veículos' } },
