@@ -4,7 +4,24 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 
 ## 🚧 Status
 
-Funcional — API e telas completas (operação, cadastros, administração e histórico), com deploy via Docker. Próximo passo: definir onde hospedar.
+**Primeira versão funcional** — API e telas completas (operação, cadastros, administração e histórico), rodando via Docker. Pronta para testes internos e demonstração; antes de uso com clientes reais, veja [Próximos passos](#-próximos-passos) (hospedagem com HTTPS, backups e limite de tentativas de login).
+
+## ✨ Funcionalidades
+
+**Operação (administrador e porteiro)**
+- **Painel de vagas** em tempo real: livres, ocupadas (com placa e tempo) e em manutenção; atualiza sozinho a cada 15 s
+- **Entrada:** busca pela placa; se não estiver cadastrada, cadastro rápido do cliente e do veículo na hora; só oferece vagas livres do tipo certo
+- **Saída:** mostra permanência e **valor calculado** antes de confirmar
+- **Estacionados agora** e **histórico** com filtros por placa, status e período
+- **Cadastros** de clientes e veículos, com busca, validação de CPF e placa (antiga e Mercosul) e transferência de dono
+
+**Administração (somente administrador)**
+- **Vagas:** criar, editar, manutenção e exclusão
+- **Usuários:** criar porteiros/administradores, trocar senha, desativar
+- **Tabela de preços** por tipo de veículo, com simulação de valores
+- Cancelar entradas lançadas por engano e excluir cadastros sem histórico
+
+**Geral:** funciona no computador e no celular; textos em português; o banco impede dois veículos na mesma vaga mesmo com cliques simultâneos.
 
 ## 📁 Estrutura do projeto
 
@@ -17,12 +34,13 @@ Vaga Certa/
 │   │   ├── router/       # Rotas e proteção por login/papel
 │   │   ├── stores/       # Estado global (Pinia): sessão do usuário
 │   │   ├── layouts/      # Layout com menu (lateral no computador, gaveta no celular)
-│   │   ├── views/        # Telas
-│   │   ├── components/   # Componentes Vue reutilizáveis
-│   │   ├── services/     # Cliente da API e sessão
+│   │   ├── views/        # Telas (admin/ = vagas, usuários e preços)
+│   │   ├── components/   # Diálogos de entrada/saída (operacao/) e de cadastro (cadastros/)
+│   │   ├── composables/  # Lógica reutilizável: listas paginadas, atualização periódica, tela pequena
+│   │   ├── services/     # Cliente da API, sessão e funções de cada recurso
 │   │   ├── types/        # Tipos do domínio (cópia de backend/src/domain)
 │   │   ├── styles/       # CSS global
-│   │   ├── utils/        # Formatação (moeda, CPF, placa, duração) e textos pt-BR
+│   │   ├── utils/        # Formatação, máscaras, validação de CPF/placa, simulação de preço, textos pt-BR
 │   │   └── assets/       # Imagens, ícones etc.
 │   ├── index.html
 │   ├── package.json
@@ -44,6 +62,7 @@ Vaga Certa/
 │   │   ├── precos/       # Tabela de preços
 │   │   ├── registros/    # Entrada, saída, cancelamento, histórico e cálculo do valor
 │   │   ├── common/       # Validação de CPF/placa, paginação, erros, conversores
+│   │   ├── inicializacao/ # Criação do primeiro administrador num banco vazio
 │   │   └── prisma/       # PrismaService (acesso ao banco no Nest)
 │   ├── prisma/
 │   │   ├── schema.prisma # Modelos do banco (Prisma 7 + PostgreSQL)
@@ -69,10 +88,10 @@ Vaga Certa/
 - Vitest (testes)
 
 **Backend**
-- NestJS
-- Node.js
-- TypeScript
-- Prisma ORM 7 + PostgreSQL
+- NestJS 11 + Node.js 22 + TypeScript
+- Prisma ORM 7 + PostgreSQL 17
+- Autenticação JWT + senhas com bcrypt
+- Jest + Supertest (testes)
 
 **Infraestrutura**
 - Docker / Docker Compose
@@ -80,18 +99,49 @@ Vaga Certa/
 
 ## 🚀 Rodar o sistema completo (Docker)
 
-Só precisa do Docker. Sobe banco, API e frontend juntos:
+Só precisa do **Docker Desktop** aberto. Sobe banco, API e frontend juntos.
+
+**1. Configure** — copie o arquivo de exemplo e edite o `devops/.env`:
 
 ```bash
-cp devops/.env.example devops/.env     # edite: senhas, JWT_SECRET e o primeiro administrador
+cp devops/.env.example devops/.env
+```
+
+- `JWT_SECRET`: cole um segredo aleatório (gere com `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`)
+- `POSTGRES_PASSWORD`, `ADMIN_EMAIL`, `ADMIN_SENHA`: veja o aviso abaixo
+
+**2. Suba** (a primeira vez demora alguns minutos):
+
+```bash
 docker compose -f devops/docker-compose.yml up -d --build
 ```
 
-Acesse **http://localhost:8080** e entre com `ADMIN_EMAIL` / `ADMIN_SENHA`.
+**3. Acesse http://localhost:8080** e entre com o administrador.
+
+> ⚠️ **Banco que já existe:** a senha do banco e o primeiro administrador só valem quando o banco é criado.
+> Se você já usou o banco no desenvolvimento (passo "Desenvolvimento" abaixo), mantenha `POSTGRES_PASSWORD=vagacerta` e entre com o admin do seed: `admin@vagacerta.local` / `troque-esta-senha`.
+> Para **começar do zero** com sua própria senha e administrador, rode antes `docker compose -f devops/docker-compose.yml down -v` (**apaga todos os dados**).
 
 - As **migrations são aplicadas automaticamente** quando a API inicia.
-- O **primeiro administrador** é criado só se o banco não tiver nenhum usuário (depois, gerencie usuários pela tela *Usuários*).
-- Os dados ficam no volume `postgres-data`. Para parar: `docker compose -f devops/docker-compose.yml down` (sem `-v`, para não apagar os dados).
+- O **primeiro administrador** (`ADMIN_EMAIL` / `ADMIN_SENHA`) é criado só se o banco não tiver nenhum usuário. Depois, gerencie usuários pela tela *Usuários* — e **troque a senha padrão** no primeiro acesso.
+- Os containers voltam sozinhos se o Docker reiniciar. Os dados ficam no volume `postgres-data`.
+
+| Ação | Comando |
+|---|---|
+| Parar | `docker compose -f devops/docker-compose.yml down` |
+| Ligar de novo | `docker compose -f devops/docker-compose.yml up -d` |
+| Atualizar após `git pull` | `docker compose -f devops/docker-compose.yml up -d --build` |
+| Ver logs da API | `docker compose -f devops/docker-compose.yml logs -f backend` |
+| ⚠️ Apagar tudo, inclusive dados | `docker compose -f devops/docker-compose.yml down -v` |
+
+**No celular (mesma rede Wi-Fi):** descubra o IP do computador (`ipconfig` → "Endereço IPv4") e acesse `http://<IP>:8080`. O Windows pode pedir permissão no firewall.
+
+### Primeiro uso
+
+1. Entre como administrador e **troque a senha** em *Usuários* (ícone de lápis → *Nova senha*).
+2. Cadastre as **vagas** reais em *Vagas* e ajuste a *Tabela de preços*.
+3. Crie os usuários **porteiros** em *Usuários*.
+4. No *Painel de vagas*, clique numa vaga livre para registrar uma entrada; clique numa ocupada para registrar a saída.
 
 ## 📦 Desenvolvimento
 
@@ -180,6 +230,24 @@ Com o backend rodando, acesse `http://localhost:5173` e entre com o administrado
 
 > **Licença do PrimeVue:** a partir da versão 5, PrimeVue e PrimeIcons passaram a exigir chave de licença. O projeto usa as últimas versões MIT (PrimeVue 4.x e PrimeIcons 7.x) — não atualize para PrimeVue 5 / PrimeIcons 8 sem avaliar a licença.
 
+### Variáveis de ambiente
+
+**`backend/.env`** (desenvolvimento) — modelo em `backend/.env.example`:
+
+| Variável | Obrigatória | Descrição |
+|---|---|---|
+| `DATABASE_URL` | sim | Conexão com o PostgreSQL |
+| `JWT_SECRET` | sim | Segredo dos tokens de login (mín. 32 caracteres) |
+| `JWT_EXPIRES_IN` | não | Validade do login (padrão `8h`; ex.: `30m`, `1d`) |
+| `PORT` | não | Porta da API (padrão `3000`) |
+| `CORS_ORIGIN` | não | Origens liberadas, separadas por vírgula (padrão `http://localhost:5173`) |
+| `SEED_ADMIN_EMAIL` / `SEED_ADMIN_SENHA` | só para o seed | Administrador criado por `npm run prisma:seed` |
+| `ADMIN_EMAIL` / `ADMIN_SENHA` | não | Primeiro administrador, criado ao iniciar se não houver nenhum usuário |
+
+**`devops/.env`** (sistema completo no Docker) — modelo em `devops/.env.example`: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_SENHA` (e opcionalmente `JWT_EXPIRES_IN` e `CORS_ORIGIN`).
+
+Os arquivos `.env` têm segredos e **não vão para o Git**.
+
 ### Scripts disponíveis
 
 **Backend**
@@ -229,6 +297,17 @@ Valores iniciais criados pela migration; o administrador altera via `PUT /api/pr
 
 O schema completo está em `backend/prisma/schema.prisma`.
 
+## 🧯 Problemas comuns
+
+| Sintoma | Solução |
+|---|---|
+| `docker: command not found` ou "Cannot connect to the Docker daemon" | Abra o **Docker Desktop** e espere "Engine running" |
+| API não sobe no Docker, log com "authentication failed" | A senha em `devops/.env` difere da usada quando o banco foi criado — veja o aviso em *Rodar o sistema completo* |
+| API não sobe: "JWT_SECRET não definida" ou "pelo menos 32 caracteres" | Preencha `JWT_SECRET` no `.env` com um segredo longo |
+| Login recusado com o `ADMIN_EMAIL` do `.env` | O banco já tinha usuários, então o primeiro administrador não foi criado — use um usuário existente |
+| `Port 5432/8080 is already in use` | Outro programa usa a porta; pare-o ou mude a porta no `docker-compose.yml` |
+| `npm test` do backend falha no Windows com "Module ts-jest ... was not found" | Instale o **Microsoft Visual C++ Redistributable (x64)** (necessário para o Jest 30 no Windows) |
+
 ## 🔄 Integração contínua
 
 O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na branch `main`:
@@ -248,7 +327,18 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 - [x] Frontend: cadastros de clientes e veículos (4C)
 - [x] Frontend: administração e histórico (4D)
 - [x] Sistema completo via Docker (migrations automáticas, nginx, primeiro administrador)
-- [ ] Definir hospedagem e publicar (deploy)
+
+**Etapa 5 — Produção**
+- [ ] Limite de tentativas de login
+- [ ] Backup automático do banco (com restauração testada)
+- [ ] Cabeçalhos de segurança no nginx e logs da API
+- [ ] Hospedagem com HTTPS, domínio e deploy automático
+
+**Etapa 6 — Funcionalidades de negócio**
+- [ ] Recuperação de senha
+- [ ] Forma de pagamento na saída e fechamento de caixa
+- [ ] LGPD: aviso de privacidade e exclusão de dados do cliente
+- [ ] Relatórios (faturamento, ocupação) e mensalistas
 
 ## 🤝 Contribuindo
 
