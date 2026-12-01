@@ -1,7 +1,20 @@
 import vue from '@vitejs/plugin-vue'
-import { defineConfig } from 'vite'
+import { defineConfig } from 'vitest/config'
 
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [vue()],
+  server: {
+    // Em desenvolvimento, /api é repassado ao backend (evita CORS).
+    proxy: {
+      '/api': {
+        target: process.env['VITE_API_PROXY'] ?? 'http://localhost:3000',
+        changeOrigin: true,
+      },
+    },
+  },
+  test: {
+    environment: 'jsdom',
+    include: ['src/**/*.spec.ts'],
+  },
 })
