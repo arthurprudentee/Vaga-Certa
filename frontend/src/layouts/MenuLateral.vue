@@ -1,12 +1,19 @@
 <script setup lang="ts">
 import { computed } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRoute, useRouter } from 'vue-router'
 import { useAuthStore } from '../stores/auth'
 import { MENU } from './menu'
 
 defineEmits<{ navegou: [] }>()
 
 const router = useRouter()
+const route = useRoute()
+
+/** Item ativo também nas subpáginas (ex.: /clientes/123 mantém "Clientes" marcado). */
+function estaAtivo(nomeRota: string): boolean {
+  const caminho = router.resolve({ name: nomeRota }).path
+  return route.path === caminho || (caminho !== '/' && route.path.startsWith(`${caminho}/`))
+}
 const auth = useAuthStore()
 
 /** Esconde itens (e grupos vazios) que o papel do usuário não pode acessar. */
@@ -31,8 +38,7 @@ const grupos = computed(() =>
         :key="item.rota"
         :to="{ name: item.rota }"
         class="item"
-        active-class="ativo"
-        exact-active-class="ativo"
+        :class="{ ativo: estaAtivo(item.rota) }"
         @click="$emit('navegou')"
       >
         <i :class="item.icone" aria-hidden="true" />
