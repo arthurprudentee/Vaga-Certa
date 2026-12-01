@@ -23,11 +23,29 @@ describe('validateEnv', () => {
     expect(env.CORS_ORIGIN).toEqual(['http://a.com', 'http://b.com']);
   });
 
+  it('lê o primeiro administrador (email em minúsculas)', () => {
+    const env = validateEnv({
+      ...base,
+      ADMIN_EMAIL: ' Admin@X.com ',
+      ADMIN_SENHA: 'senha-forte-1',
+    });
+    expect(env).toMatchObject({
+      ADMIN_EMAIL: 'admin@x.com',
+      ADMIN_SENHA: 'senha-forte-1',
+    });
+  });
+
   it.each([
     ['sem DATABASE_URL', { ...base, DATABASE_URL: '' }, /DATABASE_URL/],
     ['sem JWT_SECRET', { DATABASE_URL: base.DATABASE_URL }, /JWT_SECRET/],
     ['JWT_SECRET curto', { ...base, JWT_SECRET: 'curto' }, /32 caracteres/],
     ['PORT inválida', { ...base, PORT: 'abc' }, /PORT/],
+    ['só ADMIN_EMAIL', { ...base, ADMIN_EMAIL: 'a@a.com' }, /juntos/],
+    [
+      'ADMIN_SENHA curta',
+      { ...base, ADMIN_EMAIL: 'a@a.com', ADMIN_SENHA: '123' },
+      /8 caracteres/,
+    ],
     [
       'JWT_EXPIRES_IN inválida',
       { ...base, JWT_EXPIRES_IN: '8 horas' },

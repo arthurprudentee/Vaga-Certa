@@ -1,9 +1,10 @@
-# Uso:
+# Uso (a partir da raiz do projeto):
 #   Só o banco (desenvolvimento):  docker compose -f devops/docker-compose.yml up -d postgres
-#   Tudo:                          docker compose -f devops/docker-compose.yml up -d --build
+#   Sistema completo:              docker compose -f devops/docker-compose.yml up -d --build
+#                                  → acesse http://localhost:8080
 #
-# As credenciais abaixo são padrões para desenvolvimento local.
-# Para sobrescrever, defina POSTGRES_USER / POSTGRES_PASSWORD / POSTGRES_DB no ambiente.
+# O sistema completo precisa de devops/.env (copie de devops/.env.example).
+# Sem ele, só o banco sobe com os valores padrão de desenvolvimento.
 
 services:
   postgres:
@@ -21,33 +22,47 @@ services:
       interval: 5s
       timeout: 5s
       retries: 10
+    restart: unless-stopped
 
   backend:
     image: vaga-certa-backend:latest
     build:
       context: ../backend
       dockerfile: ../devops/backend/Dockerfile
-    ports:
-      - "3000:3000"
     environment:
       NODE_ENV: production
       DATABASE_URL: postgresql://${POSTGRES_USER:-vagacerta}:${POSTGRES_PASSWORD:-vagacerta}@postgres:5432/${POSTGRES_DB:-vagacerta}
-      # Defina JWT_SECRET no ambiente antes de subir o backend (sem ele, a API não inicia).
+      # Obrigatório (mín. 32 caracteres). Sem ele, a API não inicia.
       JWT_SECRET: ${JWT_SECRET:-}
+      JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      # Primeiro administrador: criado só se o banco não tiver nenhum usuário.
+      ADMIN_EMAIL: ${ADMIN_EMAIL:-}
+      ADMIN_SENHA: ${ADMIN_SENHA:-}
     depends_on:
       postgres:
         condition: service_healthy
+    healthcheck:
+      test: ["CMD-SHELL", "wget -qO- http://localhost:3000/api/health || exit 1"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+      start_period: 20s
+    restart: unless-stopped
 
   frontend:
     image: vaga-certa-frontend:latest
     build:
       context: ../frontend
       dockerfile: ../devops/frontend/Dockerfile
+      additional_contexts:
+        devops: ./frontend
     ports:
       - "8080:80"
     depends_on:
-      - backend
+      backend:
+        condition: service_healthy
+    restart: unless-stopped
 
 volumes:
   postgres-data:

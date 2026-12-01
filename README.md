@@ -4,7 +4,7 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 
 ## 🚧 Status
 
-Em desenvolvimento — API completa (autenticação, cadastros, entrada/saída e cobrança); telas do frontend em construção.
+Funcional — API e telas completas (operação, cadastros, administração e histórico), com deploy via Docker. Próximo passo: definir onde hospedar.
 
 ## 📁 Estrutura do projeto
 
@@ -51,9 +51,13 @@ Vaga Certa/
 │   │   └── seed.ts       # Dados iniciais
 │   ├── test/
 │   └── package.json
-├── devops/               # Dockerfiles e docker-compose
+├── devops/
+│   ├── docker-compose.yml  # Banco, API e frontend
+│   ├── .env.example        # Variáveis do sistema completo (copie para .env)
+│   ├── backend/Dockerfile  # API: aplica migrations ao iniciar
+│   └── frontend/           # Dockerfile + nginx.conf (serve o app e repassa /api)
 └── .github/workflows/
-    └── ci.yml            # Build, lint e testes a cada push/PR
+    └── ci.yml            # Build, lint, testes e imagens Docker a cada push/PR
 ```
 
 ## 🛠️ Tecnologias
@@ -74,7 +78,22 @@ Vaga Certa/
 - Docker / Docker Compose
 - GitHub Actions
 
-## 📦 Instalação e uso
+## 🚀 Rodar o sistema completo (Docker)
+
+Só precisa do Docker. Sobe banco, API e frontend juntos:
+
+```bash
+cp devops/.env.example devops/.env     # edite: senhas, JWT_SECRET e o primeiro administrador
+docker compose -f devops/docker-compose.yml up -d --build
+```
+
+Acesse **http://localhost:8080** e entre com `ADMIN_EMAIL` / `ADMIN_SENHA`.
+
+- As **migrations são aplicadas automaticamente** quando a API inicia.
+- O **primeiro administrador** é criado só se o banco não tiver nenhum usuário (depois, gerencie usuários pela tela *Usuários*).
+- Os dados ficam no volume `postgres-data`. Para parar: `docker compose -f devops/docker-compose.yml down` (sem `-v`, para não apagar os dados).
+
+## 📦 Desenvolvimento
 
 **Pré-requisitos:** Node.js 22 e Docker Desktop.
 
@@ -216,6 +235,7 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 
 - **Backend:** build, lint, testes unitários, migrations e testes e2e (com um PostgreSQL temporário)
 - **Frontend:** testes, checagem de tipos e build
+- **Docker:** construção das imagens de produção
 
 ## 🎯 Próximos passos
 
@@ -226,8 +246,9 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 - [x] Frontend: base, login e menu por papel (4A)
 - [x] Frontend: painel de vagas, entrada e saída (4B)
 - [x] Frontend: cadastros de clientes e veículos (4C)
-- [ ] Frontend: administração e histórico (4D)
-- [ ] Completar a infraestrutura de devops (deploy)
+- [x] Frontend: administração e histórico (4D)
+- [x] Sistema completo via Docker (migrations automáticas, nginx, primeiro administrador)
+- [ ] Definir hospedagem e publicar (deploy)
 
 ## 🤝 Contribuindo
 

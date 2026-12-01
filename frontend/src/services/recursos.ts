@@ -3,6 +3,10 @@
 import type {
   Cliente,
   ClienteDetalhado,
+  PapelUsuario,
+  StatusRegistro,
+  TabelaPreco,
+  Usuario,
   Pagina,
   PreviaSaida,
   RegistroDetalhado,
@@ -111,4 +115,64 @@ export const registrosApi = {
   previa: (id: string) => api.get<PreviaSaida>(`/registros/${id}/valor`),
   saida: (id: string) => api.post<RegistroDetalhado>(`/registros/${id}/saida`),
   cancelar: (id: string) => api.post<RegistroDetalhado>(`/registros/${id}/cancelar`),
+}
+
+// ---------- Administração e histórico (4D) ----------
+
+export interface DadosVaga {
+  numero: string
+  tipo: TipoVeiculo
+  status?: 'livre' | 'manutencao'
+  observacoes?: string
+}
+
+export interface AlteracaoVaga {
+  numero?: string
+  tipo?: TipoVeiculo
+  status?: 'livre' | 'manutencao'
+  observacoes?: string | null
+}
+
+export const vagasAdminApi = {
+  criar: (dados: DadosVaga) => api.post<Vaga>('/vagas', dados),
+  atualizar: (id: string, dados: AlteracaoVaga) => api.patch<Vaga>(`/vagas/${id}`, dados),
+  remover: (id: string) => api.delete(`/vagas/${id}`),
+}
+
+export interface DadosUsuario {
+  nome: string
+  email: string
+  senha: string
+  papel: PapelUsuario
+}
+
+export interface AlteracaoUsuario {
+  nome?: string
+  senha?: string
+  papel?: PapelUsuario
+  ativo?: boolean
+}
+
+export const usuariosApi = {
+  listar: () => api.get<Usuario[]>('/usuarios'),
+  criar: (dados: DadosUsuario) => api.post<Usuario>('/usuarios', dados),
+  atualizar: (id: string, dados: AlteracaoUsuario) => api.patch<Usuario>(`/usuarios/${id}`, dados),
+}
+
+export const precosApi = {
+  listar: () => api.get<TabelaPreco[]>('/precos'),
+  atualizar: (tipo: TipoVeiculo, dados: Omit<TabelaPreco, 'tipo'>) =>
+    api.put<TabelaPreco>(`/precos/${tipo}`, dados),
+}
+
+export interface FiltroRegistros extends FiltroPaginado {
+  status?: StatusRegistro
+  placa?: string
+  de?: string
+  ate?: string
+}
+
+export const historicoApi = {
+  listar: (filtro: FiltroRegistros) =>
+    api.get<Pagina<RegistroDetalhado>>(`/registros${query({ ...filtro })}`),
 }

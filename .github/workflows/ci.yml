@@ -87,3 +87,13 @@ jobs:
 
       - name: Build
         run: npm run build
+
+  docker:
+    # Garante que as imagens de produção continuam construindo (Dockerfiles + nginx).
+    runs-on: ubuntu-latest
+    steps:
+      - name: Baixar código
+        uses: actions/checkout@v4
+
+      - name: Construir imagens
+        run: docker compose -f devops/docker-compose.yml build
