@@ -9,7 +9,7 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 ## ✨ Funcionalidades
 
 **Operação (administrador e porteiro)**
-- **Painel de vagas** em tempo real: livres, ocupadas (com placa e tempo) e em manutenção; atualiza sozinho a cada 15 s
+- **Painel de vagas** em tempo real: livres, ocupadas (com placa e tempo) e em manutenção, com **ícone do tipo de veículo** (carro, moto, van, caminhão) em cada vaga; atualiza sozinho a cada 15 s
 - **Entrada:** busca pela placa; se não estiver cadastrada, cadastro rápido do cliente e do veículo na hora; só oferece vagas livres do tipo certo
 - **Saída:** mostra permanência e **valor calculado** antes de confirmar
 - **Estacionados agora** e **histórico** com filtros por placa, status e período

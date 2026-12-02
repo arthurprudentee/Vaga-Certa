@@ -192,3 +192,14 @@ a {
   border-radius: 999px;
   padding-inline: 0.625rem;
 }
+
+/* ---------- Ícone do tipo de veículo ao lado do nome ---------- */
+.icone-tipo {
+  margin-right: 0.35em;
+  opacity: 0.85;
+}
+.com-icone {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}

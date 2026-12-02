@@ -12,6 +12,7 @@ import type { TabelaPreco, TipoVeiculo } from '../../types'
 import { formatarMoeda } from '../../utils/formatacao'
 import { NOMES_TIPO, TIPOS_VEICULO } from '../../utils/rotulos'
 import { EXEMPLOS_PERMANENCIA, simularValor } from '../../utils/simulacao-preco'
+import IconeVeiculo from '../../components/IconeVeiculo.vue'
 
 type Valores = Omit<TabelaPreco, 'tipo'>
 
@@ -88,7 +89,7 @@ function desfazer(tipo: TipoVeiculo) {
       </template>
       <template v-else>
         <Card v-for="tipo in TIPOS_VEICULO.filter((t) => edicao[t])" :key="tipo" class="cartao">
-          <template #title>{{ NOMES_TIPO[tipo] }}</template>
+          <template #title><IconeVeiculo :tipo="tipo" class="icone-tipo" />{{ NOMES_TIPO[tipo] }}</template>
           <template #content>
             <form class="formulario" novalidate @submit.prevent="salvar(tipo)">
               <div class="campo">

@@ -18,6 +18,7 @@ import {
   mascararTelefone,
 } from '../../utils/formatacao'
 import { NOMES_TIPO, TIPOS_VEICULO } from '../../utils/rotulos'
+import IconeVeiculo from '../IconeVeiculo.vue'
 
 const visivel = defineModel<boolean>('visible', { required: true })
 const props = defineProps<{ vagaInicial?: Vaga | null }>()
@@ -251,7 +252,7 @@ async function confirmarEntrada() {
       <div v-else class="resumo-veiculo">
         <span class="placa-veiculo grande">{{ formatarPlaca(veiculo?.placa ?? placaNormalizada) }}</span>
         <span v-if="veiculo" class="texto-suave">
-          {{ NOMES_TIPO[veiculo.tipo] }}<template v-if="veiculo.modelo"> · {{ veiculo.modelo }}</template>
+          <IconeVeiculo :tipo="veiculo.tipo" class="icone-tipo" />{{ NOMES_TIPO[veiculo.tipo] }}<template v-if="veiculo.modelo"> · {{ veiculo.modelo }}</template>
           · {{ veiculo.nomeCliente }}
         </span>
         <span v-else class="texto-suave">Placa não cadastrada — cadastre o cliente e o veículo</span>
@@ -319,8 +320,11 @@ async function confirmarEntrada() {
               :options="opcoesTipo"
               option-label="label"
               option-value="value"
-              :allow-empty="false"
-            />
+              :allow-empty="false">
+        <template #option="{ option }">
+          <span class="com-icone"><IconeVeiculo v-if="option.value" :tipo="option.value" />{{ option.label }}</span>
+        </template>
+      </SelectButton>
           </div>
           <div class="linha">
             <div class="campo">
