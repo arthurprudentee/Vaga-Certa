@@ -17,6 +17,7 @@ import {
   formatarPlaca,
 } from '../../utils/formatacao'
 import { NOMES_TIPO } from '../../utils/rotulos'
+import IconeVeiculo from '../IconeVeiculo.vue'
 
 /** Registro em aberto a encerrar; `null` fecha o diálogo. */
 const registro = defineModel<RegistroDetalhado | null>('registro', { required: true })
@@ -105,7 +106,7 @@ function cancelarEntrada() {
       <div class="veiculo">
         <span class="placa-veiculo grande">{{ formatarPlaca(registro.veiculo.placa) }}</span>
         <span class="texto-suave">
-          {{ NOMES_TIPO[registro.veiculo.tipo] }}
+          <IconeVeiculo :tipo="registro.veiculo.tipo" class="icone-tipo" />{{ NOMES_TIPO[registro.veiculo.tipo] }}
           <template v-if="registro.veiculo.modelo"> · {{ registro.veiculo.modelo }}</template>
         </span>
       </div>

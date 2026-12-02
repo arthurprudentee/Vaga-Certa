@@ -19,6 +19,7 @@ import { useAuthStore } from '../stores/auth'
 import type { VeiculoDetalhado } from '../types'
 import { formatarPlaca } from '../utils/formatacao'
 import { NOMES_TIPO } from '../utils/rotulos'
+import IconeVeiculo from '../components/IconeVeiculo.vue'
 
 const auth = useAuthStore()
 const toast = useToast()
@@ -78,7 +79,7 @@ function excluir(v: VeiculoDetalhado) {
         <div class="cartao-dados">
           <strong class="placa-veiculo">{{ formatarPlaca(v.placa) }}</strong>
           <span class="texto-suave">
-            {{ NOMES_TIPO[v.tipo] }}<template v-if="v.modelo"> · {{ v.modelo }}</template>
+            <IconeVeiculo :tipo="v.tipo" class="icone-tipo" />{{ NOMES_TIPO[v.tipo] }}<template v-if="v.modelo"> · {{ v.modelo }}</template>
           </span>
           <RouterLink :to="{ name: 'cliente-detalhe', params: { id: v.cliente.id } }">{{ v.cliente.nome }}</RouterLink>
         </div>
@@ -98,7 +99,7 @@ function excluir(v: VeiculoDetalhado) {
         </template>
       </Column>
       <Column header="Tipo">
-        <template #body="{ data }">{{ NOMES_TIPO[(data as VeiculoDetalhado).tipo] }}</template>
+        <template #body="{ data }"><IconeVeiculo :tipo="(data as VeiculoDetalhado).tipo" class="icone-tipo" />{{ NOMES_TIPO[(data as VeiculoDetalhado).tipo] }}</template>
       </Column>
       <Column header="Modelo">
         <template #body="{ data }">{{ (data as VeiculoDetalhado).modelo ?? '—' }}</template>

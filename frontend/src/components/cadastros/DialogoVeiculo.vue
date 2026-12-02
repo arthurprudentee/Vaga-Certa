@@ -13,6 +13,7 @@ import type { Cliente, TipoVeiculo, Veiculo, VeiculoDetalhado } from '../../type
 import { normalizarPlaca, placaValida } from '../../utils/documentos'
 import { formatarCpf } from '../../utils/formatacao'
 import { NOMES_TIPO, TIPOS_VEICULO } from '../../utils/rotulos'
+import IconeVeiculo from '../IconeVeiculo.vue'
 
 type Dono = Pick<Cliente, 'id' | 'nome' | 'cpf'>
 
@@ -140,8 +141,11 @@ async function salvar() {
           option-label="label"
           option-value="value"
           :allow-empty="false"
-          class="tipos"
-        />
+          class="tipos">
+        <template #option="{ option }">
+          <span class="com-icone"><IconeVeiculo v-if="option.value" :tipo="option.value" />{{ option.label }}</span>
+        </template>
+      </SelectButton>
       </div>
 
       <div class="linha">

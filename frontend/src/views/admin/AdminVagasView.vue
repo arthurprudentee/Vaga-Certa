@@ -21,6 +21,7 @@ import {
   NOMES_TIPO,
   TIPOS_VEICULO,
 } from '../../utils/rotulos'
+import IconeVeiculo from '../../components/IconeVeiculo.vue'
 
 const toast = useToast()
 const confirm = useConfirm()
@@ -152,8 +153,11 @@ const corStatus = (s: StatusVaga) => COR_STATUS_VAGA[s]
         option-value="value"
         :allow-empty="false"
         class="filtro"
-        aria-label="Filtrar por tipo"
-      />
+        aria-label="Filtrar por tipo">
+        <template #option="{ option }">
+          <span class="com-icone"><IconeVeiculo v-if="option.value" :tipo="option.value" />{{ option.label }}</span>
+        </template>
+      </SelectButton>
       <Button label="Nova vaga" icon="pi pi-plus" @click="abrir(null)" />
     </div>
 
@@ -166,7 +170,7 @@ const corStatus = (s: StatusVaga) => COR_STATUS_VAGA[s]
             <strong>{{ v.numero }}</strong>
             <Tag :value="NOMES_STATUS_VAGA[v.status]" :severity="corStatus(v.status)" />
           </span>
-          <span class="texto-suave">{{ NOMES_TIPO[v.tipo] }}<template v-if="v.observacoes"> · {{ v.observacoes }}</template></span>
+          <span class="texto-suave"><IconeVeiculo :tipo="v.tipo" class="icone-tipo" />{{ NOMES_TIPO[v.tipo] }}<template v-if="v.observacoes"> · {{ v.observacoes }}</template></span>
         </div>
         <div class="acoes">
           <Button icon="pi pi-pencil" text rounded severity="secondary" :aria-label="`Editar ${v.numero}`" @click="abrir(v)" />
@@ -179,7 +183,7 @@ const corStatus = (s: StatusVaga) => COR_STATUS_VAGA[s]
       <template #empty>Nenhuma vaga cadastrada.</template>
       <Column field="numero" header="Número" />
       <Column header="Tipo">
-        <template #body="{ data }">{{ NOMES_TIPO[(data as Vaga).tipo] }}</template>
+        <template #body="{ data }"><IconeVeiculo :tipo="(data as Vaga).tipo" class="icone-tipo" />{{ NOMES_TIPO[(data as Vaga).tipo] }}</template>
       </Column>
       <Column header="Status">
         <template #body="{ data }">
@@ -234,8 +238,11 @@ const corStatus = (s: StatusVaga) => COR_STATUS_VAGA[s]
             option-value="value"
             :allow-empty="false"
             :disabled="ocupada"
-            class="filtro"
-          />
+            class="filtro">
+        <template #option="{ option }">
+          <span class="com-icone"><IconeVeiculo v-if="option.value" :tipo="option.value" />{{ option.label }}</span>
+        </template>
+      </SelectButton>
         </div>
         <div v-if="!ocupada" class="campo">
           <label>Status</label>

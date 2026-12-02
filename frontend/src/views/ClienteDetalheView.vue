@@ -20,6 +20,7 @@ import {
   formatarTelefone,
 } from '../utils/formatacao'
 import { NOMES_TIPO } from '../utils/rotulos'
+import IconeVeiculo from '../components/IconeVeiculo.vue'
 
 const props = defineProps<{ id: string }>()
 
@@ -161,7 +162,7 @@ function excluirCliente() {
               <div class="veiculo-dados">
                 <strong class="placa-veiculo">{{ formatarPlaca(v.placa) }}</strong>
                 <span class="texto-suave">
-                  {{ NOMES_TIPO[v.tipo] }}<template v-if="v.modelo"> · {{ v.modelo }}</template><template v-if="v.cor"> · {{ v.cor }}</template>
+                  <IconeVeiculo :tipo="v.tipo" class="icone-tipo" />{{ NOMES_TIPO[v.tipo] }}<template v-if="v.modelo"> · {{ v.modelo }}</template><template v-if="v.cor"> · {{ v.cor }}</template>
                 </span>
               </div>
               <div class="acoes">

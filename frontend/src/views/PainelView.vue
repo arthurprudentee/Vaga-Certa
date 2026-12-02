@@ -14,6 +14,7 @@ import type { RegistroDetalhado, TipoVeiculo, Vaga } from '../types'
 import { formatarDuracao, formatarPlaca } from '../utils/formatacao'
 import { contarStatus, filtrarPorTipo, montarMapa, type VagaNoMapa } from '../utils/mapa-vagas'
 import { NOMES_STATUS_VAGA, NOMES_TIPO, TIPOS_VEICULO } from '../utils/rotulos'
+import IconeVeiculo from '../components/IconeVeiculo.vue'
 
 const toast = useToast()
 const agora = useAgora()
@@ -124,8 +125,11 @@ function rotuloAcessivel(item: VagaNoMapa): string {
       option-value="value"
       :allow-empty="false"
       class="filtro"
-      aria-label="Filtrar por tipo de vaga"
-      />
+      aria-label="Filtrar por tipo de vaga">
+        <template #option="{ option }">
+          <span class="com-icone"><IconeVeiculo v-if="option.value" :tipo="option.value" />{{ option.label }}</span>
+        </template>
+      </SelectButton>
       <Button label="Registrar entrada" icon="pi pi-plus" @click="abrirEntrada()" />
     </div>
 
@@ -155,7 +159,7 @@ function rotuloAcessivel(item: VagaNoMapa): string {
           <strong class="vaga-numero">{{ item.vaga.numero }}</strong>
           <span class="vaga-status-ponto" aria-hidden="true" />
         </span>
-        <span class="vaga-tipo">{{ NOMES_TIPO[item.vaga.tipo] }}</span>
+        <span class="vaga-tipo"><IconeVeiculo :tipo="item.vaga.tipo" tamanho="1.75rem" class="vaga-icone" />{{ NOMES_TIPO[item.vaga.tipo] }}</span>
         <template v-if="item.registro">
           <span class="placa-veiculo vaga-placa">{{ formatarPlaca(item.registro.veiculo.placa) }}</span>
           <span class="vaga-info">
@@ -349,8 +353,17 @@ function rotuloAcessivel(item: VagaNoMapa): string {
   box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor) 20%, transparent);
 }
 .vaga-tipo {
-  font-size: 0.775rem;
+  display: flex;
+  align-items: center;
+  gap: 0.45rem;
+  margin-top: 0.125rem;
+  font-size: 0.8rem;
+  font-weight: 500;
   color: var(--vc-texto-suave);
+}
+/* Formato do ícone = tipo da vaga; cor = status (livre/ocupada/manutenção). */
+.vaga-tipo :deep(.vaga-icone) {
+  color: var(--cor);
 }
 .vaga-placa {
   margin-top: auto;

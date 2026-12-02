@@ -24,6 +24,7 @@ import {
   formatarPlaca,
 } from '../utils/formatacao'
 import { NOMES_TIPO } from '../utils/rotulos'
+import IconeVeiculo from '../components/IconeVeiculo.vue'
 
 const telaPequena = useTelaPequena()
 const agora = useAgora()
@@ -160,7 +161,7 @@ function permanencia(r: RegistroDetalhado): string {
       <Column header="Placa">
         <template #body="{ data }">
           <strong class="placa-veiculo">{{ formatarPlaca((data as RegistroDetalhado).veiculo.placa) }}</strong>
-          <small class="texto-suave tipo">{{ NOMES_TIPO[(data as RegistroDetalhado).veiculo.tipo] }}</small>
+          <small class="texto-suave tipo"><IconeVeiculo :tipo="(data as RegistroDetalhado).veiculo.tipo" class="icone-tipo" />{{ NOMES_TIPO[(data as RegistroDetalhado).veiculo.tipo] }}</small>
         </template>
       </Column>
       <Column field="cliente.nome" header="Cliente" />

@@ -21,6 +21,7 @@ import type { RegistroDetalhado } from '../types'
 import { normalizarPlaca } from '../utils/documentos'
 import { formatarDataHora, formatarDuracao, formatarPlaca } from '../utils/formatacao'
 import { NOMES_TIPO } from '../utils/rotulos'
+import IconeVeiculo from '../components/IconeVeiculo.vue'
 
 const agora = useAgora()
 const telaPequena = useTelaPequena()
@@ -93,7 +94,7 @@ useAtualizacaoPeriodica(carregar, 30_000)
           <strong class="placa-veiculo">{{ formatarPlaca(r.veiculo.placa) }}</strong>
           <span class="vaga">{{ r.vaga.numero }}</span>
         </span>
-        <span class="texto-suave">{{ r.cliente.nome }} · {{ NOMES_TIPO[r.veiculo.tipo] }}</span>
+        <span class="texto-suave">{{ r.cliente.nome }} · <IconeVeiculo :tipo="r.veiculo.tipo" class="icone-tipo" />{{ NOMES_TIPO[r.veiculo.tipo] }}</span>
         <span class="tempo">
           <i class="pi pi-clock" aria-hidden="true" />
           {{ formatarDuracao(minutosDesde(r.entrada, agora)) }}
@@ -118,7 +119,7 @@ useAtualizacaoPeriodica(carregar, 30_000)
       </Column>
       <Column header="Veículo">
         <template #body="{ data }">
-          {{ NOMES_TIPO[(data as RegistroDetalhado).veiculo.tipo] }}
+          <IconeVeiculo :tipo="(data as RegistroDetalhado).veiculo.tipo" class="icone-tipo" />{{ NOMES_TIPO[(data as RegistroDetalhado).veiculo.tipo] }}
           <span v-if="(data as RegistroDetalhado).veiculo.modelo" class="texto-suave">
             · {{ (data as RegistroDetalhado).veiculo.modelo }}
           </span>
