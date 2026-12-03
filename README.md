@@ -6,6 +6,8 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 
 **Primeira versão funcional** — API e telas completas (operação, cadastros, administração e histórico), rodando via Docker. Pronta para testes internos e demonstração; antes de uso com clientes reais, veja [Próximos passos](#-próximos-passos) (hospedagem com HTTPS, backups e limite de tentativas de login).
 
+> 🚀 **Quer só usar o sistema?** Vá direto para [Como iniciar o projeto](#como-iniciar).
+
 ## ✨ Funcionalidades
 
 **Operação (administrador e porteiro)**
@@ -99,44 +101,116 @@ Vaga Certa/
 - Docker / Docker Compose
 - GitHub Actions
 
-## 🚀 Rodar o sistema completo (Docker)
+<a id="como-iniciar"></a>
 
-Só precisa do **Docker Desktop** aberto. Sobe banco, API e frontend juntos.
+## ▶️ Como iniciar o projeto
 
-**1. Configure** — copie o arquivo de exemplo e edite o `devops/.env`:
+O sistema roda inteiro no **Docker** (banco, API e telas). Escolha o seu caso:
+
+- [Já instalei antes — só quero ligar](#dia-a-dia-ligar-e-desligar)
+- [Primeira vez neste computador](#primeira-vez-neste-computador)
+- [Baixei atualizações do código](#depois-de-atualizar-o-código-git-pull)
+
+> Todos os comandos abaixo são digitados num terminal **aberto na pasta do projeto** (`Vaga-Certa`).
+> No VS Code: menu **Terminal → Novo Terminal**. No Windows Explorer: abra a pasta, clique na barra de endereço, digite `powershell` e Enter.
+
+### Dia a dia: ligar e desligar
+
+1. **Abra o Docker Desktop** (menu Iniciar) e espere aparecer **"Engine running"** no rodapé.
+2. No terminal, na pasta do projeto:
+
+   ```bash
+   docker compose -f devops/docker-compose.yml up -d
+   ```
+
+3. Acesse **http://localhost:8080** e entre com seu usuário.
+
+Para **desligar**: `docker compose -f devops/docker-compose.yml down`
+
+> Se o Docker Desktop estiver configurado para abrir junto com o Windows, os containers sobem sozinhos e basta acessar o endereço.
+
+### Primeira vez neste computador
+
+**Pré-requisitos:** [Git](https://git-scm.com/downloads) e [Docker Desktop](https://www.docker.com/products/docker-desktop/) instalados. (Node.js só é necessário para [desenvolver](#-desenvolvimento).)
+
+**1. Baixe o projeto**
+
+```bash
+git clone https://github.com/arthurprudentee/Vaga-Certa.git
+cd Vaga-Certa
+```
+
+**2. Crie o arquivo de configuração** a partir do modelo:
 
 ```bash
 cp devops/.env.example devops/.env
 ```
 
-- `JWT_SECRET`: cole um segredo aleatório (gere com `node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"`)
-- `POSTGRES_PASSWORD`, `ADMIN_EMAIL`, `ADMIN_SENHA`: veja o aviso abaixo
+Abra o `devops/.env` num editor e ajuste:
 
-**2. Suba** (a primeira vez demora alguns minutos):
+| Variável | O que colocar |
+|---|---|
+| `JWT_SECRET` | Um segredo aleatório e longo (veja como gerar abaixo) |
+| `POSTGRES_PASSWORD` | Uma senha para o banco de dados |
+| `ADMIN_EMAIL` / `ADMIN_SENHA` | Email e senha (mín. 8 caracteres) do primeiro administrador |
+
+Para gerar o `JWT_SECRET`, rode um destes e cole o resultado:
+
+```bash
+# Com Node.js instalado:
+node -e "console.log(require('crypto').randomBytes(48).toString('base64url'))"
+```
+
+```powershell
+# Só com o PowerShell do Windows:
+[Convert]::ToBase64String((1..48 | ForEach-Object { Get-Random -Maximum 256 }))
+```
+
+> O `devops/.env` guarda senhas e **não vai para o Git** — cada computador tem o seu.
+
+**3. Abra o Docker Desktop** e espere **"Engine running"**.
+
+**4. Suba o sistema** (a primeira vez demora alguns minutos, porque monta as imagens):
 
 ```bash
 docker compose -f devops/docker-compose.yml up -d --build
 ```
 
-**3. Acesse http://localhost:8080** e entre com o administrador.
+**5. Acesse http://localhost:8080** e entre com o `ADMIN_EMAIL` / `ADMIN_SENHA` que você definiu.
 
-> ⚠️ **Banco que já existe:** a senha do banco e o primeiro administrador só valem quando o banco é criado.
-> Se você já usou o banco no desenvolvimento (passo "Desenvolvimento" abaixo), mantenha `POSTGRES_PASSWORD=vagacerta` e entre com o admin do seed: `admin@vagacerta.local` / `troque-esta-senha`.
-> Para **começar do zero** com sua própria senha e administrador, rode antes `docker compose -f devops/docker-compose.yml down -v` (**apaga todos os dados**).
+Depois, siga o [Primeiro uso](#primeiro-uso).
 
-- As **migrations são aplicadas automaticamente** quando a API inicia.
-- O **primeiro administrador** (`ADMIN_EMAIL` / `ADMIN_SENHA`) é criado só se o banco não tiver nenhum usuário. Depois, gerencie usuários pela tela *Usuários* — e **troque a senha padrão** no primeiro acesso.
-- Os containers voltam sozinhos se o Docker reiniciar. Os dados ficam no volume `postgres-data`.
+- As **migrations do banco são aplicadas automaticamente** quando a API inicia.
+- O **primeiro administrador** só é criado quando o banco não tem nenhum usuário. Depois, os usuários são gerenciados pela tela *Usuários* (mudar `ADMIN_SENHA` no `.env` não altera um usuário que já existe).
+- Os dados ficam guardados no volume do Docker `postgres-data` e sobrevivem a desligar e ligar.
+
+> ⚠️ **Já usou o banco no modo desenvolvimento neste computador?** A senha do banco e o primeiro administrador só valem quando o banco é criado. Nesse caso, use `POSTGRES_PASSWORD=vagacerta` e entre com o admin do seed: `admin@vagacerta.local` / `troque-esta-senha`. Para **começar do zero** com seus próprios dados, rode antes `docker compose -f devops/docker-compose.yml down -v` (**apaga todos os dados**).
+
+### Depois de atualizar o código (`git pull`)
+
+Quando houver mudanças novas no GitHub:
+
+```bash
+git pull
+docker compose -f devops/docker-compose.yml up -d --build
+```
+
+O `--build` remonta as imagens com o código novo e recria só o que mudou — **sem ele, o sistema continua com a versão antiga**. Os dados não são apagados. No navegador, recarregue com **Ctrl + F5**.
+
+### Comandos úteis
 
 | Ação | Comando |
 |---|---|
-| Parar | `docker compose -f devops/docker-compose.yml down` |
-| Ligar de novo | `docker compose -f devops/docker-compose.yml up -d` |
+| Ligar | `docker compose -f devops/docker-compose.yml up -d` |
+| Desligar | `docker compose -f devops/docker-compose.yml down` |
+| Ver se está rodando | `docker compose -f devops/docker-compose.yml ps` |
 | Atualizar após `git pull` | `docker compose -f devops/docker-compose.yml up -d --build` |
-| Ver logs da API | `docker compose -f devops/docker-compose.yml logs -f backend` |
-| ⚠️ Apagar tudo, inclusive dados | `docker compose -f devops/docker-compose.yml down -v` |
+| Ver logs da API (erros) | `docker compose -f devops/docker-compose.yml logs -f backend` |
+| ⚠️ Apagar tudo, **inclusive os dados** | `docker compose -f devops/docker-compose.yml down -v` |
 
-**No celular (mesma rede Wi-Fi):** descubra o IP do computador (`ipconfig` → "Endereço IPv4") e acesse `http://<IP>:8080`. O Windows pode pedir permissão no firewall.
+**No celular (mesma rede Wi-Fi):** descubra o IP do computador (`ipconfig` → "Endereço IPv4") e acesse `http://<IP>:8080`. O Windows pode pedir permissão no firewall na primeira vez.
+
+**Porta 8080 ocupada?** Defina outra no `devops/.env`, por exemplo `FRONTEND_PORTA=8090`, e acesse `http://localhost:8090`.
 
 ### Primeiro uso
 
@@ -304,7 +378,7 @@ O schema completo está em `backend/prisma/schema.prisma`.
 | Sintoma | Solução |
 |---|---|
 | `docker: command not found` ou "Cannot connect to the Docker daemon" | Abra o **Docker Desktop** e espere "Engine running" |
-| API não sobe no Docker, log com "authentication failed" | A senha em `devops/.env` difere da usada quando o banco foi criado — veja o aviso em *Rodar o sistema completo* |
+| API não sobe no Docker, log com "authentication failed" | A senha em `devops/.env` difere da usada quando o banco foi criado — veja o aviso em *Como iniciar o projeto* |
 | API não sobe: "JWT_SECRET não definida" ou "pelo menos 32 caracteres" | Preencha `JWT_SECRET` no `.env` com um segredo longo |
 | Login recusado com o `ADMIN_EMAIL` do `.env` | O banco já tinha usuários, então o primeiro administrador não foi criado — use um usuário existente |
 | `Port 5432/8080 is already in use` | Outro programa usa a porta; pare-o, ou para o site defina `FRONTEND_PORTA=8090` (por exemplo) no `devops/.env` |
