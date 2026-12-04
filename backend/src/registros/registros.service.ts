@@ -5,12 +5,25 @@ import {
   NotFoundException,
 } from '@nestjs/common';
 import { intervalo, paginar } from '../common/paginacao';
-import type { Pagina, PreviaSaida, RegistroDetalhado } from '../domain';
+import type {
+  Pagina,
+  PreviaSaida,
+  RegistroDetalhado,
+  ResumoCaixa,
+} from '../domain';
 import { Prisma } from '../generated/prisma/client';
 import { PrecosService } from '../precos/precos.service';
 import { PrismaService } from '../prisma/prisma.service';
-import { calcularValor, paraReais } from './calculo-preco';
-import { EntradaDto, FiltroRegistrosQuery } from './dto/registro.dto';
+import { calcularValor, paraCentavos, paraReais } from './calculo-preco';
+import {
+  CaixaQuery,
+  EntradaDto,
+  FiltroRegistrosQuery,
+} from './dto/registro.dto';
+import { montarResumoCaixa } from './resumo-caixa';
+
+/** Limite do período do caixa (evita somar anos de registros de uma vez). */
+const MAXIMO_DIAS_CAIXA = 366;
 
 const DETALHES = {
   vaga: { select: { id: true, numero: true } },
@@ -177,7 +190,7 @@ export class RegistrosService {
       };
     }
     if (query.de || query.ate) {
-      where.entrada = {
+      where[query.periodoPor ?? 'entrada'] = {
         ...(query.de && { gte: new Date(query.de) }),
         ...(query.ate && { lte: new Date(query.ate) }),
       };
@@ -187,12 +200,67 @@ export class RegistrosService {
       this.prisma.registro.findMany({
         where,
         include: DETALHES,
-        orderBy: { entrada: 'desc' },
+        orderBy: { [query.periodoPor ?? 'entrada']: 'desc' },
         ...intervalo(query),
       }),
       this.prisma.registro.count({ where }),
     ]);
     return paginar(registros.map(registroParaApi), total, query);
+  }
+
+  /**
+   * Caixa do período: o que foi recebido nas saídas entre `de` e `ate`
+   * (por tipo de veículo e por operador) e quanto os estacionados agora pagariam.
+   */
+  async caixa(query: CaixaQuery): Promise<ResumoCaixa> {
+    const de = new Date(query.de);
+    const ate = new Date(query.ate);
+    if (de > ate) {
+      throw new BadRequestException('de deve ser anterior a ate');
+    }
+    if (ate.getTime() - de.getTime() > MAXIMO_DIAS_CAIXA * 86_400_000) {
+      throw new BadRequestException(
+        `O período do caixa pode ter no máximo ${MAXIMO_DIAS_CAIXA} dias`,
+      );
+    }
+
+    const noPeriodo = { saida: { gte: de, lte: ate } };
+    const [saidas, cancelamentos, abertos, precos] = await Promise.all([
+      this.prisma.registro.findMany({
+        where: { status: 'finalizado', ...noPeriodo },
+        select: {
+          valorCobrado: true,
+          veiculo: { select: { tipo: true } },
+          usuarioSaida: { select: { id: true, nome: true } },
+        },
+      }),
+      this.prisma.registro.count({
+        where: { status: 'cancelado', ...noPeriodo },
+      }),
+      this.prisma.registro.findMany({
+        where: { status: 'em_aberto' },
+        select: { entrada: true, veiculo: { select: { tipo: true } } },
+      }),
+      this.precos.todosEmCentavos(),
+    ]);
+
+    return montarResumoCaixa({
+      de,
+      ate,
+      agora: new Date(),
+      saidas: saidas.map((s) => ({
+        centavos: paraCentavos(s.valorCobrado ?? 0),
+        tipo: s.veiculo.tipo,
+        // Registro finalizado sempre tem quem deu a saída.
+        operador: s.usuarioSaida ?? { id: '-', nome: 'Desconhecido' },
+      })),
+      cancelamentos,
+      abertos: abertos.map((a) => ({
+        entrada: a.entrada,
+        tipo: a.veiculo.tipo,
+      })),
+      precos,
+    });
   }
 
   async buscar(id: string): Promise<RegistroDetalhado> {

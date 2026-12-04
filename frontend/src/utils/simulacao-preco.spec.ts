@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { simularValor } from './simulacao-preco'
+import { simularValor, valorAteAgora } from './simulacao-preco'
 
 // Mesmos casos dos testes do backend (calculo-preco.spec.ts), para garantir que batem.
 const CARRO = { primeiraHora: 10, horaAdicional: 5, diariaMaxima: 50, toleranciaMinutos: 15 }
@@ -28,5 +28,20 @@ describe('simularValor (espelho do backend)', () => {
 
   it('valores com centavos não sofrem erro de arredondamento', () => {
     expect(simularValor(61, { ...CARRO, primeiraHora: 0.1, horaAdicional: 0.2 })).toBe(0.3)
+  })
+})
+
+describe('valorAteAgora (valor ao vivo da vaga ocupada)', () => {
+  const entrada = '2026-12-03T12:00:00.000Z'
+  const depois = (ms: number) => new Date(entrada).getTime() + ms
+
+  it('arredonda os minutos para cima, como o backend', () => {
+    expect(valorAteAgora(entrada, depois(15 * 60_000), CARRO)).toBe(0)
+    expect(valorAteAgora(entrada, depois(15 * 60_000 + 1000), CARRO)).toBe(10)
+    expect(valorAteAgora(entrada, depois(60 * 60_000 + 1000), CARRO)).toBe(15)
+  })
+
+  it('relógio do aparelho atrasado não gera valor negativo', () => {
+    expect(valorAteAgora(entrada, depois(-60_000), CARRO)).toBe(0)
   })
 })

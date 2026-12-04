@@ -10,6 +10,8 @@ const STATUS_REGISTRO: StatusRegistro[] = [
   'finalizado',
   'cancelado',
 ];
+const CAMPOS_DATA = ['entrada', 'saida'] as const;
+type CampoData = (typeof CAMPOS_DATA)[number];
 const placa = ({ value }: { value: unknown }) =>
   typeof value === 'string' ? normalizarPlaca(value) : value;
 
@@ -45,13 +47,31 @@ export class FiltroRegistrosQuery extends PaginacaoQuery {
   @IsUUID('4', { message: 'clienteId inválido' })
   clienteId?: string;
 
-  /** Entradas a partir desta data/hora (ISO 8601). */
+  /** A partir desta data/hora (ISO 8601). */
   @IsOptional()
   @IsISO8601({}, { message: 'de deve ser uma data ISO (ex.: 2026-01-31)' })
   de?: string;
 
-  /** Entradas até esta data/hora (ISO 8601). */
+  /** Até esta data/hora (ISO 8601). */
   @IsOptional()
   @IsISO8601({}, { message: 'ate deve ser uma data ISO (ex.: 2026-01-31)' })
   ate?: string;
+
+  /** Qual data o período `de`/`ate` filtra: a de entrada (padrão) ou a de saída. */
+  @IsOptional()
+  @IsIn(CAMPOS_DATA, {
+    message: `periodoPor deve ser: ${CAMPOS_DATA.join(', ')}`,
+  })
+  periodoPor?: CampoData;
+}
+
+/** GET /api/registros/caixa?de=2026-12-03T03:00:00Z&ate=2026-12-04T02:59:59Z */
+export class CaixaQuery {
+  /** Início do período: saídas a partir deste instante (ISO 8601). */
+  @IsISO8601({}, { message: 'de deve ser uma data ISO (ex.: 2026-01-31)' })
+  de!: string;
+
+  /** Fim do período: saídas até este instante (ISO 8601). */
+  @IsISO8601({}, { message: 'ate deve ser uma data ISO (ex.: 2026-01-31)' })
+  ate!: string;
 }

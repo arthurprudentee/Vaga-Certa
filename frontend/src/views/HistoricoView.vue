@@ -23,6 +23,7 @@ import {
   formatarMoeda,
   formatarPlaca,
 } from '../utils/formatacao'
+import { intervaloDosDias } from '../utils/periodo'
 import { NOMES_TIPO } from '../utils/rotulos'
 import IconeVeiculo from '../components/IconeVeiculo.vue'
 
@@ -46,12 +47,7 @@ const registroParaSaida = ref<RegistroDetalhado | null>(null)
 
 function intervaloDoPeriodo(): { de?: string; ate?: string } {
   const [inicio, fim] = periodo.value ?? []
-  if (!inicio) return {}
-  const de = new Date(inicio)
-  de.setHours(0, 0, 0, 0)
-  const ate = new Date(fim ?? inicio)
-  ate.setHours(23, 59, 59, 999)
-  return { de: de.toISOString(), ate: ate.toISOString() }
+  return intervaloDosDias(inicio, fim)
 }
 
 const lista = useListaPaginada((p) =>

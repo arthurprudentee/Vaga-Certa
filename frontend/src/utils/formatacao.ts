@@ -44,6 +44,15 @@ export function formatarDuracao(minutos: number): string {
   return partes.join(' ')
 }
 
+/** Cronômetro: 8_109_000 ms → "02:15:09"; acima de 24h → "1d 02:15:09" */
+export function formatarCronometro(milissegundos: number): string {
+  const total = Math.max(0, Math.floor(milissegundos / 1000))
+  const dias = Math.floor(total / 86_400)
+  const dois = (n: number) => String(n).padStart(2, '0')
+  const relogio = `${dois(Math.floor((total % 86_400) / 3600))}:${dois(Math.floor((total % 3600) / 60))}:${dois(total % 60)}`
+  return dias ? `${dias}d ${relogio}` : relogio
+}
+
 /** ISO → "26/11/2026 14:05" no fuso do navegador */
 export function formatarDataHora(iso: string): string {
   return new Date(iso).toLocaleString('pt-BR', {

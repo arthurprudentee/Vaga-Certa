@@ -7,17 +7,20 @@ import { useToast } from 'primevue/usetoast'
 import { computed, ref } from 'vue'
 import DialogoEntrada from '../components/operacao/DialogoEntrada.vue'
 import DialogoSaida from '../components/operacao/DialogoSaida.vue'
-import { minutosDesde, useAgora, useAtualizacaoPeriodica } from '../composables/uteis'
+import { usePrecos } from '../composables/usePrecos'
+import { useAgora, useAtualizacaoPeriodica } from '../composables/uteis'
 import { mensagemDeErro } from '../services/api'
 import { registrosApi, vagasApi } from '../services/recursos'
 import type { RegistroDetalhado, TipoVeiculo, Vaga } from '../types'
-import { formatarDuracao, formatarPlaca } from '../utils/formatacao'
+import { formatarCronometro, formatarMoeda, formatarPlaca } from '../utils/formatacao'
 import { contarStatus, filtrarPorTipo, montarMapa, type VagaNoMapa } from '../utils/mapa-vagas'
 import { NOMES_STATUS_VAGA, NOMES_TIPO, TIPOS_VEICULO } from '../utils/rotulos'
 import IconeVeiculo from '../components/IconeVeiculo.vue'
 
 const toast = useToast()
-const agora = useAgora()
+// Cronômetro das vagas ocupadas: atualiza a cada segundo.
+const agora = useAgora(1000)
+const { carregarPrecos, valorDe } = usePrecos()
 
 const mapa = ref<VagaNoMapa[]>([])
 const carregado = ref(false)
@@ -43,7 +46,11 @@ const ocupacao = computed(() => {
 
 async function carregar() {
   try {
-    const [vagas, abertos] = await Promise.all([vagasApi.listar(), registrosApi.emAberto()])
+    const [vagas, abertos] = await Promise.all([
+      vagasApi.listar(),
+      registrosApi.emAberto(),
+      carregarPrecos(),
+    ])
     mapa.value = montarMapa(vagas, abertos)
     erro.value = ''
   } catch (e) {
@@ -162,9 +169,13 @@ function rotuloAcessivel(item: VagaNoMapa): string {
         <span class="vaga-tipo"><IconeVeiculo :tipo="item.vaga.tipo" tamanho="1.75rem" class="vaga-icone" />{{ NOMES_TIPO[item.vaga.tipo] }}</span>
         <template v-if="item.registro">
           <span class="placa-veiculo vaga-placa">{{ formatarPlaca(item.registro.veiculo.placa) }}</span>
-          <span class="vaga-info">
+          <span class="vaga-info" title="Tempo estacionado">
             <i class="pi pi-clock" aria-hidden="true" />
-            {{ formatarDuracao(minutosDesde(item.registro.entrada, agora)) }}
+            <span class="cronometro">{{ formatarCronometro(agora - new Date(item.registro.entrada).getTime()) }}</span>
+          </span>
+          <span v-if="valorDe(item.registro, agora) !== null" class="vaga-valor" title="Valor se sair agora">
+            <template v-if="valorDe(item.registro, agora) === 0">Tolerância</template>
+            <template v-else>{{ formatarMoeda(valorDe(item.registro, agora)!) }}</template>
           </span>
         </template>
         <span v-else class="vaga-status">{{ NOMES_STATUS_VAGA[item.vaga.status] }}</span>
@@ -378,6 +389,15 @@ function rotuloAcessivel(item: VagaNoMapa): string {
 }
 .vaga-info {
   color: var(--vc-ocupada-texto);
+}
+.cronometro,
+.vaga-valor {
+  font-variant-numeric: tabular-nums;
+}
+.vaga-valor {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--vc-texto);
 }
 .vaga-status {
   margin-top: auto;

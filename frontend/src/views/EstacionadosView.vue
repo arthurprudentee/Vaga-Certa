@@ -9,8 +9,8 @@ import Message from 'primevue/message'
 import { computed, ref } from 'vue'
 import DialogoEntrada from '../components/operacao/DialogoEntrada.vue'
 import DialogoSaida from '../components/operacao/DialogoSaida.vue'
+import { usePrecos } from '../composables/usePrecos'
 import {
-  minutosDesde,
   useAgora,
   useAtualizacaoPeriodica,
   useTelaPequena,
@@ -19,11 +19,29 @@ import { mensagemDeErro } from '../services/api'
 import { registrosApi } from '../services/recursos'
 import type { RegistroDetalhado } from '../types'
 import { normalizarPlaca } from '../utils/documentos'
-import { formatarDataHora, formatarDuracao, formatarPlaca } from '../utils/formatacao'
+import {
+  formatarCronometro,
+  formatarDataHora,
+  formatarMoeda,
+  formatarPlaca,
+} from '../utils/formatacao'
 import { NOMES_TIPO } from '../utils/rotulos'
 import IconeVeiculo from '../components/IconeVeiculo.vue'
 
-const agora = useAgora()
+const agora = useAgora(1000)
+const { carregarPrecos, valorDe } = usePrecos()
+
+function cronometro(r: RegistroDetalhado): string {
+  return formatarCronometro(agora.value - new Date(r.entrada).getTime())
+}
+
+/** "R$ 15,00", "Tolerância" ou "—" (tabela de preços indisponível). */
+function valorAgora(r: RegistroDetalhado): string {
+  const valor = valorDe(r, agora.value)
+  if (valor === null) return '—'
+  return valor === 0 ? 'Tolerância' : formatarMoeda(valor)
+}
+
 const telaPequena = useTelaPequena()
 
 const registros = ref<RegistroDetalhado[]>([])
@@ -48,9 +66,15 @@ const filtrados = computed(() => {
     .sort((a, b) => a.entrada.localeCompare(b.entrada))
 })
 
+/** Quanto os veículos listados pagariam se todos saíssem agora. */
+const totalAgora = computed(() =>
+  filtrados.value.reduce((soma, r) => soma + (valorDe(r, agora.value) ?? 0), 0),
+)
+
 async function carregar() {
   try {
-    registros.value = await registrosApi.emAberto()
+    const [abertos] = await Promise.all([registrosApi.emAberto(), carregarPrecos()])
+    registros.value = abertos
     erro.value = ''
   } catch (e) {
     erro.value = mensagemDeErro(e)
@@ -76,6 +100,9 @@ useAtualizacaoPeriodica(carregar, 30_000)
 
     <p class="texto-suave">
       {{ filtrados.length }} veículo(s) estacionado(s){{ busca ? ' encontrados' : '' }}
+      <template v-if="filtrados.length">
+        · se todos saíssem agora: <strong>{{ formatarMoeda(totalAgora) }}</strong>
+      </template>
     </p>
 
     <!-- Celular: cartões -->
@@ -95,9 +122,12 @@ useAtualizacaoPeriodica(carregar, 30_000)
           <span class="vaga">{{ r.vaga.numero }}</span>
         </span>
         <span class="texto-suave">{{ r.cliente.nome }} · <IconeVeiculo :tipo="r.veiculo.tipo" class="icone-tipo" />{{ NOMES_TIPO[r.veiculo.tipo] }}</span>
-        <span class="tempo">
-          <i class="pi pi-clock" aria-hidden="true" />
-          {{ formatarDuracao(minutosDesde(r.entrada, agora)) }}
+        <span class="cartao-rodape">
+          <span class="tempo">
+            <i class="pi pi-clock" aria-hidden="true" />
+            <span class="numeros">{{ cronometro(r) }}</span>
+          </span>
+          <strong class="numeros">{{ valorAgora(r) }}</strong>
         </span>
       </button>
     </div>
@@ -132,7 +162,12 @@ useAtualizacaoPeriodica(carregar, 30_000)
       </Column>
       <Column header="Permanência">
         <template #body="{ data }">
-          {{ formatarDuracao(minutosDesde((data as RegistroDetalhado).entrada, agora)) }}
+          <span class="numeros">{{ cronometro(data as RegistroDetalhado) }}</span>
+        </template>
+      </Column>
+      <Column header="Valor até agora" class="coluna-valor">
+        <template #body="{ data }">
+          <strong class="numeros">{{ valorAgora(data as RegistroDetalhado) }}</strong>
         </template>
       </Column>
       <Column header="" style="width: 1%">
@@ -191,10 +226,21 @@ useAtualizacaoPeriodica(carregar, 30_000)
   text-align: left;
   cursor: pointer;
 }
-.cartao-topo {
+.cartao-topo,
+.cartao-rodape {
   display: flex;
   justify-content: space-between;
   align-items: baseline;
+}
+.numeros {
+  font-variant-numeric: tabular-nums;
+}
+:deep(.coluna-valor) {
+  text-align: right;
+  white-space: nowrap;
+}
+:deep(th.coluna-valor .p-datatable-column-header-content) {
+  justify-content: flex-end;
 }
 .vaga {
   font-weight: 600;

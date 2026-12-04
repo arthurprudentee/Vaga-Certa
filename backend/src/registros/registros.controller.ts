@@ -10,8 +10,17 @@ import {
 } from '@nestjs/common';
 import type { UsuarioAutenticado } from '../auth/auth.types';
 import { Papeis, UsuarioAtual } from '../auth/decorators';
-import type { Pagina, PreviaSaida, RegistroDetalhado } from '../domain';
-import { EntradaDto, FiltroRegistrosQuery } from './dto/registro.dto';
+import type {
+  Pagina,
+  PreviaSaida,
+  RegistroDetalhado,
+  ResumoCaixa,
+} from '../domain';
+import {
+  CaixaQuery,
+  EntradaDto,
+  FiltroRegistrosQuery,
+} from './dto/registro.dto';
 import { RegistrosService } from './registros.service';
 
 /** Entrada e saída: admin e porteiro. Cancelamento: somente admin. */
@@ -36,6 +45,13 @@ export class RegistrosController {
     return this.registros.listar(query);
   }
 
+  /** GET /api/registros/caixa?de=...&ate=... — recebido nas saídas do período. */
+  @Get('caixa')
+  caixa(@Query() query: CaixaQuery): Promise<ResumoCaixa> {
+    return this.registros.caixa(query);
+  }
+
+  // Rotas com :id ficam depois das rotas fixas (senão "caixa" seria lido como id).
   @Get(':id')
   buscar(@Param('id', ParseUUIDPipe) id: string): Promise<RegistroDetalhado> {
     return this.registros.buscar(id);

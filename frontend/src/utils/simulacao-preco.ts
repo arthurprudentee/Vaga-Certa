@@ -1,5 +1,6 @@
-// Mesma regra do backend (backend/src/registros/calculo-preco.ts), usada só para
-// mostrar exemplos na tela de preços. O valor cobrado de verdade é sempre o do backend.
+// Mesma regra do backend (backend/src/registros/calculo-preco.ts), usada para mostrar
+// exemplos na tela de preços e o valor "até agora" das vagas ocupadas.
+// O valor cobrado de verdade é sempre o calculado pelo backend na saída.
 
 import type { TabelaPreco } from '../types'
 
@@ -18,6 +19,19 @@ export function simularValor(minutos: number, preco: Omit<TabelaPreco, 'tipo'>):
   const dias = Math.floor(minutos / MINUTOS_POR_DIA)
   const centavos = dias * c(preco.diariaMaxima) + periodo(minutos % MINUTOS_POR_DIA)
   return centavos / 100
+}
+
+/**
+ * Quanto o veículo pagaria se saísse no instante `agora` (ms).
+ * Arredonda os minutos para cima, como o backend: 15 min e 1 s já passou da tolerância.
+ */
+export function valorAteAgora(
+  entradaIso: string,
+  agora: number,
+  preco: Omit<TabelaPreco, 'tipo'>,
+): number {
+  const minutos = Math.ceil(Math.max(0, agora - new Date(entradaIso).getTime()) / 60_000)
+  return simularValor(minutos, preco)
 }
 
 /** Permanências usadas como exemplo na tela de preços. */
