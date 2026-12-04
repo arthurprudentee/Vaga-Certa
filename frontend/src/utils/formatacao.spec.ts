@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import {
   formatarCpf,
+  formatarCronometro,
   formatarDuracao,
   formatarMoeda,
   formatarPlaca,
@@ -72,5 +73,17 @@ describe('máscaras progressivas', () => {
     ['(11) 98888-7777', '(11) 98888-7777'],
   ])('telefone %s → %s', (entrada, esperado) => {
     expect(mascararTelefone(entrada)).toBe(esperado)
+  })
+})
+
+describe('formatarCronometro', () => {
+  it.each([
+    [0, '00:00:00'],
+    [9_000, '00:00:09'],
+    [(2 * 3600 + 15 * 60 + 9) * 1000, '02:15:09'],
+    [(26 * 3600 + 5 * 60) * 1000, '1d 02:05:00'],
+    [-5_000, '00:00:00'],
+  ])('%i ms → %s', (ms, esperado) => {
+    expect(formatarCronometro(ms)).toBe(esperado)
   })
 })

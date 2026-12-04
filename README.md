@@ -11,10 +11,11 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 ## ✨ Funcionalidades
 
 **Operação (administrador e porteiro)**
-- **Painel de vagas** em tempo real: livres, ocupadas (com placa e tempo) e em manutenção, com **ícone do tipo de veículo** (carro, moto, van, caminhão) em cada vaga; atualiza sozinho a cada 15 s
+- **Painel de vagas** em tempo real: livres, ocupadas e em manutenção, com **ícone do tipo de veículo** (carro, moto, van, caminhão) em cada vaga; nas ocupadas, placa, **cronômetro** (hh:mm:ss) e **valor a pagar até o momento**; atualiza sozinho a cada 15 s
 - **Entrada:** busca pela placa; se não estiver cadastrada, cadastro rápido do cliente e do veículo na hora; só oferece vagas livres do tipo certo
 - **Saída:** mostra permanência e **valor calculado** antes de confirmar
-- **Estacionados agora** e **histórico** com filtros por placa, status e período
+- **Estacionados agora** (com cronômetro, valor até agora e o total se todos saíssem) e **histórico** com filtros por placa, status e período
+- **Caixa:** quanto foi recebido no dia (ou no período escolhido), número de saídas, ticket médio, divisão por tipo de veículo e por operador, lista das saídas e quanto os estacionados pagariam se saíssem agora
 - **Cadastros** de clientes e veículos, com busca, validação de CPF e placa (antiga e Mercosul) e transferência de dono
 
 **Administração (somente administrador)**
@@ -281,7 +282,8 @@ Todas as rotas exigem o header `Authorization: Bearer <token>`, exceto as marcad
 | GET | `/api/registros/:id/valor` | logado | Prévia: quanto custaria sair agora (não grava) |
 | POST | `/api/registros/:id/saida` | logado | Calcula o valor, finaliza o registro e libera a vaga |
 | POST | `/api/registros/:id/cancelar` | admin | Cancela entrada lançada por engano (libera a vaga sem cobrar) |
-| GET | `/api/registros` | logado | Histórico paginado; `?status=`, `?placa=`, `?vagaId=`, `?clienteId=`, `?de=`, `?ate=` (datas ISO) |
+| GET | `/api/registros` | logado | Histórico paginado; `?status=`, `?placa=`, `?vagaId=`, `?clienteId=`, `?de=`, `?ate=` (datas ISO) e `?periodoPor=saida` (período pela data de saída; padrão: entrada) |
+| GET | `/api/registros/caixa` | logado | `?de=| GET | `/api/registros` | logado | Histórico paginado; `?status=`, `?placa=`, `?vagaId=`, `?clienteId=`, `?de=`, `?ate=` (datas ISO) |ate=` (ISO, obrigatórios, máx. 366 dias): total recebido nas saídas do período, por tipo e por operador, e valor estimado dos estacionados agora |
 | GET | `/api/registros/:id` | logado | Detalha um registro |
 
 Listagens paginadas aceitam `?pagina=1&porPagina=20` (máx. 100) e respondem `{ itens, total, pagina, porPagina }`.
@@ -406,7 +408,8 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 
 **Melhorias e funcionalidades** (antes da publicação)
 - [ ] Recuperação de senha
-- [ ] Forma de pagamento na saída e fechamento de caixa
+- [x] Cronômetro e valor ao vivo nas vagas ocupadas; resumo do caixa por período
+- [ ] Forma de pagamento na saída e fechamento de caixa (abertura/fechamento de turno)
 - [ ] LGPD: aviso de privacidade e exclusão de dados do cliente
 - [ ] Relatórios (faturamento, ocupação) e mensalistas
 

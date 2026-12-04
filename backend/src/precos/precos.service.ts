@@ -56,11 +56,21 @@ export class PrecosService {
         `Tabela de preços sem valor para o tipo "${tipo}"`,
       );
     }
-    return {
-      primeiraHora: paraCentavos(preco.primeiraHora),
-      horaAdicional: paraCentavos(preco.horaAdicional),
-      diariaMaxima: paraCentavos(preco.diariaMaxima),
-      toleranciaMinutos: preco.toleranciaMinutos,
-    };
+    return precoEmCentavos(preco);
   }
+
+  /** Preços de todos os tipos em centavos (para calcular vários registros de uma vez). */
+  async todosEmCentavos(): Promise<Map<TipoVeiculo, PrecoEmCentavos>> {
+    const precos = await this.prisma.tabelaPreco.findMany();
+    return new Map(precos.map((p) => [p.tipo, precoEmCentavos(p)]));
+  }
+}
+
+function precoEmCentavos(preco: TabelaPrecoDb): PrecoEmCentavos {
+  return {
+    primeiraHora: paraCentavos(preco.primeiraHora),
+    horaAdicional: paraCentavos(preco.horaAdicional),
+    diariaMaxima: paraCentavos(preco.diariaMaxima),
+    toleranciaMinutos: preco.toleranciaMinutos,
+  };
 }

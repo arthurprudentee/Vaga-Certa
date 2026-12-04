@@ -110,3 +110,31 @@ export interface PreviaSaida {
   minutos: number;
   valor: number;
 }
+
+/** Total de saídas e valor recebido num grupo (tipo de veículo ou operador). */
+export interface TotalCaixa {
+  saidas: number;
+  total: number;
+}
+
+/** GET /registros/caixa — resumo do que entrou no caixa num período. */
+export interface ResumoCaixa {
+  de: string;
+  ate: string;
+  /** Soma dos valores cobrados nas saídas do período. */
+  totalRecebido: number;
+  /** Saídas finalizadas no período (inclui as dentro da tolerância). */
+  saidas: number;
+  /** Saídas dentro da tolerância (R$ 0,00). */
+  saidasSemCobranca: number;
+  /** Total dividido pelas saídas cobradas. */
+  ticketMedio: number;
+  /** Entradas canceladas no período (sem cobrança). */
+  cancelamentos: number;
+  /** Os 4 tipos de veículo, mesmo os sem movimento. */
+  porTipo: (TotalCaixa & { tipo: TipoVeiculo })[];
+  /** Quem registrou as saídas, do maior para o menor valor. */
+  porOperador: (TotalCaixa & { usuarioId: string; nome: string })[];
+  /** Veículos estacionados agora e quanto pagariam se saíssem neste instante. */
+  emAberto: { veiculos: number; valorEstimado: number; calculadoEm: string };
+}

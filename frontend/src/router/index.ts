@@ -19,6 +19,7 @@ const routes: RouteRecordRaw[] = [
       { path: '', name: 'painel', component: () => import('../views/PainelView.vue'), meta: { titulo: 'Painel de vagas' } },
       { path: 'estacionados', name: 'estacionados', component: () => import('../views/EstacionadosView.vue'), meta: { titulo: 'Estacionados agora' } },
       { path: 'historico', name: 'historico', component: () => import('../views/HistoricoView.vue'), meta: { titulo: 'Histórico' } },
+      { path: 'caixa', name: 'caixa', component: () => import('../views/CaixaView.vue'), meta: { titulo: 'Caixa' } },
       { path: 'clientes', name: 'clientes', component: () => import('../views/ClientesView.vue'), meta: { titulo: 'Clientes' } },
       { path: 'clientes/:id', name: 'cliente-detalhe', component: () => import('../views/ClienteDetalheView.vue'), props: true, meta: { titulo: 'Cliente' } },
       { path: 'veiculos', name: 'veiculos', component: () => import('../views/VeiculosView.vue'), meta: { titulo: 'Veículos' } },

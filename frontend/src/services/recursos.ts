@@ -10,6 +10,7 @@ import type {
   Pagina,
   PreviaSaida,
   RegistroDetalhado,
+  ResumoCaixa,
   ResumoVagas,
   StatusVaga,
   TipoVeiculo,
@@ -170,9 +171,16 @@ export interface FiltroRegistros extends FiltroPaginado {
   placa?: string
   de?: string
   ate?: string
+  /** Qual data `de`/`ate` filtram (padrão: entrada). */
+  periodoPor?: 'entrada' | 'saida'
 }
 
 export const historicoApi = {
   listar: (filtro: FiltroRegistros) =>
     api.get<Pagina<RegistroDetalhado>>(`/registros${query({ ...filtro })}`),
+}
+
+export const caixaApi = {
+  /** Recebido nas saídas entre `de` e `ate` (ISO) e estimativa dos estacionados agora. */
+  resumo: (de: string, ate: string) => api.get<ResumoCaixa>(`/registros/caixa${query({ de, ate })}`),
 }

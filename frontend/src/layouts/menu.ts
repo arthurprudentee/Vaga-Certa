@@ -19,6 +19,7 @@ export const MENU: GrupoMenu[] = [
       { rota: 'painel', rotulo: 'Painel de vagas', icone: 'pi pi-th-large' },
       { rota: 'estacionados', rotulo: 'Estacionados agora', icone: 'pi pi-car' },
       { rota: 'historico', rotulo: 'Histórico', icone: 'pi pi-history' },
+      { rota: 'caixa', rotulo: 'Caixa', icone: 'pi pi-wallet' },
     ],
   },
   {

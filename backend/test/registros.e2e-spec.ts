@@ -5,6 +5,7 @@ import type {
   Pagina,
   PreviaSaida,
   RegistroDetalhado,
+  ResumoCaixa,
   TabelaPreco,
   Vaga,
 } from '../src/domain';
@@ -430,6 +431,75 @@ describe('Entrada, saída e cobrança (e2e)', () => {
         .get('/api/registros/00000000-0000-4000-8000-000000000000')
         .set(como(porteiro))
         .expect(404);
+    });
+  });
+
+  // ------------------------------------------------------------------
+  describe('caixa', () => {
+    // Uma hora para trás e para a frente cobre todas as saídas desta suíte.
+    const de = () => new Date(Date.now() - 3_600_000).toISOString();
+    const ate = () => new Date(Date.now() + 3_600_000).toISOString();
+    const caixa = (params: string) =>
+      api().get(`/api/registros/caixa?${params}`).set(como(porteiro));
+
+    it('porteiro vê o caixa; as saídas dele somam R$ 71 (20 + 0 + 51)', async () => {
+      const { id: porteiroId } = await prisma.usuario.findUniqueOrThrow({
+        where: { email: `${prefixoEmail}-porteiro@teste.com` },
+      });
+      const res = await caixa(`de=${de()}&ate=${ate()}`).expect(200);
+      const resumo = res.body as ResumoCaixa;
+
+      // O banco pode ter movimento de outras suítes: confere só o que é desta.
+      expect(resumo.porOperador).toContainEqual({
+        usuarioId: porteiroId,
+        nome: 'Teste porteiro',
+        saidas: 3,
+        total: 71,
+      });
+      expect(resumo.totalRecebido).toBeGreaterThanOrEqual(71);
+      expect(resumo.saidasSemCobranca).toBeGreaterThanOrEqual(1);
+      expect(resumo.cancelamentos).toBeGreaterThanOrEqual(1);
+      expect(resumo.porTipo.map((t) => t.tipo)).toEqual([
+        'carro',
+        'moto',
+        'van',
+        'caminhao',
+      ]);
+      expect(resumo.emAberto.calculadoEm).toEqual(expect.any(String));
+    });
+
+    it('período sem saídas → tudo zerado', async () => {
+      const amanha = new Date(Date.now() + 86_400_000);
+      const depois = new Date(amanha.getTime() + 3_600_000);
+      const res = await caixa(
+        `de=${amanha.toISOString()}&ate=${depois.toISOString()}`,
+      ).expect(200);
+      expect(res.body).toMatchObject({
+        totalRecebido: 0,
+        saidas: 0,
+        porOperador: [],
+      });
+    });
+
+    it('valida o período: sem datas, invertido ou longo demais → 400', async () => {
+      await caixa('').expect(400);
+      await caixa(`de=${ate()}&ate=${de()}`).expect(400);
+      await caixa('de=2020-01-01&ate=2026-01-01').expect(400);
+    });
+
+    it('histórico filtra pela data de saída com periodoPor=saida', async () => {
+      const res = await api()
+        .get(
+          `/api/registros?placa=${placaMoto}&periodoPor=saida&de=${de()}&ate=${ate()}`,
+        )
+        .set(como(porteiro))
+        .expect(200);
+      expect((res.body as Pagina<RegistroDetalhado>).total).toBe(2);
+
+      await api()
+        .get('/api/registros?periodoPor=chegada')
+        .set(como(porteiro))
+        .expect(400);
     });
   });
 });
