@@ -1,5 +1,5 @@
 // Regras do mapa do estacionamento (grade de quadros), sem Vue: usadas pelo editor
-// (Administração › Mapa) e pelo Painel de vagas. Todas devolvem listas novas (não alteram a recebida).
+// do Painel de vagas (botão "Configurar mapa") e pela visão Mapa do painel. Todas devolvem listas novas (não alteram a recebida).
 
 import type { CelulaMapa, MapaEstacionamento, TipoCelulaMapa, Vaga } from '../types'
 
@@ -94,7 +94,7 @@ export function posicionarRestantes(
   return { celulas: novas, semEspaco: fila.length }
 }
 
-/** O mapa só aparece no painel depois que o administrador colocar ao menos uma vaga nele. */
+/** O mapa está montado quando há ao menos uma vaga nele (antes disso a visão Mapa convida a montá-lo). */
 export function mapaConfigurado(mapa: MapaEstacionamento | null): boolean {
   return !!mapa?.celulas.some((c) => c.tipo === 'vaga')
 }
