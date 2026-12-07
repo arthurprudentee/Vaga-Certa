@@ -10,6 +10,10 @@ export default defineConfig({
     entries: ['index.html', 'src/**/*.vue'],
   },
   server: {
+    // Ouve em todos os endereços (IPv4 e IPv6). Sem isso, no Windows o Vite pode ouvir só
+    // em [::1] e http://127.0.0.1:5173 (ou "localhost" resolvido para IPv4) não abre.
+    // Também permite testar pelo celular na mesma rede: http://<IP do computador>:5173
+    host: true,
     // Em desenvolvimento, /api é repassado ao backend (evita CORS).
     proxy: {
       '/api': {
