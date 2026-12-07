@@ -81,6 +81,7 @@ Vaga Certa/
 │   └── frontend/           # Dockerfile + nginx.conf (serve o app e repassa /api)
 ├── .github/workflows/
 │   └── ci.yml            # Build, lint, testes e imagens Docker a cada push/PR
+├── scripts/aviso-dev.mjs # Mostra o endereço no fim do npm run dev
 └── package.json          # Atalhos da raiz: npm run dev (API + telas), testes, Docker
 ```
 
@@ -221,6 +222,24 @@ O `--build` remonta as imagens com o código novo e recria só o que mudou — *
 3. Crie os usuários **porteiros** em *Usuários*.
 4. No *Painel de vagas*, clique numa vaga livre para registrar uma entrada; clique numa ocupada para registrar a saída.
 
+### Acesso e senhas
+
+| Onde | Endereço | Usuário inicial |
+|---|---|---|
+| Docker | http://localhost:8080 | `ADMIN_EMAIL` / `ADMIN_SENHA` do `devops/.env` |
+| Desenvolvimento (`npm run dev`) | http://localhost:5173 | o mesmo do banco em uso (Docker e desenvolvimento usam o **mesmo banco**) |
+| Banco criado pelo seed | — | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_SENHA` do `backend/.env` (padrão `admin@vagacerta.local` / `troque-esta-senha`) |
+
+Esses valores só valem quando o usuário é **criado**. Se a senha foi trocada depois (tela *Usuários*), vale a senha nova — o sistema guarda só o hash, então não dá para consultar a senha atual.
+
+**Esqueceu a senha do administrador?** Com o Docker ligado, na pasta do projeto, troque `NOVA_SENHA` e o email e rode:
+
+```bash
+docker compose -f devops/docker-compose.yml exec postgres psql -U vagacerta -d vagacerta -c "CREATE EXTENSION IF NOT EXISTS pgcrypto; UPDATE usuarios SET senha_hash = crypt('NOVA_SENHA', gen_salt('bf', 10)) WHERE email = 'admin@vagacerta.local'; DROP EXTENSION pgcrypto;"
+```
+
+A resposta deve ter `UPDATE 1` (se vier `UPDATE 0`, o email não existe). Funciona no PowerShell e no Git Bash, e não precisa de Node instalado. Se você mudou `POSTGRES_USER` ou `POSTGRES_DB` no `devops/.env`, troque os dois `vagacerta` do comando. Depois de entrar, troque a senha pela tela *Usuários* (lá o mínimo é 8 caracteres).
+
 ## 📦 Desenvolvimento
 
 **Pré-requisitos:** Node.js 22 e Docker Desktop.
@@ -313,7 +332,8 @@ Depois do passo 1 (banco) e do `.env` do backend, dá para fazer o resto sem ent
 
 ```bash
 npm run install:all        # instala raiz, backend e frontend (só na primeira vez)
-npm run dev                # API (porta 3000) e telas (porta 5173) juntas, num terminal só
+npm run dev                # API (porta 3000) e telas (porta 5173) juntas, num terminal só;
+                           # quando tudo estiver pronto, o endereço aparece no fim da saída
 ```
 
 Para parar, `Ctrl + C`. Outros atalhos da raiz:
@@ -404,6 +424,9 @@ O schema completo está em `backend/prisma/schema.prisma`.
 | API não sobe no Docker, log com "authentication failed" | A senha em `devops/.env` difere da usada quando o banco foi criado — veja o aviso em *Como iniciar o projeto* |
 | API não sobe: "JWT_SECRET não definida" ou "pelo menos 32 caracteres" | Preencha `JWT_SECRET` no `.env` com um segredo longo |
 | Login recusado com o `ADMIN_EMAIL` do `.env` | O banco já tinha usuários, então o primeiro administrador não foi criado — use um usuário existente |
+| Esqueci a senha / nenhuma senha funciona | Redefina pelo banco: veja [Acesso e senhas](#acesso-e-senhas) |
+| `npm run dev` na pasta raiz: "Could not read package.json" | Rode `npm install` na raiz primeiro (o `package.json` da raiz existe a partir da PR #21; faça `git pull`) |
+| Rodei `npm run dev` e não achei o link | Ele aparece no fim da saída, num quadro `[info]`: http://localhost:5173 |
 | `Port 5432/8080 is already in use` | Outro programa usa a porta; pare-o, ou para o site defina `FRONTEND_PORTA=8090` (por exemplo) no `devops/.env` |
 | `npm test` do backend falha no Windows com "Module ts-jest ... was not found" | Instale o **Microsoft Visual C++ Redistributable (x64)** (necessário para o Jest 30 no Windows) |
 
