@@ -1,0 +1,19 @@
+{
+  "name": "vaga-certa",
+  "private": true,
+  "description": "Atalhos para rodar o projeto a partir da pasta raiz (backend e frontend têm package.json próprios).",
+  "scripts": {
+    "dev": "concurrently --names api,web --prefix-colors blue,green --kill-others-on-fail \"npm --prefix backend run start:dev\" \"npm --prefix frontend run dev\"",
+    "dev:api": "npm --prefix backend run start:dev",
+    "dev:web": "npm --prefix frontend run dev",
+    "install:all": "npm install && npm --prefix backend install && npm --prefix frontend install",
+    "test": "npm --prefix backend test && npm --prefix frontend test",
+    "build": "npm --prefix backend run build && npm --prefix frontend run build",
+    "docker:up": "docker compose -f devops/docker-compose.yml up -d --build",
+    "docker:down": "docker compose -f devops/docker-compose.yml down",
+    "docker:logs": "docker compose -f devops/docker-compose.yml logs -f backend"
+  },
+  "devDependencies": {
+    "concurrently": "^10.1.0"
+  }
+}

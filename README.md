@@ -79,8 +79,9 @@ Vaga Certa/
 │   ├── .env.example        # Variáveis do sistema completo (copie para .env)
 │   ├── backend/Dockerfile  # API: aplica migrations ao iniciar
 │   └── frontend/           # Dockerfile + nginx.conf (serve o app e repassa /api)
-└── .github/workflows/
-    └── ci.yml            # Build, lint, testes e imagens Docker a cada push/PR
+├── .github/workflows/
+│   └── ci.yml            # Build, lint, testes e imagens Docker a cada push/PR
+└── package.json          # Atalhos da raiz: npm run dev (API + telas), testes, Docker
 ```
 
 ## 🛠️ Tecnologias
@@ -305,6 +306,26 @@ npm run dev                # http://localhost:5173
 ```
 
 Com o backend rodando, acesse `http://localhost:5173` e entre com o administrador do seed. Em desenvolvimento, o Vite repassa as chamadas `/api` para `http://localhost:3000` (para outra porta, defina `VITE_API_PROXY`).
+
+### Atalho: tudo pela pasta raiz
+
+Depois do passo 1 (banco) e do `.env` do backend, dá para fazer o resto sem entrar nas pastas:
+
+```bash
+npm run install:all        # instala raiz, backend e frontend (só na primeira vez)
+npm run dev                # API (porta 3000) e telas (porta 5173) juntas, num terminal só
+```
+
+Para parar, `Ctrl + C`. Outros atalhos da raiz:
+
+| Comando | O que faz |
+|---|---|
+| `npm run dev:api` / `npm run dev:web` | Sobe só a API ou só as telas |
+| `npm test` | Testes unitários do backend e do frontend |
+| `npm run build` | Build de produção dos dois |
+| `npm run docker:up` | Sobe o sistema completo no Docker (com `--build`) |
+| `npm run docker:down` | Desliga o Docker |
+| `npm run docker:logs` | Acompanha os logs da API no Docker |
 
 > **Licença do PrimeVue:** a partir da versão 5, PrimeVue e PrimeIcons passaram a exigir chave de licença. O projeto usa as últimas versões MIT (PrimeVue 4.x e PrimeIcons 7.x) — não atualize para PrimeVue 5 / PrimeIcons 8 sem avaliar a licença.
 
