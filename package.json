@@ -3,6 +3,7 @@
   "private": true,
   "description": "Atalhos para rodar o projeto a partir da pasta raiz (backend e frontend têm package.json próprios).",
   "scripts": {
+    "predev": "npm --prefix backend run prisma:deploy",
     "dev": "concurrently --names api,web,info --prefix-colors blue,green,yellow --kill-others-on-fail \"npm --prefix backend run start:dev\" \"npm --prefix frontend run dev\" \"node scripts/aviso-dev.mjs\"",
     "dev:api": "npm --prefix backend run start:dev",
     "dev:web": "npm --prefix frontend run dev",
