@@ -138,3 +138,25 @@ export interface ResumoCaixa {
   /** Veículos estacionados agora e quanto pagariam se saíssem neste instante. */
   emAberto: { veiculos: number; valorEstimado: number; calculadoEm: string };
 }
+
+// ---------- Mapa do estacionamento ----------
+
+export type TipoCelulaMapa = 'vaga' | 'corredor' | 'entrada' | 'saida';
+
+/** Um quadro preenchido da grade (linha e coluna começam em 0). */
+export interface CelulaMapa {
+  linha: number;
+  coluna: number;
+  tipo: TipoCelulaMapa;
+  /** Só quando `tipo` = 'vaga'. */
+  vagaId?: string;
+}
+
+/** GET/PUT /mapa — grade do estacionamento. Quadros vazios não aparecem em `celulas`. */
+export interface MapaEstacionamento {
+  linhas: number;
+  colunas: number;
+  celulas: CelulaMapa[];
+  /** Ausente enquanto o administrador não salvou nenhum mapa. */
+  atualizadoEm?: string;
+}

@@ -4,6 +4,7 @@ import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
 import { ClientesModule } from './clientes/clientes.module';
+import { MapaModule } from './mapa/mapa.module';
 import { validateEnv } from './config/env.validation';
 import { PrimeiroAdminService } from './inicializacao/primeiro-admin.service';
 import { PrecosModule } from './precos/precos.module';
@@ -24,6 +25,7 @@ import { VeiculosModule } from './veiculos/veiculos.module';
     VeiculosModule,
     PrecosModule,
     RegistrosModule,
+    MapaModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrimeiroAdminService],

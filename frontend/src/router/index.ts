@@ -26,6 +26,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'admin/vagas', name: 'admin-vagas', component: () => import('../views/admin/AdminVagasView.vue'), meta: { titulo: 'Vagas', papeis: SO_ADMIN } },
       { path: 'admin/usuarios', name: 'admin-usuarios', component: () => import('../views/admin/AdminUsuariosView.vue'), meta: { titulo: 'Usuários', papeis: SO_ADMIN } },
       { path: 'admin/precos', name: 'admin-precos', component: () => import('../views/admin/AdminPrecosView.vue'), meta: { titulo: 'Tabela de preços', papeis: SO_ADMIN } },
+      { path: 'admin/mapa', name: 'admin-mapa', component: () => import('../views/admin/AdminMapaView.vue'), meta: { titulo: 'Mapa do estacionamento', papeis: SO_ADMIN } },
     ],
   },
   { path: '/:caminho(.*)*', redirect: '/' },

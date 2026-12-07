@@ -139,3 +139,16 @@ model TabelaPreco {
 
   @@map("tabela_precos")
 }
+
+/// Mapa do estacionamento (uma linha só, id = 1): grade de `linhas` x `colunas`
+/// e o que ocupa cada quadro (vaga, corredor, entrada ou saída). Quadros vazios não são gravados.
+model MapaEstacionamento {
+  id           Int      @id @default(1)
+  linhas       Int
+  colunas      Int
+  /// [{ linha, coluna, tipo: 'vaga' | 'corredor' | 'entrada' | 'saida', vagaId? }]
+  celulas      Json     @default("[]")
+  atualizadoEm DateTime @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  @@map("mapa_estacionamento")
+}

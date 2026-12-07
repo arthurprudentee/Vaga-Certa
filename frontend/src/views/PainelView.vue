@@ -4,15 +4,17 @@ import Message from 'primevue/message'
 import SelectButton from 'primevue/selectbutton'
 import Skeleton from 'primevue/skeleton'
 import { useToast } from 'primevue/usetoast'
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import DialogoEntrada from '../components/operacao/DialogoEntrada.vue'
 import DialogoSaida from '../components/operacao/DialogoSaida.vue'
+import MapaVagas from '../components/operacao/MapaVagas.vue'
 import { usePrecos } from '../composables/usePrecos'
 import { useAgora, useAtualizacaoPeriodica } from '../composables/uteis'
 import { mensagemDeErro } from '../services/api'
-import { registrosApi, vagasApi } from '../services/recursos'
-import type { RegistroDetalhado, TipoVeiculo, Vaga } from '../types'
+import { mapaApi, registrosApi, vagasApi } from '../services/recursos'
+import type { MapaEstacionamento, RegistroDetalhado, TipoVeiculo, Vaga } from '../types'
 import { formatarCronometro, formatarMoeda, formatarPlaca } from '../utils/formatacao'
+import { mapaConfigurado } from '../utils/mapa-estacionamento'
 import { contarStatus, filtrarPorTipo, montarMapa, type VagaNoMapa } from '../utils/mapa-vagas'
 import { NOMES_STATUS_VAGA, NOMES_TIPO, TIPOS_VEICULO } from '../utils/rotulos'
 import IconeVeiculo from '../components/IconeVeiculo.vue'
@@ -36,6 +38,20 @@ const opcoesTipo = [
   ...TIPOS_VEICULO.map((t) => ({ label: NOMES_TIPO[t], value: t })),
 ]
 
+// ---------- Visão: grade (cartões) ou mapa (planta montada pelo administrador) ----------
+const CHAVE_VISAO = 'vagacerta.painel.visao'
+const planta = ref<MapaEstacionamento | null>(null)
+const visao = ref<'grade' | 'mapa'>(localStorage.getItem(CHAVE_VISAO) === 'mapa' ? 'mapa' : 'grade')
+watch(visao, (v) => localStorage.setItem(CHAVE_VISAO, v))
+const opcoesVisao = [
+  { label: 'Grade', value: 'grade', icone: 'pi pi-th-large' },
+  { label: 'Mapa', value: 'mapa', icone: 'pi pi-objects-column' },
+]
+/** O botão "Mapa" só aparece depois que o administrador montar o mapa. */
+const temMapa = computed(() => mapaConfigurado(planta.value))
+const mostrarMapa = computed(() => visao.value === 'mapa' && temMapa.value)
+
+// Os totalizadores do topo são os mesmos nas duas visões.
 const visiveis = computed(() => filtrarPorTipo(mapa.value, tipo.value))
 const resumo = computed(() => contarStatus(visiveis.value))
 /** Ocupadas sobre as vagas utilizáveis (sem contar as em manutenção). */
@@ -46,12 +62,15 @@ const ocupacao = computed(() => {
 
 async function carregar() {
   try {
-    const [vagas, abertos] = await Promise.all([
+    const [vagas, abertos, mapaSalvo] = await Promise.all([
       vagasApi.listar(),
       registrosApi.emAberto(),
+      // Se o mapa não carregar, o painel continua funcionando (na visão em grade).
+      mapaApi.obter().catch(() => planta.value),
       carregarPrecos(),
     ])
     mapa.value = montarMapa(vagas, abertos)
+    planta.value = mapaSalvo
     erro.value = ''
   } catch (e) {
     erro.value = mensagemDeErro(e)
@@ -137,7 +156,22 @@ function rotuloAcessivel(item: VagaNoMapa): string {
           <span class="com-icone"><IconeVeiculo v-if="option.value" :tipo="option.value" />{{ option.label }}</span>
         </template>
       </SelectButton>
-      <Button label="Registrar entrada" icon="pi pi-plus" @click="abrirEntrada()" />
+      <div class="acoes-direita">
+        <SelectButton
+          v-if="temMapa"
+          v-model="visao"
+          :options="opcoesVisao"
+          option-label="label"
+          option-value="value"
+          :allow-empty="false"
+          aria-label="Forma de exibir as vagas"
+        >
+          <template #option="{ option }">
+            <span class="com-icone"><i :class="option.icone" aria-hidden="true" />{{ option.label }}</span>
+          </template>
+        </SelectButton>
+        <Button label="Registrar entrada" icon="pi pi-plus" @click="abrirEntrada()" />
+      </div>
     </div>
 
     <Message v-if="erro" severity="error" :closable="false">
@@ -151,6 +185,16 @@ function rotuloAcessivel(item: VagaNoMapa): string {
     <p v-else-if="visiveis.length === 0" class="texto-suave vazio">
       Nenhuma vaga cadastrada{{ tipo ? ` para ${NOMES_TIPO[tipo].toLowerCase()}` : '' }}.
     </p>
+
+    <MapaVagas
+      v-else-if="mostrarMapa"
+      :mapa="planta!"
+      :itens="mapa"
+      :tipo="tipo"
+      :agora="agora"
+      :valor-de="valorDe"
+      @clicar="clicarVaga"
+    />
 
     <div v-else class="grade">
       <button
@@ -272,6 +316,12 @@ function rotuloAcessivel(item: VagaNoMapa): string {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
+  gap: 0.75rem;
+}
+.acoes-direita {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
   gap: 0.75rem;
 }
 .filtro {
@@ -413,8 +463,11 @@ function rotuloAcessivel(item: VagaNoMapa): string {
   .estatistica-numero {
     font-size: 1.35rem;
   }
-  .acoes > :deep(.p-button) {
+  .acoes-direita {
     width: 100%;
+  }
+  .acoes-direita > :deep(.p-button) {
+    flex: 1 1 100%;
   }
   .grade {
     grid-template-columns: repeat(auto-fill, minmax(6.75rem, 1fr));

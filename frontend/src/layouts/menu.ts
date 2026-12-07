@@ -33,6 +33,7 @@ export const MENU: GrupoMenu[] = [
     titulo: 'Administração',
     itens: [
       { rota: 'admin-vagas', rotulo: 'Vagas', icone: 'pi pi-map' },
+      { rota: 'admin-mapa', rotulo: 'Mapa do estacionamento', icone: 'pi pi-objects-column' },
       { rota: 'admin-usuarios', rotulo: 'Usuários', icone: 'pi pi-user-edit' },
       { rota: 'admin-precos', rotulo: 'Tabela de preços', icone: 'pi pi-dollar' },
     ],
