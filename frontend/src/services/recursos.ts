@@ -2,11 +2,13 @@
 
 import type {
   Cliente,
+  CelulaMapa,
   ClienteDetalhado,
   PapelUsuario,
   StatusRegistro,
   TabelaPreco,
   Usuario,
+  MapaEstacionamento,
   Pagina,
   PreviaSaida,
   RegistroDetalhado,
@@ -183,4 +185,10 @@ export const historicoApi = {
 export const caixaApi = {
   /** Recebido nas saídas entre `de` e `ate` (ISO) e estimativa dos estacionados agora. */
   resumo: (de: string, ate: string) => api.get<ResumoCaixa>(`/registros/caixa${query({ de, ate })}`),
+}
+
+export const mapaApi = {
+  obter: () => api.get<MapaEstacionamento>('/mapa'),
+  salvar: (dados: { linhas: number; colunas: number; celulas: CelulaMapa[] }) =>
+    api.put<MapaEstacionamento>('/mapa', dados),
 }

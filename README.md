@@ -12,6 +12,7 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 
 **Operação (administrador e porteiro)**
 - **Painel de vagas** em tempo real: livres, ocupadas e em manutenção, com **ícone do tipo de veículo** (carro, moto, van, caminhão) em cada vaga; nas ocupadas, placa, **cronômetro** (hh:mm:ss) e **valor a pagar até o momento**; atualiza sozinho a cada 15 s
+  - Duas visões, com os mesmos totalizadores no topo: **Grade** (cartões) e **Mapa** (a planta do estacionamento montada pelo administrador, com cada vaga no seu lugar). O botão **Grade | Mapa** aparece depois que o mapa é montado, e cada navegador lembra a escolha
 - **Entrada:** busca pela placa; se não estiver cadastrada, cadastro rápido do cliente e do veículo na hora; só oferece vagas livres do tipo certo
 - **Saída:** mostra permanência e **valor calculado** antes de confirmar
 - **Estacionados agora** (com cronômetro, valor até agora e o total se todos saíssem) e **histórico** com filtros por placa, status e período
@@ -20,6 +21,7 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 
 **Administração (somente administrador)**
 - **Vagas:** criar, editar, manutenção e exclusão
+- **Mapa do estacionamento:** grade quadriculada (até 40×40) onde o administrador posiciona as vagas (clicando ou arrastando), desenha **corredores** e marca **entrada** e **saída**; "Posicionar todas" coloca as vagas que faltam nos quadros vazios. As informações de cada vaga (número, tipo, status, placa, tempo e valor) vêm do sistema automaticamente
 - **Usuários:** criar porteiros/administradores, trocar senha, desativar
 - **Tabela de preços** por tipo de veículo, com simulação de valores
 - Cancelar entradas lançadas por engano e excluir cadastros sem histórico
@@ -37,8 +39,8 @@ Vaga Certa/
 │   │   ├── router/       # Rotas e proteção por login/papel
 │   │   ├── stores/       # Estado global (Pinia): sessão do usuário
 │   │   ├── layouts/      # Layout com menu (lateral no computador, gaveta no celular)
-│   │   ├── views/        # Telas (admin/ = vagas, usuários e preços)
-│   │   ├── components/   # Diálogos de entrada/saída (operacao/) e de cadastro (cadastros/)
+│   │   ├── views/        # Telas (admin/ = vagas, mapa, usuários e preços)
+│   │   ├── components/   # Diálogos de entrada/saída e mapa do painel (operacao/), cadastro (cadastros/)
 │   │   ├── composables/  # Lógica reutilizável: listas paginadas, atualização periódica, tela pequena
 │   │   ├── services/     # Cliente da API, sessão e funções de cada recurso
 │   │   ├── types/        # Tipos do domínio (cópia de backend/src/domain)
@@ -64,6 +66,7 @@ Vaga Certa/
 │   │   ├── clientes/     # Cadastro de clientes
 │   │   ├── veiculos/     # Cadastro de veículos
 │   │   ├── precos/       # Tabela de preços
+│   │   ├── mapa/         # Mapa do estacionamento (grade com vagas, corredores, entrada e saída)
 │   │   ├── registros/    # Entrada, saída, cancelamento, histórico e cálculo do valor
 │   │   ├── common/       # Validação de CPF/placa, paginação, erros, conversores
 │   │   ├── inicializacao/ # Criação do primeiro administrador num banco vazio
@@ -218,7 +221,7 @@ O `--build` remonta as imagens com o código novo e recria só o que mudou — *
 ### Primeiro uso
 
 1. Entre como administrador e **troque a senha** em *Usuários* (ícone de lápis → *Nova senha*).
-2. Cadastre as **vagas** reais em *Vagas* e ajuste a *Tabela de preços*.
+2. Cadastre as **vagas** reais em *Vagas* e ajuste a *Tabela de preços*. Se quiser ver as vagas como na planta do estacionamento, monte o *Mapa do estacionamento* (Administração).
 3. Crie os usuários **porteiros** em *Usuários*.
 4. No *Painel de vagas*, clique numa vaga livre para registrar uma entrada; clique numa ocupada para registrar a saída.
 
@@ -298,6 +301,8 @@ Todas as rotas exigem o header `Authorization: Bearer <token>`, exceto as marcad
 | DELETE | `/api/veiculos/:id` | admin | Exclui veículo sem histórico de registros |
 | GET | `/api/precos` | logado | Tabela de preços por tipo de veículo |
 | PUT | `/api/precos/:tipo` | admin | `{ primeiraHora, horaAdicional, diariaMaxima, toleranciaMinutos }` |
+| GET | `/api/mapa` | logado | Mapa do estacionamento: `{ linhas, colunas, celulas: [{ linha, coluna, tipo, vagaId? }] }` (quadros vazios não aparecem; vagas excluídas somem sozinhas) |
+| PUT | `/api/mapa` | admin | Substitui o mapa inteiro. `tipo`: `vaga` (com `vagaId`), `corredor`, `entrada` ou `saida`; grade de 1 a 40 em cada direção, um item por quadro e cada vaga uma vez só |
 | POST | `/api/registros/entrada` | logado | `{ placa, vagaId }` — ocupa a vaga e abre o registro |
 | GET | `/api/registros/:id/valor` | logado | Prévia: quanto custaria sair agora (não grava) |
 | POST | `/api/registros/:id/saida` | logado | Calcula o valor, finaliza o registro e libera a vaga |
@@ -412,6 +417,7 @@ Valores iniciais criados pela migration; o administrador altera via `PUT /api/pr
 | `veiculos` | Veículos, cada um pertencente a um cliente |
 | `vagas` | Vagas do estacionamento, com tipo de veículo e status |
 | `tabela_precos` | Preço por tipo de veículo (editável pelo admin) |
+| `mapa_estacionamento` | Mapa do estacionamento (linha única): tamanho da grade e o que há em cada quadro, em JSON |
 | `registros` | Entradas e saídas; o banco impede dois registros em aberto na mesma vaga ou para o mesmo veículo |
 
 O schema completo está em `backend/prisma/schema.prisma`.
