@@ -24,7 +24,7 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 - **Tabela de preços** por tipo de veículo, com simulação de valores
 - Cancelar entradas lançadas por engano e excluir cadastros sem histórico
 
-**Geral:** visual moderno com **tema claro e escuro** (segue o sistema ou o botão ☀/☾, e lembra a escolha); funciona no computador e no celular; textos em português; o banco impede dois veículos na mesma vaga mesmo com cliques simultâneos.
+**Geral:** visual neutro e sóbrio (tons de cinza com destaque em azul) com **tema claro e escuro** (segue o sistema ou o botão ☀/☾, e lembra a escolha); funciona no computador e no celular; textos em português; o banco impede dois veículos na mesma vaga mesmo com cliques simultâneos.
 
 ## 📁 Estrutura do projeto
 
@@ -42,7 +42,7 @@ Vaga Certa/
 │   │   ├── composables/  # Lógica reutilizável: listas paginadas, atualização periódica, tela pequena
 │   │   ├── services/     # Cliente da API, sessão e funções de cada recurso
 │   │   ├── types/        # Tipos do domínio (cópia de backend/src/domain)
-│   │   ├── tema.ts       # Tema PrimeVue (verde-esmeralda, claro/escuro)
+│   │   ├── tema.ts       # Tema PrimeVue (neutro: cinza + azul sóbrio, claro/escuro)
 │   │   ├── styles/       # CSS global e tokens de design (--vc-*: cores, sombras, status)
 │   │   ├── utils/        # Formatação, máscaras, validação de CPF/placa, simulação de preço, textos pt-BR
 │   │   └── assets/       # Imagens, ícones etc.

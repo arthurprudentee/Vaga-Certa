@@ -2,59 +2,56 @@
  * Estilos globais e tokens de design do Vaga Certa.
  * Cores dos componentes vêm do tema PrimeVue (src/tema.ts); aqui ficam os tokens
  * próprios do app (--vc-*), com versão clara (:root) e escura (.tema-escuro).
+ * Visual neutro: cinzas, bordas finas, quase sem sombra e cantos discretos.
  */
 
 /* ---------- Tokens: tema claro ---------- */
 :root {
-  --vc-fundo: #f1f5f9;
+  --vc-fundo: #f4f4f5;
   --vc-cartao: var(--p-content-background);
   --vc-borda: var(--p-content-border-color);
   --vc-hover: var(--p-content-hover-background);
   --vc-texto: var(--p-text-color);
   --vc-texto-suave: var(--p-text-muted-color);
-  --vc-raio: 14px;
-  --vc-raio-sm: 10px;
-  --vc-sombra: 0 1px 2px rgb(15 23 42 / 0.04), 0 2px 8px rgb(15 23 42 / 0.04);
-  --vc-sombra-elevada: 0 4px 6px rgb(15 23 42 / 0.05), 0 12px 28px rgb(15 23 42 / 0.1);
+  --vc-raio: 6px;
+  --vc-raio-sm: 4px;
+  --vc-sombra: none;
+  --vc-sombra-elevada: 0 4px 16px rgb(0 0 0 / 0.12);
 
-  /* Status (vagas e registros) */
-  --vc-livre: #16a34a;
-  --vc-livre-texto: #166534;
-  --vc-ocupada: #dc2626;
-  --vc-ocupada-texto: #991b1b;
-  --vc-manutencao: #d97706;
-  --vc-manutencao-texto: #92400e;
-  --vc-info: #0284c7;
-  --vc-info-texto: #075985;
+  /* Status (vagas e registros): tons fechados, pouco saturados */
+  --vc-livre: #2f7d4f;
+  --vc-livre-texto: #25603e;
+  --vc-ocupada: #b3363a;
+  --vc-ocupada-texto: #8c2a2d;
+  --vc-manutencao: #b26b16;
+  --vc-manutencao-texto: #85500f;
+  --vc-info: var(--p-primary-color);
+  --vc-info-texto: var(--p-primary-700);
 
-  /* Menu lateral (escuro nos dois temas) */
-  --vc-lateral-fundo: #0f172a;
-  --vc-lateral-borda: rgb(255 255 255 / 0.06);
-  --vc-lateral-texto: #cbd5e1;
-  --vc-lateral-texto-suave: #64748b;
-  --vc-lateral-hover: rgb(255 255 255 / 0.06);
-  --vc-lateral-ativo-fundo: rgb(16 185 129 / 0.16);
-  --vc-lateral-ativo-texto: #6ee7b7;
+  /* Menu lateral: claro, igual às demais superfícies */
+  --vc-lateral-fundo: var(--vc-cartao);
+  --vc-lateral-borda: var(--vc-borda);
+  --vc-lateral-texto: var(--vc-texto);
+  --vc-lateral-texto-suave: var(--vc-texto-suave);
+  --vc-lateral-hover: var(--vc-hover);
+  --vc-lateral-ativo-fundo: var(--p-highlight-background);
+  --vc-lateral-ativo-texto: var(--p-highlight-color);
 
   color-scheme: light;
 }
 
 /* ---------- Tokens: tema escuro ---------- */
 .tema-escuro {
-  --vc-fundo: #020617;
-  --vc-sombra: 0 1px 2px rgb(0 0 0 / 0.3);
-  --vc-sombra-elevada: 0 8px 30px rgb(0 0 0 / 0.5);
+  --vc-fundo: #09090b;
+  --vc-sombra-elevada: 0 4px 16px rgb(0 0 0 / 0.5);
 
-  --vc-livre: #22c55e;
-  --vc-livre-texto: #86efac;
-  --vc-ocupada: #ef4444;
-  --vc-ocupada-texto: #fca5a5;
-  --vc-manutencao: #f59e0b;
-  --vc-manutencao-texto: #fcd34d;
-  --vc-info: #38bdf8;
-  --vc-info-texto: #7dd3fc;
-
-  --vc-lateral-fundo: #0b1222;
+  --vc-livre: #5fae7f;
+  --vc-livre-texto: #8cc9a4;
+  --vc-ocupada: #d9686b;
+  --vc-ocupada-texto: #eba1a3;
+  --vc-manutencao: #d39a4f;
+  --vc-manutencao-texto: #e6bd85;
+  --vc-info-texto: var(--p-primary-200);
 
   color-scheme: dark;
 }
@@ -88,7 +85,7 @@ h2,
 h3 {
   margin: 0;
   line-height: 1.25;
-  letter-spacing: -0.015em;
+  font-weight: 600;
 }
 
 a {
@@ -117,7 +114,7 @@ a {
   padding: 0.125rem 0.5rem;
   border: 1.5px solid #1e293b;
   border-top: 4px solid #1d4ed8;
-  border-radius: 5px;
+  border-radius: 3px;
   background: #ffffff;
   color: #0f172a;
   font-family: 'Inter Variable', Inter, sans-serif;
@@ -143,27 +140,24 @@ a {
   box-shadow: var(--vc-sombra) !important;
 }
 
-/* Tabelas viram cartões arredondados, com cabeçalho discreto */
+/* Tabelas com borda simples e cabeçalho cinza */
 .p-datatable {
   background: var(--vc-cartao);
   border: 1px solid var(--vc-borda);
   border-radius: var(--vc-raio);
-  box-shadow: var(--vc-sombra);
   overflow: hidden;
 }
 .p-datatable .p-datatable-thead > tr > th {
-  font-size: 0.75rem;
+  font-size: 0.85rem;
   font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
   color: var(--vc-texto-suave);
-  background: var(--vc-cartao);
-  padding-top: 0.875rem;
-  padding-bottom: 0.875rem;
+  background: var(--vc-hover);
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
 }
 .p-datatable .p-datatable-tbody > tr > td {
-  padding-top: 0.75rem;
-  padding-bottom: 0.75rem;
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
 }
 .p-datatable .p-datatable-tbody > tr:last-child > td {
   border-bottom: none;
@@ -178,19 +172,16 @@ a {
   border-radius: var(--vc-raio) !important;
   box-shadow: var(--vc-sombra-elevada) !important;
 }
-.p-dialog-mask {
-  backdrop-filter: blur(3px);
-}
 
 /* Paginação */
 .p-paginator {
   background: transparent;
 }
 
-/* Tags um pouco mais arredondadas */
+/* Tags retangulares, discretas */
 .p-tag {
-  border-radius: 999px;
-  padding-inline: 0.625rem;
+  border-radius: var(--vc-raio-sm);
+  font-weight: 600;
 }
 
 /* ---------- Ícone do tipo de veículo ao lado do nome ---------- */

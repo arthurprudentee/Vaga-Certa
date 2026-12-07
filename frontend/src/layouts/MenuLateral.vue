@@ -49,7 +49,7 @@ const grupos = computed(() =>
 </template>
 
 <style scoped>
-/* Menu sobre fundo escuro (lateral e gaveta), nos dois temas. */
+/* Menu lateral e gaveta: cores vêm dos tokens --vc-lateral-* (global.css). */
 .menu {
   display: flex;
   flex-direction: column;
@@ -64,7 +64,7 @@ const grupos = computed(() =>
   font-size: 0.7rem;
   font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.04em;
   color: var(--vc-lateral-texto-suave);
   padding: 0 0.75rem 0.375rem;
 }
@@ -74,7 +74,7 @@ const grupos = computed(() =>
   align-items: center;
   gap: 0.75rem;
   padding: 0.575rem 0.75rem;
-  border-radius: 9px;
+  border-radius: var(--vc-raio-sm);
   color: var(--vc-lateral-texto);
   text-decoration: none;
   font-weight: 500;
@@ -85,7 +85,6 @@ const grupos = computed(() =>
 }
 .item:hover {
   background: var(--vc-lateral-hover);
-  color: #ffffff;
 }
 .item:focus-visible {
   outline: 2px solid var(--vc-lateral-ativo-texto);
@@ -94,16 +93,7 @@ const grupos = computed(() =>
 .item.ativo {
   background: var(--vc-lateral-ativo-fundo);
   color: var(--vc-lateral-ativo-texto);
-}
-.item.ativo::before {
-  content: '';
-  position: absolute;
-  left: -0.875rem;
-  top: 20%;
-  bottom: 20%;
-  width: 3px;
-  border-radius: 0 3px 3px 0;
-  background: var(--vc-lateral-ativo-texto);
+  font-weight: 600;
 }
 .item i {
   font-size: 1rem;
