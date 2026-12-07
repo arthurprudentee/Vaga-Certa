@@ -8,7 +8,7 @@ import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue'
 import { onBeforeRouteLeave } from 'vue-router'
-import IconeVeiculo from '../../components/IconeVeiculo.vue'
+import IconeVeiculo from '../IconeVeiculo.vue'
 import { mensagemDeErro } from '../../services/api'
 import { mapaApi, vagasApi } from '../../services/recursos'
 import type { CelulaMapa, MapaEstacionamento, Vaga } from '../../types'
@@ -24,6 +24,12 @@ import {
   type Ferramenta,
 } from '../../utils/mapa-estacionamento'
 import { NOMES_TIPO } from '../../utils/rotulos'
+
+/**
+ * Editor do mapa do estacionamento, aberto no Painel de vagas (botão "Configurar mapa",
+ * só para o administrador). Nada é gravado até "Salvar mapa".
+ */
+const emit = defineEmits<{ salvo: [mapa: MapaEstacionamento]; fechar: [] }>()
 
 const toast = useToast()
 const confirm = useConfirm()
@@ -104,13 +110,10 @@ onMounted(async () => {
 async function salvar() {
   salvando.value = true
   try {
-    usar(await mapaApi.salvar(rascunho.value))
-    toast.add({
-      severity: 'success',
-      summary: 'Mapa salvo',
-      detail: 'No Painel de vagas, use o botão "Mapa" para vê-lo.',
-      life: 5000,
-    })
+    const mapa = await mapaApi.salvar(rascunho.value)
+    usar(mapa)
+    toast.add({ severity: 'success', summary: 'Mapa salvo', life: 3000 })
+    emit('salvo', mapa)
   } catch (e) {
     toast.add({ severity: 'error', summary: 'Não foi possível salvar', detail: mensagemDeErro(e), life: 6000 })
   } finally {
@@ -118,8 +121,17 @@ async function salvar() {
   }
 }
 
-function descartar() {
-  if (salvo.value) usar(salvo.value)
+/** Fecha o editor; com alterações pendentes, pergunta antes de descartar. */
+function cancelar() {
+  if (!alterado.value) return emit('fechar')
+  confirm.require({
+    header: 'Descartar alterações?',
+    message: 'As mudanças feitas no mapa ainda não foram salvas e serão perdidas.',
+    icon: 'pi pi-exclamation-triangle',
+    acceptProps: { label: 'Descartar', severity: 'danger' },
+    rejectProps: { label: 'Continuar editando', severity: 'secondary', outlined: true },
+    accept: () => emit('fechar'),
+  })
 }
 
 function limpar() {
@@ -159,7 +171,7 @@ watch([linhas, colunas], ([l, c]) => {
     toast.add({
       severity: 'info',
       summary: `${r.descartados} item(ns) saíram do mapa`,
-      detail: 'Ficaram fora da grade menor. "Descartar alterações" desfaz.',
+      detail: 'Ficaram fora da grade menor. "Cancelar" desfaz (sem salvar).',
       life: 4000,
     })
   }
@@ -267,7 +279,12 @@ function rotuloQuadro(q: (typeof quadros.value)[number]): string {
 </script>
 
 <template>
-  <div class="tela">
+  <section class="editor" aria-labelledby="titulo-editor">
+    <div class="cabecalho">
+      <h2 id="titulo-editor"><i class="pi pi-cog" aria-hidden="true" /> Configurar mapa</h2>
+      <span class="texto-suave">Monte a planta do estacionamento: vagas, corredores, entrada e saída.</span>
+    </div>
+
     <Message v-if="erro" severity="error" :closable="false">Não foi possível carregar: {{ erro }}</Message>
 
     <div v-if="carregando" class="carregando">
@@ -374,18 +391,38 @@ function rotuloQuadro(q: (typeof quadros.value)[number]): string {
         <Button label="Limpar mapa" icon="pi pi-trash" severity="danger" text :disabled="!celulas.length" @click="limpar" />
         <span class="espaco" />
         <span v-if="alterado" class="texto-suave">Alterações não salvas</span>
-        <Button label="Descartar alterações" icon="pi pi-undo" severity="secondary" outlined :disabled="!alterado" @click="descartar" />
+        <Button label="Cancelar" icon="pi pi-times" severity="secondary" outlined @click="cancelar" />
         <Button label="Salvar mapa" icon="pi pi-check" :loading="salvando" :disabled="!alterado" @click="salvar" />
       </div>
     </template>
-  </div>
+  </section>
 </template>
 
 <style scoped>
-.tela {
+.editor {
   display: flex;
   flex-direction: column;
   gap: 1rem;
+  padding: 1rem 1.125rem;
+  border: 1px solid var(--vc-borda);
+  border-left: 4px solid var(--p-primary-color);
+  border-radius: var(--vc-raio);
+  background: var(--vc-cartao);
+}
+.cabecalho {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.25rem 0.75rem;
+}
+.cabecalho h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 1.05rem;
+}
+.cabecalho span {
+  font-size: 0.875rem;
 }
 .carregando {
   display: flex;

@@ -7,11 +7,13 @@ import { useToast } from 'primevue/usetoast'
 import { computed, ref, watch } from 'vue'
 import DialogoEntrada from '../components/operacao/DialogoEntrada.vue'
 import DialogoSaida from '../components/operacao/DialogoSaida.vue'
+import EditorMapa from '../components/operacao/EditorMapa.vue'
 import MapaVagas from '../components/operacao/MapaVagas.vue'
 import { usePrecos } from '../composables/usePrecos'
 import { useAgora, useAtualizacaoPeriodica } from '../composables/uteis'
 import { mensagemDeErro } from '../services/api'
 import { mapaApi, registrosApi, vagasApi } from '../services/recursos'
+import { useAuthStore } from '../stores/auth'
 import type { MapaEstacionamento, RegistroDetalhado, TipoVeiculo, Vaga } from '../types'
 import { formatarCronometro, formatarMoeda, formatarPlaca } from '../utils/formatacao'
 import { mapaConfigurado } from '../utils/mapa-estacionamento'
@@ -47,9 +49,17 @@ const opcoesVisao = [
   { label: 'Grade', value: 'grade', icone: 'pi pi-th-large' },
   { label: 'Mapa', value: 'mapa', icone: 'pi pi-objects-column' },
 ]
-/** O botão "Mapa" só aparece depois que o administrador montar o mapa. */
+/** Há ao menos uma vaga posicionada no mapa (senão a visão "Mapa" convida a montá-lo). */
 const temMapa = computed(() => mapaConfigurado(planta.value))
-const mostrarMapa = computed(() => visao.value === 'mapa' && temMapa.value)
+
+/** Administrador configurando o mapa: o editor aparece no lugar do mapa, aqui no painel. */
+const auth = useAuthStore()
+const editandoMapa = ref(false)
+function aoSalvarMapa(novo: MapaEstacionamento) {
+  planta.value = novo
+  editandoMapa.value = false
+  visao.value = 'mapa'
+}
 
 // Os totalizadores do topo são os mesmos nas duas visões.
 const visiveis = computed(() => filtrarPorTipo(mapa.value, tipo.value))
@@ -143,7 +153,8 @@ function rotuloAcessivel(item: VagaNoMapa): string {
       </div>
     </div>
 
-    <div class="acoes">
+    <!-- Escondida durante a configuração do mapa (trocar de visão ali perderia as alterações). -->
+    <div v-if="!editandoMapa" class="acoes">
       <SelectButton
       v-model="tipo"
       :options="opcoesTipo"
@@ -157,8 +168,15 @@ function rotuloAcessivel(item: VagaNoMapa): string {
         </template>
       </SelectButton>
       <div class="acoes-direita">
+        <Button
+          v-if="visao === 'mapa' && temMapa && auth.ehAdmin"
+          label="Configurar mapa"
+          icon="pi pi-cog"
+          severity="secondary"
+          outlined
+          @click="editandoMapa = true"
+        />
         <SelectButton
-          v-if="temMapa"
           v-model="visao"
           :options="opcoesVisao"
           option-label="label"
@@ -182,12 +200,25 @@ function rotuloAcessivel(item: VagaNoMapa): string {
       <Skeleton v-for="n in 12" :key="n" height="6.5rem" />
     </div>
 
+    <EditorMapa v-else-if="editandoMapa" @salvo="aoSalvarMapa" @fechar="editandoMapa = false" />
+
     <p v-else-if="visiveis.length === 0" class="texto-suave vazio">
       Nenhuma vaga cadastrada{{ tipo ? ` para ${NOMES_TIPO[tipo].toLowerCase()}` : '' }}.
     </p>
 
+    <!-- Visão "Mapa" ainda sem mapa montado -->
+    <div v-else-if="visao === 'mapa' && !temMapa" class="mapa-vazio">
+      <i class="pi pi-objects-column" aria-hidden="true" />
+      <strong>O mapa do estacionamento ainda não foi montado.</strong>
+      <template v-if="auth.ehAdmin">
+        <span class="texto-suave">Posicione as vagas, desenhe os corredores e marque a entrada e a saída.</span>
+        <Button label="Montar mapa" icon="pi pi-cog" @click="editandoMapa = true" />
+      </template>
+      <span v-else class="texto-suave">Peça ao administrador para montá-lo. Enquanto isso, use a visão em grade.</span>
+    </div>
+
     <MapaVagas
-      v-else-if="mostrarMapa"
+      v-else-if="visao === 'mapa'"
       :mapa="planta!"
       :itens="mapa"
       :tipo="tipo"
@@ -440,6 +471,24 @@ function rotuloAcessivel(item: VagaNoMapa): string {
 .vazio {
   padding: 3rem 0;
   text-align: center;
+}
+.mapa-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 2.5rem 1rem;
+  border: 1px dashed var(--vc-borda);
+  border-radius: var(--vc-raio);
+  background: var(--vc-cartao);
+  text-align: center;
+}
+.mapa-vazio > i {
+  font-size: 1.75rem;
+  color: var(--vc-texto-suave);
+}
+.mapa-vazio .p-button {
+  margin-top: 0.5rem;
 }
 
 @media (max-width: 1100px) {
