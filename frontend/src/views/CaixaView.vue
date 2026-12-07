@@ -5,6 +5,7 @@ import DataTable from 'primevue/datatable'
 import DatePicker from 'primevue/datepicker'
 import Message from 'primevue/message'
 import Paginator from 'primevue/paginator'
+import SelectButton from 'primevue/selectbutton'
 import Skeleton from 'primevue/skeleton'
 import { computed, ref, watch } from 'vue'
 import IconeVeiculo from '../components/IconeVeiculo.vue'
@@ -19,19 +20,34 @@ import {
   formatarMoeda,
   formatarPlaca,
 } from '../utils/formatacao'
-import { intervaloDosDias } from '../utils/periodo'
+import {
+  atalhoDosDias,
+  ATALHOS_PERIODO,
+  diasDoAtalho,
+  diasNoPeriodo,
+  intervaloDosDias,
+  type AtalhoPeriodo,
+} from '../utils/periodo'
 import { NOMES_TIPO } from '../utils/rotulos'
 
 const telaPequena = useTelaPequena()
 
-/** [início, fim] do calendário; começa no dia de hoje. */
-const periodo = ref<(Date | null)[] | null>([new Date()])
+/** Data inicial e final do caixa (dias inteiros, no fuso do navegador); começa em hoje. */
+const hojeInicio = () => diasDoAtalho('hoje').inicio
+const inicio = ref<Date | null>(hojeInicio())
+const fim = ref<Date | null>(hojeInicio())
 const resumo = ref<ResumoCaixa | null>(null)
 const erro = ref('')
 
+/** Limite do servidor para o período do caixa. */
+const MAXIMO_DIAS = 366
+const longoDemais = computed(
+  () => !!inicio.value && !!fim.value && diasNoPeriodo(inicio.value, fim.value) > MAXIMO_DIAS,
+)
+
 function intervalo(): { de: string; ate: string } | null {
-  const [inicio, fim] = periodo.value ?? []
-  const { de, ate } = intervaloDosDias(inicio, fim)
+  if (!inicio.value || !fim.value || longoDemais.value) return null
+  const { de, ate } = intervaloDosDias(inicio.value, fim.value)
   return de && ate ? { de, ate } : null
 }
 
@@ -67,38 +83,37 @@ function recarregar() {
 // ao abrir a tela e quando o período muda ou a pessoa clica em Atualizar.
 useAtualizacaoPeriodica(carregarResumo, 30_000)
 
-/** Calendário fechado com só um dia clicado → caixa daquele dia. */
-function aoFecharCalendario() {
-  const [inicio, fim] = periodo.value ?? []
-  if (inicio && !fim && periodo.value!.length > 1) periodo.value = [inicio]
-}
+// Data inicial depois da final (ou o contrário): a outra acompanha, para o período fazer sentido.
+watch(inicio, (d) => {
+  if (d && fim.value && d > fim.value) fim.value = d
+})
+watch(fim, (d) => {
+  if (d && inicio.value && d < inicio.value) inicio.value = d
+})
 
-watch(periodo, (valor) => {
-  // Durante a escolha do intervalo o calendário manda [início, null]; espera o fim.
-  if (!valor?.[0] || (valor.length > 1 && !valor[1])) return
+watch([inicio, fim], () => {
+  if (!intervalo()) return
   resumo.value = null
   void carregarResumo()
   lancamentos.irParaPagina(1)
 })
 
-function irParaHoje() {
-  periodo.value = [new Date()]
+function usarAtalho(atalho: AtalhoPeriodo) {
+  const dias = diasDoAtalho(atalho)
+  inicio.value = dias.inicio
+  fim.value = dias.fim
 }
 
-const ehHoje = computed(() => {
-  const [inicio, fim] = periodo.value ?? []
-  const hoje = new Date().toDateString()
-  return inicio?.toDateString() === hoje && (!fim || fim.toDateString() === hoje)
-})
+const atalhoAtual = computed(() => atalhoDosDias(inicio.value, fim.value))
 
 const descricaoPeriodo = computed(() => {
-  const [inicio, fim] = periodo.value ?? []
-  if (!inicio) return ''
-  if (ehHoje.value) return 'hoje'
+  if (!inicio.value || !fim.value) return ''
+  if (atalhoAtual.value === 'hoje') return 'hoje'
+  if (atalhoAtual.value === 'ontem') return 'ontem'
   const dia = (d: Date) => d.toLocaleDateString('pt-BR')
-  return fim && fim.toDateString() !== inicio.toDateString()
-    ? `de ${dia(inicio)} a ${dia(fim)}`
-    : `em ${dia(inicio)}`
+  return fim.value.toDateString() !== inicio.value.toDateString()
+    ? `de ${dia(inicio.value)} a ${dia(fim.value)}`
+    : `em ${dia(inicio.value)}`
 })
 
 /** Nome de quem registrou a saída (vem do resumo, agrupado por operador). */
@@ -117,21 +132,46 @@ function permanencia(r: RegistroDetalhado): string {
 <template>
   <div class="tela">
     <div class="filtros">
-      <DatePicker
-        v-model="periodo"
-        selection-mode="range"
-        :manual-input="false"
-        date-format="dd/mm/yy"
-        placeholder="Período"
-        show-icon
-        :max-date="new Date()"
-        class="filtro-periodo"
-        aria-label="Período do caixa"
-        @hide="aoFecharCalendario"
+      <div class="campo-data">
+        <label for="caixa-inicio">Data inicial</label>
+        <DatePicker
+          v-model="inicio"
+          input-id="caixa-inicio"
+          date-format="dd/mm/yy"
+          show-icon
+          :max-date="fim ?? new Date()"
+          class="filtro-data"
+        />
+      </div>
+      <div class="campo-data">
+        <label for="caixa-fim">Data final</label>
+        <DatePicker
+          v-model="fim"
+          input-id="caixa-fim"
+          date-format="dd/mm/yy"
+          show-icon
+          :min-date="inicio ?? undefined"
+          :max-date="new Date()"
+          class="filtro-data"
+        />
+      </div>
+      <SelectButton
+        :model-value="atalhoAtual"
+        :options="ATALHOS_PERIODO"
+        option-label="rotulo"
+        option-value="valor"
+        :allow-empty="false"
+        class="atalhos"
+        aria-label="Períodos prontos"
+        @update:model-value="usarAtalho"
       />
-      <Button v-if="!ehHoje" label="Hoje" icon="pi pi-calendar" severity="secondary" outlined @click="irParaHoje" />
       <Button icon="pi pi-refresh" severity="secondary" text aria-label="Atualizar" title="Atualizar" @click="recarregar" />
     </div>
+
+    <Message v-if="!inicio || !fim" severity="info" :closable="false">Escolha a data inicial e a data final.</Message>
+    <Message v-else-if="longoDemais" severity="warn" :closable="false">
+      O período pode ter no máximo {{ MAXIMO_DIAS }} dias. Diminua o intervalo.
+    </Message>
 
     <Message v-if="erro" severity="error" :closable="false">
       Não foi possível carregar o caixa: {{ erro }}
@@ -273,10 +313,22 @@ function permanencia(r: RegistroDetalhado): string {
   display: flex;
   flex-wrap: wrap;
   gap: 0.75rem;
-  align-items: center;
+  align-items: flex-end;
 }
-.filtro-periodo {
-  width: 16rem;
+.campo-data {
+  display: flex;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.campo-data label {
+  font-size: 0.8125rem;
+  color: var(--vc-texto-suave);
+}
+.filtro-data {
+  width: 11rem;
+}
+.atalhos {
+  flex-wrap: wrap;
 }
 
 /* ---------- Números principais ---------- */
@@ -386,9 +438,21 @@ function permanencia(r: RegistroDetalhado): string {
   }
 }
 @media (max-width: 768px) {
-  .filtro-periodo {
-    flex: 1;
-    width: auto;
+  .campo-data {
+    flex: 1 1 8rem;
+  }
+  .filtro-data {
+    width: 100%;
+  }
+  .atalhos {
+    flex: 1 1 calc(100% - 3.5rem);
+    min-width: 0;
+    overflow-x: auto;
+    flex-wrap: nowrap;
+  }
+  .atalhos :deep(.p-togglebutton) {
+    flex: 0 0 auto;
+    white-space: nowrap;
   }
   .cartoes-resumo {
     gap: 0.625rem;
