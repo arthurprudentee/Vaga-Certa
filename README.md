@@ -81,6 +81,7 @@ Vaga Certa/
 │   └── frontend/           # Dockerfile + nginx.conf (serve o app e repassa /api)
 ├── .github/workflows/
 │   └── ci.yml            # Build, lint, testes e imagens Docker a cada push/PR
+├── scripts/aviso-dev.mjs # Mostra o endereço no fim do npm run dev
 └── package.json          # Atalhos da raiz: npm run dev (API + telas), testes, Docker
 ```
 
@@ -313,7 +314,8 @@ Depois do passo 1 (banco) e do `.env` do backend, dá para fazer o resto sem ent
 
 ```bash
 npm run install:all        # instala raiz, backend e frontend (só na primeira vez)
-npm run dev                # API (porta 3000) e telas (porta 5173) juntas, num terminal só
+npm run dev                # API (porta 3000) e telas (porta 5173) juntas, num terminal só;
+                           # quando tudo estiver pronto, o endereço aparece no fim da saída
 ```
 
 Para parar, `Ctrl + C`. Outros atalhos da raiz:
