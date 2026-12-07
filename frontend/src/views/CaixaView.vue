@@ -296,24 +296,19 @@ function permanencia(r: RegistroDetalhado): string {
   box-shadow: var(--vc-sombra);
 }
 .cartao-resumo.destaque {
-  border-color: color-mix(in srgb, var(--p-primary-color) 45%, var(--vc-borda));
-  background: color-mix(in srgb, var(--p-primary-color) 7%, var(--vc-cartao));
+  border-left: 4px solid var(--p-primary-color);
 }
 .cartao-resumo.destaque .valor-grande {
   color: var(--p-primary-color);
-}
-.cartao-resumo.aberto {
-  border-style: dashed;
 }
 .rotulo {
   font-size: 0.85rem;
   color: var(--vc-texto-suave);
 }
 .valor-grande {
-  font-size: 1.625rem;
-  font-weight: 700;
+  font-size: 1.5rem;
+  font-weight: 600;
   line-height: 1.2;
-  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .cartao-resumo small {

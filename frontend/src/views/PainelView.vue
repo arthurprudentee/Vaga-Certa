@@ -220,21 +220,18 @@ function rotuloAcessivel(item: VagaNoMapa): string {
 .estatistica-icone {
   display: grid;
   place-items: center;
-  width: 2.75rem;
-  height: 2.75rem;
+  width: 2rem;
   flex-shrink: 0;
-  border-radius: 12px;
-  font-size: 1.2rem;
+  font-size: 1.25rem;
 }
 .estatistica-dados {
   display: flex;
   flex-direction: column;
 }
 .estatistica-numero {
-  font-size: 1.625rem;
-  font-weight: 700;
+  font-size: 1.5rem;
+  font-weight: 600;
   line-height: 1.1;
-  letter-spacing: -0.02em;
   font-variant-numeric: tabular-nums;
 }
 .estatistica-rotulo {
@@ -242,15 +239,12 @@ function rotuloAcessivel(item: VagaNoMapa): string {
   color: var(--vc-texto-suave);
 }
 .estatistica.livre .estatistica-icone {
-  background: color-mix(in srgb, var(--vc-livre) 14%, transparent);
   color: var(--vc-livre);
 }
 .estatistica.ocupada .estatistica-icone {
-  background: color-mix(in srgb, var(--vc-ocupada) 14%, transparent);
   color: var(--vc-ocupada);
 }
 .estatistica.manutencao .estatistica-icone {
-  background: color-mix(in srgb, var(--vc-manutencao) 14%, transparent);
   color: var(--vc-manutencao);
 }
 .estatistica.ocupacao {
@@ -261,7 +255,7 @@ function rotuloAcessivel(item: VagaNoMapa): string {
 }
 .barra-ocupacao {
   height: 6px;
-  border-radius: 999px;
+  border-radius: 2px;
   background: var(--vc-hover);
   overflow: hidden;
 }
@@ -269,8 +263,7 @@ function rotuloAcessivel(item: VagaNoMapa): string {
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--p-primary-400), var(--p-primary-600));
-  transition: width 0.4s ease;
+  background: var(--p-primary-color);
 }
 
 /* ---------- Filtro + ação ---------- */
@@ -312,22 +305,16 @@ function rotuloAcessivel(item: VagaNoMapa): string {
   min-height: 7.25rem;
   padding: 0.875rem;
   border-radius: var(--vc-raio);
-  border: 1px solid color-mix(in srgb, var(--cor) 28%, var(--vc-borda));
-  background: color-mix(in srgb, var(--cor) 6%, var(--vc-cartao));
+  border: 1px solid var(--vc-borda);
+  border-left: 4px solid var(--cor);
+  background: var(--vc-cartao);
   color: var(--vc-texto);
   font: inherit;
   text-align: left;
   cursor: pointer;
-  box-shadow: var(--vc-sombra);
-  transition:
-    transform 0.15s ease,
-    box-shadow 0.15s ease,
-    border-color 0.15s ease;
 }
 .vaga:hover {
-  transform: translateY(-3px);
-  box-shadow: var(--vc-sombra-elevada);
-  border-color: color-mix(in srgb, var(--cor) 60%, transparent);
+  background: var(--vc-hover);
 }
 .vaga:focus-visible {
   outline: 3px solid var(--p-primary-color);
@@ -338,12 +325,6 @@ function rotuloAcessivel(item: VagaNoMapa): string {
 }
 .vaga.manutencao {
   --cor: var(--vc-manutencao);
-  border-style: dashed;
-  background: repeating-linear-gradient(
-    -45deg,
-    color-mix(in srgb, var(--cor) 9%, var(--vc-cartao)) 0 10px,
-    var(--vc-cartao) 10px 20px
-  );
 }
 .vaga-topo {
   display: flex;
@@ -352,16 +333,14 @@ function rotuloAcessivel(item: VagaNoMapa): string {
   width: 100%;
 }
 .vaga-numero {
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-size: 1.125rem;
+  font-weight: 600;
 }
 .vaga-status-ponto {
   width: 0.625rem;
   height: 0.625rem;
   border-radius: 50%;
   background: var(--cor);
-  box-shadow: 0 0 0 4px color-mix(in srgb, var(--cor) 20%, transparent);
 }
 .vaga-tipo {
   display: flex;
@@ -396,7 +375,7 @@ function rotuloAcessivel(item: VagaNoMapa): string {
 }
 .vaga-valor {
   font-size: 0.95rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--vc-texto);
 }
 .vaga-status {

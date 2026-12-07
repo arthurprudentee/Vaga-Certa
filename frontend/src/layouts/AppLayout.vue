@@ -32,7 +32,7 @@ async function sair() {
 
 <template>
   <div class="app">
-    <!-- Computador: menu lateral escuro fixo -->
+    <!-- Computador: menu lateral fixo -->
     <aside class="lateral">
       <div class="marca">
         <span class="marca-icone"><i class="pi pi-car" aria-hidden="true" /></span>
@@ -102,11 +102,7 @@ async function sair() {
       </header>
 
       <main class="conteudo">
-        <RouterView v-slot="{ Component }">
-          <Transition name="pagina" mode="out-in">
-            <component :is="Component" :key="route.path" />
-          </Transition>
-        </RouterView>
+        <RouterView :key="route.path" />
       </main>
     </div>
   </div>
@@ -155,16 +151,15 @@ async function sair() {
   align-items: center;
   gap: 0.75rem;
   padding: 0.875rem 2rem;
-  background: color-mix(in srgb, var(--vc-fundo) 80%, transparent);
-  backdrop-filter: blur(10px);
+  background: var(--vc-cartao);
   border-bottom: 1px solid var(--vc-borda);
   position: sticky;
   top: 0;
   z-index: 10;
 }
 .titulo {
-  font-size: 1.375rem;
-  font-weight: 700;
+  font-size: 1.25rem;
+  font-weight: 600;
   flex: 1;
   min-width: 0;
   white-space: nowrap;
@@ -173,21 +168,6 @@ async function sair() {
 }
 .botao-menu {
   display: none;
-}
-
-/* Transição suave entre páginas */
-.pagina-enter-active,
-.pagina-leave-active {
-  transition:
-    opacity 0.15s ease,
-    transform 0.15s ease;
-}
-.pagina-enter-from {
-  opacity: 0;
-  transform: translateY(6px);
-}
-.pagina-leave-to {
-  opacity: 0;
 }
 
 /* ---------- Celular ---------- */
@@ -223,16 +203,14 @@ async function sair() {
   place-items: center;
   width: 2.25rem;
   height: 2.25rem;
-  border-radius: 10px;
-  background: linear-gradient(135deg, #34d399, #059669);
-  color: #ffffff;
-  box-shadow: 0 4px 12px rgb(16 185 129 / 0.35);
+  border-radius: var(--vc-raio-sm);
+  background: var(--p-primary-color);
+  color: var(--p-primary-contrast-color);
 }
 .marca-nome {
-  font-size: 1.2rem;
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #f8fafc;
+  font-size: 1.15rem;
+  font-weight: 600;
+  color: var(--vc-texto);
 }
 .usuario {
   display: flex;
@@ -249,9 +227,10 @@ async function sair() {
   height: 2.25rem;
   flex-shrink: 0;
   border-radius: 50%;
-  background: rgb(16 185 129 / 0.18);
-  color: var(--vc-lateral-ativo-texto);
-  font-weight: 700;
+  background: var(--vc-hover);
+  border: 1px solid var(--vc-borda);
+  color: var(--vc-texto);
+  font-weight: 600;
   font-size: 0.85rem;
 }
 .usuario-dados {
@@ -261,7 +240,7 @@ async function sair() {
   min-width: 0;
 }
 .usuario-nome {
-  color: #f1f5f9;
+  color: var(--vc-texto);
   font-weight: 600;
   font-size: 0.9rem;
   white-space: nowrap;
@@ -273,17 +252,17 @@ async function sair() {
   font-size: 0.775rem;
 }
 .botao-claro.p-button {
-  color: var(--vc-lateral-texto);
+  color: var(--vc-texto-suave);
 }
 .botao-claro.p-button:not(:disabled):hover {
   background: var(--vc-lateral-hover);
-  color: #ffffff;
+  color: var(--vc-texto);
 }
 
 .gaveta-menu.p-drawer {
   width: 17.5rem;
   background: var(--vc-lateral-fundo);
-  border: none;
+  border-right: 1px solid var(--vc-lateral-borda);
 }
 .gaveta-conteudo {
   display: flex;
