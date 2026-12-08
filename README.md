@@ -16,7 +16,7 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 - **Entrada:** busca pela placa; se não estiver cadastrada, cadastro rápido do cliente e do veículo na hora; só oferece vagas livres do tipo certo
 - **Saída:** mostra permanência e **valor calculado** antes de confirmar
 - **Estacionados agora** (com cronômetro, valor até agora e o total se todos saíssem) e **histórico** com filtros por placa, status e período
-- **Caixa:** quanto foi recebido no dia (ou no período escolhido), número de saídas, ticket médio, divisão por tipo de veículo e por operador, lista das saídas e quanto os estacionados pagariam se saíssem agora
+- **Caixa:** quanto foi recebido no período escolhido (**data inicial** e **data final**, com atalhos: hoje, ontem, últimos 7 dias, este mês e mês passado; até 366 dias), número de saídas, ticket médio, divisão por tipo de veículo e por operador, lista das saídas e quanto os estacionados pagariam se saíssem agora
 - **Cadastros** de clientes e veículos, com busca, validação de CPF e placa (antiga e Mercosul) e transferência de dono
 
 **Administração (somente administrador)**
@@ -308,7 +308,7 @@ Todas as rotas exigem o header `Authorization: Bearer <token>`, exceto as marcad
 | POST | `/api/registros/:id/saida` | logado | Calcula o valor, finaliza o registro e libera a vaga |
 | POST | `/api/registros/:id/cancelar` | admin | Cancela entrada lançada por engano (libera a vaga sem cobrar) |
 | GET | `/api/registros` | logado | Histórico paginado; `?status=`, `?placa=`, `?vagaId=`, `?clienteId=`, `?de=`, `?ate=` (datas ISO) e `?periodoPor=saida` (período pela data de saída; padrão: entrada) |
-| GET | `/api/registros/caixa` | logado | `?de=| GET | `/api/registros` | logado | Histórico paginado; `?status=`, `?placa=`, `?vagaId=`, `?clienteId=`, `?de=`, `?ate=` (datas ISO) |ate=` (ISO, obrigatórios, máx. 366 dias): total recebido nas saídas do período, por tipo e por operador, e valor estimado dos estacionados agora |
+| GET | `/api/registros/caixa` | logado | `?de=&ate=` (ISO, obrigatórios, máx. 366 dias): total recebido nas saídas do período, por tipo e por operador, e valor estimado dos estacionados agora |
 | GET | `/api/registros/:id` | logado | Detalha um registro |
 
 Listagens paginadas aceitam `?pagina=1&porPagina=20` (máx. 100) e respondem `{ itens, total, pagina, porPagina }`.
