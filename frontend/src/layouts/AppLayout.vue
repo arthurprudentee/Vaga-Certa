@@ -1,33 +1,14 @@
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Drawer from 'primevue/drawer'
-import { computed, ref } from 'vue'
-import { useRoute, useRouter } from 'vue-router'
+import { ref } from 'vue'
+import { useRoute } from 'vue-router'
 import BotaoTema from '../components/BotaoTema.vue'
-import { useAuthStore } from '../stores/auth'
-import { NOMES_PAPEL } from '../utils/formatacao'
+import MenuUsuario from '../components/MenuUsuario.vue'
 import MenuLateral from './MenuLateral.vue'
 
-const auth = useAuthStore()
-const router = useRouter()
 const route = useRoute()
 const menuAberto = ref(false)
-
-/** "Maria Souza" → "MS" */
-const iniciais = computed(() =>
-  (auth.usuario?.nome ?? '?')
-    .split(/\s+/)
-    .filter(Boolean)
-    .slice(0, 2)
-    .map((parte) => parte[0]?.toUpperCase())
-    .join(''),
-)
-
-async function sair() {
-  menuAberto.value = false
-  auth.logout()
-  await router.push({ name: 'login' })
-}
 </script>
 
 <template>
@@ -39,22 +20,6 @@ async function sair() {
         <span class="marca-nome">Vaga Certa</span>
       </div>
       <MenuLateral class="lateral-menu" />
-      <div v-if="auth.usuario" class="usuario">
-        <span class="avatar" aria-hidden="true">{{ iniciais }}</span>
-        <span class="usuario-dados">
-          <span class="usuario-nome">{{ auth.usuario.nome }}</span>
-          <span class="usuario-papel">{{ NOMES_PAPEL[auth.usuario.papel] }}</span>
-        </span>
-        <Button
-          icon="pi pi-sign-out"
-          text
-          rounded
-          class="botao-claro"
-          aria-label="Sair"
-          title="Sair"
-          @click="sair"
-        />
-      </div>
     </aside>
 
     <!-- Celular: o mesmo menu numa gaveta -->
@@ -74,14 +39,6 @@ async function sair() {
             />
           </div>
           <MenuLateral class="lateral-menu" @navegou="menuAberto = false" />
-          <div v-if="auth.usuario" class="usuario">
-            <span class="avatar" aria-hidden="true">{{ iniciais }}</span>
-            <span class="usuario-dados">
-              <span class="usuario-nome">{{ auth.usuario.nome }}</span>
-              <span class="usuario-papel">{{ NOMES_PAPEL[auth.usuario.papel] }}</span>
-            </span>
-            <Button icon="pi pi-sign-out" text rounded class="botao-claro" aria-label="Sair" @click="sair" />
-          </div>
         </div>
       </template>
     </Drawer>
@@ -99,6 +56,7 @@ async function sair() {
         />
         <h1 class="titulo">{{ route.meta.titulo }}</h1>
         <BotaoTema />
+        <MenuUsuario />
       </header>
 
       <main class="conteudo">
@@ -211,45 +169,6 @@ async function sair() {
   font-size: 1.15rem;
   font-weight: 600;
   color: var(--vc-texto);
-}
-.usuario {
-  display: flex;
-  align-items: center;
-  gap: 0.625rem;
-  margin-top: 1rem;
-  padding: 0.75rem 0.5rem 0;
-  border-top: 1px solid var(--vc-lateral-borda);
-}
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 2.25rem;
-  height: 2.25rem;
-  flex-shrink: 0;
-  border-radius: 50%;
-  background: var(--vc-hover);
-  border: 1px solid var(--vc-borda);
-  color: var(--vc-texto);
-  font-weight: 600;
-  font-size: 0.85rem;
-}
-.usuario-dados {
-  display: flex;
-  flex-direction: column;
-  flex: 1;
-  min-width: 0;
-}
-.usuario-nome {
-  color: var(--vc-texto);
-  font-weight: 600;
-  font-size: 0.9rem;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-.usuario-papel {
-  color: var(--vc-lateral-texto-suave);
-  font-size: 0.775rem;
 }
 .botao-claro.p-button {
   color: var(--vc-texto-suave);
