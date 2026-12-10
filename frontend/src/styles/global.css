@@ -28,6 +28,10 @@
   --vc-info: var(--p-primary-color);
   --vc-info-texto: var(--p-primary-700);
 
+  /* Séries dos gráficos (ordem fixa; validadas para daltonismo no tema claro e escuro) */
+  --vc-serie-1: #257de0;
+  --vc-serie-2: #f47230;
+
   /* Menu lateral: claro, igual às demais superfícies */
   --vc-lateral-fundo: var(--vc-cartao);
   --vc-lateral-borda: var(--vc-borda);
@@ -52,6 +56,9 @@
   --vc-manutencao: #d39a4f;
   --vc-manutencao-texto: #e6bd85;
   --vc-info-texto: var(--p-primary-200);
+
+  --vc-serie-1: #338ced;
+  --vc-serie-2: #e76624;
 
   color-scheme: dark;
 }
@@ -193,4 +200,82 @@ a {
   display: inline-flex;
   align-items: center;
   gap: 0.4em;
+}
+
+/* ---------- Relatórios (layout comum às telas) ---------- */
+.rel-tela {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+.rel-indicadores {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  gap: 1rem;
+}
+.rel-grade-2 {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 1rem;
+}
+.rel-tela .sem-quebra {
+  white-space: nowrap;
+}
+.rel-tela .coluna-numero {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+.rel-tela th.coluna-numero .p-datatable-column-header-content {
+  justify-content: flex-end;
+}
+.variacao-alta {
+  color: var(--vc-livre-texto);
+}
+.variacao-baixa {
+  color: var(--vc-ocupada-texto);
+}
+@media (max-width: 1000px) {
+  .rel-grade-2 {
+    grid-template-columns: 1fr;
+  }
+}
+@media (max-width: 768px) {
+  .rel-indicadores {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.625rem;
+  }
+}
+
+/* ---------- Impressão (botão "Imprimir" dos relatórios) ---------- */
+.so-impressao {
+  display: none;
+}
+@media print {
+  .so-impressao {
+    display: block;
+  }
+  .nao-imprimir,
+  .lateral,
+  .botao-menu,
+  .topo .p-button,
+  .topo button {
+    display: none !important;
+  }
+  body,
+  .app {
+    background: #fff;
+  }
+  .topo {
+    position: static;
+    padding: 0 0 0.5rem;
+    border: none;
+  }
+  .conteudo {
+    padding: 0;
+    max-width: none;
+  }
+  .rel-indicadores {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }

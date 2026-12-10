@@ -24,6 +24,10 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 - **Mapa do estacionamento:** no próprio Painel de vagas, na visão Mapa, o botão **Configurar mapa** abre uma grade quadriculada (até 40×40) onde o administrador posiciona as vagas (clicando ou arrastando), desenha **corredores** e marca **entrada** e **saída**; "Posicionar todas" coloca as vagas que faltam nos quadros vazios. As informações de cada vaga (número, tipo, status, placa, tempo e valor) vêm do sistema automaticamente
 - **Usuários:** criar porteiros/administradores, trocar senha, desativar
 - **Tabela de preços** por tipo de veículo, com simulação de valores
+- **Relatórios** (menu *Relatórios*), todos para o período escolhido (mesmos atalhos do Caixa; até 366 dias; as três telas compartilham as datas), com **exportação de cada tabela para CSV** (abre direto no Excel) e **impressão**:
+  - **Financeiro:** receita, ticket médio, média por dia e **comparação com o período anterior** de mesma duração; gráfico de receita por dia; divisão por tipo de veículo, por tempo de permanência e por operador; as 10 maiores cobranças; quanto os estacionados agora ainda vão pagar
+  - **Operacional:** entradas, saídas, permanência média, **ocupação média** e **pico de veículos simultâneos**; gráficos de movimento por dia e por **hora do dia** (horários de pico); divisão por tipo e por tempo de permanência; produção de cada operador; uso de cada vaga (vezes usada, tempo e % ocupada)
+  - **Informativo:** clientes e veículos cadastrados (e novos no período), quantos clientes estacionaram, situação das vagas por tipo, usuários ativos e os **10 clientes mais frequentes**
 - Cancelar entradas lançadas por engano e excluir cadastros sem histórico
 
 **Geral:** visual neutro e sóbrio (tons de cinza com destaque em azul) com **tema claro e escuro** (segue o sistema ou o botão ☀/☾, e lembra a escolha); funciona no computador e no celular; textos em português; o banco impede dois veículos na mesma vaga mesmo com cliques simultâneos.
@@ -39,7 +43,7 @@ Vaga Certa/
 │   │   ├── router/       # Rotas e proteção por login/papel
 │   │   ├── stores/       # Estado global (Pinia): sessão do usuário
 │   │   ├── layouts/      # Layout com menu (lateral no computador, gaveta no celular)
-│   │   ├── views/        # Telas (admin/ = vagas, usuários e preços)
+│   │   ├── views/        # Telas (admin/ = vagas, usuários e preços; relatorios/ = os três relatórios)
 │   │   ├── components/   # Diálogos de entrada/saída e mapa do painel e seu editor (operacao/), cadastro (cadastros/)
 │   │   ├── composables/  # Lógica reutilizável: listas paginadas, atualização periódica, tela pequena
 │   │   ├── services/     # Cliente da API, sessão e funções de cada recurso
@@ -68,6 +72,7 @@ Vaga Certa/
 │   │   ├── precos/       # Tabela de preços
 │   │   ├── mapa/         # Mapa do estacionamento (grade com vagas, corredores, entrada e saída)
 │   │   ├── registros/    # Entrada, saída, cancelamento, histórico e cálculo do valor
+│   │   ├── relatorios/   # Relatórios financeiro, operacional e informativo (cálculos em funções puras)
 │   │   ├── common/       # Validação de CPF/placa, paginação, erros, conversores
 │   │   ├── inicializacao/ # Criação do primeiro administrador num banco vazio
 │   │   └── prisma/       # PrismaService (acesso ao banco no Nest)
@@ -310,6 +315,11 @@ Todas as rotas exigem o header `Authorization: Bearer <token>`, exceto as marcad
 | GET | `/api/registros` | logado | Histórico paginado; `?status=`, `?placa=`, `?vagaId=`, `?clienteId=`, `?de=`, `?ate=` (datas ISO) e `?periodoPor=saida` (período pela data de saída; padrão: entrada) |
 | GET | `/api/registros/caixa` | logado | `?de=&ate=` (ISO, obrigatórios, máx. 366 dias): total recebido nas saídas do período, por tipo e por operador, e valor estimado dos estacionados agora |
 | GET | `/api/registros/:id` | logado | Detalha um registro |
+| GET | `/api/relatorios/financeiro` | admin | Receita das saídas do período (por dia, tipo, permanência e operador), comparação com o período anterior, maiores cobranças e valor a receber dos estacionados |
+| GET | `/api/relatorios/operacional` | admin | Entradas e saídas (por dia e por hora), permanência, ocupação média, pico de veículos simultâneos, uso das vagas e movimento por operador |
+| GET | `/api/relatorios/informativo` | admin | Totais de clientes, veículos, vagas e usuários, novos cadastros no período e clientes mais frequentes |
+
+Os relatórios pedem `?de=&ate=` (ISO, obrigatórios, máx. 366 dias) e aceitam `?fuso=` (IANA, padrão `America/Sao_Paulo`), usado para separar dias e horas. A ocupação considera as vagas cadastradas hoje e é medida só até o momento atual quando o período ainda não terminou.
 
 Listagens paginadas aceitam `?pagina=1&porPagina=20` (máx. 100) e respondem `{ itens, total, pagina, porPagina }`.
 
@@ -461,7 +471,8 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 - [x] Cronômetro e valor ao vivo nas vagas ocupadas; resumo do caixa por período
 - [ ] Forma de pagamento na saída e fechamento de caixa (abertura/fechamento de turno)
 - [ ] LGPD: aviso de privacidade e exclusão de dados do cliente
-- [ ] Relatórios (faturamento, ocupação) e mensalistas
+- [x] Relatórios financeiro, operacional e informativo (com CSV e impressão)
+- [ ] Mensalistas
 
 **Preparação para produção**
 - [ ] Limite de tentativas de login

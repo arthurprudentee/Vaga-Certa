@@ -160,3 +160,154 @@ export interface MapaEstacionamento {
   /** Ausente enquanto o administrador não salvou nenhum mapa. */
   atualizadoEm?: string;
 }
+
+// ---------- Relatórios ----------
+
+/** Período pedido: instantes ISO e o fuso (IANA) usado para agrupar por dia e por hora. */
+export interface PeriodoRelatorio {
+  de: string;
+  ate: string;
+  fuso: string;
+}
+
+/** Faixas de permanência usadas nos relatórios. */
+export type FaixaPermanencia =
+  | 'ate_tolerancia'
+  | 'ate_1h'
+  | '1h_3h'
+  | '3h_6h'
+  | '6h_12h'
+  | '12h_24h'
+  | 'mais_24h';
+
+/** GET /relatorios/informativo — cadastros e clientes mais frequentes. */
+export interface RelatorioInformativo extends PeriodoRelatorio {
+  clientes: {
+    total: number;
+    /** Cadastrados no período. */
+    novos: number;
+    /** Clientes que estacionaram ao menos uma vez no período. */
+    comMovimento: number;
+  };
+  veiculos: {
+    total: number;
+    novos: number;
+    /** Os 4 tipos, mesmo os sem veículos. */
+    porTipo: { tipo: TipoVeiculo; total: number }[];
+  };
+  /** Situação atual das vagas (não depende do período). */
+  vagas: {
+    total: number;
+    porTipo: {
+      tipo: TipoVeiculo;
+      total: number;
+      livre: number;
+      ocupada: number;
+      manutencao: number;
+    }[];
+  };
+  usuarios: {
+    ativos: number;
+    inativos: number;
+    administradores: number;
+    porteiros: number;
+  };
+  /** Até 10 clientes com mais entradas no período (entradas canceladas não contam). */
+  clientesFrequentes: {
+    clienteId: string;
+    nome: string;
+    visitas: number;
+    /** Valor pago nas visitas já encerradas. */
+    totalPago: number;
+    ultimaVisita: string;
+  }[];
+}
+
+/** GET /relatorios/operacional — movimento, permanência e ocupação. */
+export interface RelatorioOperacional extends PeriodoRelatorio {
+  entradas: number;
+  saidas: number;
+  cancelamentos: number;
+  /** Média das permanências das saídas do período. */
+  permanenciaMediaMinutos: number;
+  /** Tempo ocupado ÷ tempo disponível das vagas (0 a 1), até agora se o período não terminou. */
+  ocupacaoMedia: number;
+  /** Maior número de veículos estacionados ao mesmo tempo no período. */
+  pico: { veiculos: number; em: string | null };
+  /** Um item por dia do período (no fuso pedido), mesmo os sem movimento. */
+  porDia: { dia: string; entradas: number; saidas: number }[];
+  /** 24 itens: hora do dia (0 a 23). */
+  porHora: { hora: number; entradas: number; saidas: number }[];
+  porTipo: {
+    tipo: TipoVeiculo;
+    entradas: number;
+    saidas: number;
+    permanenciaMediaMinutos: number;
+    ocupacaoMedia: number;
+  }[];
+  porFaixa: { faixa: FaixaPermanencia; saidas: number }[];
+  /** Todas as vagas, pela ordem do número. */
+  vagas: {
+    vagaId: string;
+    numero: string;
+    tipo: TipoVeiculo;
+    usos: number;
+    minutosOcupada: number;
+    ocupacao: number;
+  }[];
+  /** Quem registrou entradas, saídas e cancelamentos no período. */
+  operadores: {
+    usuarioId: string;
+    nome: string;
+    entradas: number;
+    saidas: number;
+    cancelamentos: number;
+  }[];
+}
+
+/** GET /relatorios/financeiro — faturamento do período (pela data de saída). */
+export interface RelatorioFinanceiro extends PeriodoRelatorio {
+  receita: number;
+  saidas: number;
+  saidasSemCobranca: number;
+  /** Receita ÷ saídas cobradas. */
+  ticketMedio: number;
+  /** Receita ÷ dias do período. */
+  mediaDiaria: number;
+  /** Período de mesma duração imediatamente anterior, para comparação. */
+  periodoAnterior: {
+    de: string;
+    ate: string;
+    receita: number;
+    saidas: number;
+    /** Variação da receita (0.1 = +10%); null se o anterior não teve receita. */
+    variacao: number | null;
+  };
+  porDia: { dia: string; saidas: number; receita: number }[];
+  porTipo: {
+    tipo: TipoVeiculo;
+    saidas: number;
+    receita: number;
+    ticketMedio: number;
+    /** Parte da receita total (0 a 1). */
+    participacao: number;
+  }[];
+  porFaixa: { faixa: FaixaPermanencia; saidas: number; receita: number }[];
+  porOperador: {
+    usuarioId: string;
+    nome: string;
+    saidas: number;
+    receita: number;
+  }[];
+  /** As 10 maiores cobranças do período. */
+  maioresCobrancas: {
+    registroId: string;
+    placa: string;
+    cliente: string;
+    entrada: string;
+    saida: string;
+    valor: number;
+  }[];
+  /** Veículos estacionados agora e quanto pagariam se saíssem neste instante. */
+  aReceber: { veiculos: number; valorEstimado: number; calculadoEm: string };
+}

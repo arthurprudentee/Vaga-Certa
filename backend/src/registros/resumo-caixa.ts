@@ -42,6 +42,20 @@ const paraTotal = (a: Acumulador): TotalCaixa => ({
   total: paraReais(a.centavos),
 });
 
+/** Quanto os veículos estacionados pagariam (em centavos) se saíssem em `agora`. */
+export function estimarAbertos(
+  abertos: AbertoParaCaixa[],
+  agora: Date,
+  precos: Map<TipoVeiculo, PrecoEmCentavos>,
+): number {
+  let centavos = 0;
+  for (const a of abertos) {
+    const preco = precos.get(a.tipo);
+    if (preco) centavos += calcularValor(a.entrada, agora, preco).centavos;
+  }
+  return centavos;
+}
+
 export function montarResumoCaixa(dados: DadosCaixa): ResumoCaixa {
   const porTipo = new Map<TipoVeiculo, Acumulador>(
     TIPOS.map((t) => [t, { saidas: 0, centavos: 0 }]),
@@ -68,12 +82,11 @@ export function montarResumoCaixa(dados: DadosCaixa): ResumoCaixa {
     porOperador.set(s.operador.id, operador);
   }
 
-  let estimadoCentavos = 0;
-  for (const a of dados.abertos) {
-    const preco = dados.precos.get(a.tipo);
-    if (preco)
-      estimadoCentavos += calcularValor(a.entrada, dados.agora, preco).centavos;
-  }
+  const estimadoCentavos = estimarAbertos(
+    dados.abertos,
+    dados.agora,
+    dados.precos,
+  );
 
   const cobradas = dados.saidas.length - semCobranca;
   return {
