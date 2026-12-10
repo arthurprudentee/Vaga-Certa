@@ -30,6 +30,14 @@ export const MENU: GrupoMenu[] = [
     ],
   },
   {
+    titulo: 'Relatórios',
+    itens: [
+      { rota: 'relatorio-financeiro', rotulo: 'Financeiro', icone: 'pi pi-chart-line' },
+      { rota: 'relatorio-operacional', rotulo: 'Operacional', icone: 'pi pi-chart-bar' },
+      { rota: 'relatorio-informativo', rotulo: 'Informativo', icone: 'pi pi-info-circle' },
+    ],
+  },
+  {
     titulo: 'Administração',
     itens: [
       { rota: 'admin-vagas', rotulo: 'Vagas', icone: 'pi pi-map' },

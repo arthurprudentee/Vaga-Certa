@@ -10,6 +10,7 @@ import { PrimeiroAdminService } from './inicializacao/primeiro-admin.service';
 import { PrecosModule } from './precos/precos.module';
 import { PrismaModule } from './prisma/prisma.module';
 import { RegistrosModule } from './registros/registros.module';
+import { RelatoriosModule } from './relatorios/relatorios.module';
 import { UsuariosModule } from './usuarios/usuarios.module';
 import { VagasModule } from './vagas/vagas.module';
 import { VeiculosModule } from './veiculos/veiculos.module';
@@ -26,6 +27,7 @@ import { VeiculosModule } from './veiculos/veiculos.module';
     PrecosModule,
     RegistrosModule,
     MapaModule,
+    RelatoriosModule,
   ],
   controllers: [AppController],
   providers: [AppService, PrimeiroAdminService],

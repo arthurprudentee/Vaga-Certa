@@ -12,6 +12,9 @@ import type {
   Pagina,
   PreviaSaida,
   RegistroDetalhado,
+  RelatorioFinanceiro,
+  RelatorioInformativo,
+  RelatorioOperacional,
   ResumoCaixa,
   ResumoVagas,
   StatusVaga,
@@ -185,6 +188,22 @@ export const historicoApi = {
 export const caixaApi = {
   /** Recebido nas saídas entre `de` e `ate` (ISO) e estimativa dos estacionados agora. */
   resumo: (de: string, ate: string) => api.get<ResumoCaixa>(`/registros/caixa${query({ de, ate })}`),
+}
+
+/** Período dos relatórios: instantes ISO e o fuso (IANA) para separar dias e horas. */
+export interface PeriodoRelatorio {
+  de: string
+  ate: string
+  fuso: string
+}
+
+export const relatoriosApi = {
+  informativo: (p: PeriodoRelatorio) =>
+    api.get<RelatorioInformativo>(`/relatorios/informativo${query({ ...p })}`),
+  operacional: (p: PeriodoRelatorio) =>
+    api.get<RelatorioOperacional>(`/relatorios/operacional${query({ ...p })}`),
+  financeiro: (p: PeriodoRelatorio) =>
+    api.get<RelatorioFinanceiro>(`/relatorios/financeiro${query({ ...p })}`),
 }
 
 export const mapaApi = {
