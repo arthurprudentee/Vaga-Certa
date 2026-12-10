@@ -23,6 +23,7 @@
     "prisma:migrate": "prisma migrate dev && prisma generate",
     "lint:check": "eslint \"{src,test,prisma}/**/*.ts\"",
     "prisma:seed": "prisma db seed",
+    "prisma:seed-demo": "tsx prisma/seed-demo.ts",
     "prisma:deploy": "prisma migrate deploy"
   },
   "dependencies": {
