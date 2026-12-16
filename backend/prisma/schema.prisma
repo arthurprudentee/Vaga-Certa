@@ -39,6 +39,13 @@ enum StatusRegistro {
   cancelado
 }
 
+enum FormaPagamento {
+  dinheiro
+  pix
+  debito
+  credito
+}
+
 // ---------- Modelos ----------
 
 /// Quem opera o sistema (tem login).
@@ -54,6 +61,8 @@ model Usuario {
 
   entradasRegistradas Registro[] @relation("UsuarioEntrada")
   saidasRegistradas   Registro[] @relation("UsuarioSaida")
+  caixas              Caixa[]    @relation("CaixaOperador")
+  caixasFechados      Caixa[]    @relation("CaixaFechamento")
 
   @@map("usuarios")
 }
@@ -111,17 +120,47 @@ model Registro {
   valorCobrado     Decimal?       @map("valor_cobrado") @db.Decimal(10, 2)
   usuarioEntradaId String         @map("usuario_entrada_id") @db.Uuid
   usuarioSaidaId   String?        @map("usuario_saida_id") @db.Uuid
+  /// Como o valor foi pago (só nas saídas cobradas).
+  formaPagamento   FormaPagamento? @map("forma_pagamento")
+  /// Turno de caixa em que a saída foi lançada.
+  caixaId          String?        @map("caixa_id") @db.Uuid
 
   vaga           Vaga     @relation(fields: [vagaId], references: [id], onDelete: Restrict)
   veiculo        Veiculo  @relation(fields: [veiculoId], references: [id], onDelete: Restrict)
   usuarioEntrada Usuario  @relation("UsuarioEntrada", fields: [usuarioEntradaId], references: [id], onDelete: Restrict)
   usuarioSaida   Usuario? @relation("UsuarioSaida", fields: [usuarioSaidaId], references: [id], onDelete: Restrict)
+  caixa          Caixa?   @relation(fields: [caixaId], references: [id], onDelete: Restrict)
 
   // Garante no banco: no máximo um registro em aberto por vaga e por veículo.
   @@unique([vagaId], map: "registros_vaga_em_aberto_key", where: raw("status = 'em_aberto'"))
   @@unique([veiculoId], map: "registros_veiculo_em_aberto_key", where: raw("status = 'em_aberto'"))
   @@index([entrada])
+  @@index([caixaId])
   @@map("registros")
+}
+
+/// Turno de caixa de um operador: aberto com o fundo de troco, fechado com a contagem do dinheiro.
+/// Os totais vêm das saídas ligadas ao turno (registros.caixa_id).
+model Caixa {
+  id                  String    @id @default(uuid()) @db.Uuid
+  usuarioId           String    @map("usuario_id") @db.Uuid
+  abertoEm            DateTime  @default(now()) @map("aberto_em") @db.Timestamptz
+  /// Dinheiro deixado na gaveta para troco, na abertura.
+  fundoTroco          Decimal   @map("fundo_troco") @db.Decimal(10, 2)
+  fechadoEm           DateTime? @map("fechado_em") @db.Timestamptz
+  usuarioFechamentoId String?   @map("usuario_fechamento_id") @db.Uuid
+  /// Dinheiro contado na gaveta no fechamento.
+  dinheiroContado     Decimal?  @map("dinheiro_contado") @db.Decimal(10, 2)
+  observacoes         String?
+
+  usuario           Usuario    @relation("CaixaOperador", fields: [usuarioId], references: [id], onDelete: Restrict)
+  usuarioFechamento Usuario?   @relation("CaixaFechamento", fields: [usuarioFechamentoId], references: [id], onDelete: Restrict)
+  registros         Registro[]
+
+  // No máximo um caixa aberto por operador.
+  @@unique([usuarioId], map: "caixas_usuario_aberto_key", where: raw("fechado_em IS NULL"))
+  @@index([abertoEm])
+  @@map("caixas")
 }
 
 /// Preço por tipo de veículo. Editável pelo administrador via API.

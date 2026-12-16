@@ -65,6 +65,12 @@ describe('Entrada, saída e cobrança (e2e)', () => {
       `${prefixoEmail}-porteiro@teste.com`,
       'porteiro',
     );
+    // Saídas cobradas exigem o caixa do operador aberto.
+    await api()
+      .post('/api/caixas/abrir')
+      .set(como(porteiro))
+      .send({ fundoTroco: 0 })
+      .expect(201);
 
     const cliente = await prisma.cliente.create({
       data: { nome: 'Cliente Registros E2E', cpf, telefone: '11999990000' },
@@ -112,6 +118,9 @@ describe('Entrada, saída e cobrança (e2e)', () => {
     await prisma.cliente.deleteMany({ where: { cpf } });
     await prisma.vaga.deleteMany({
       where: { numero: { startsWith: prefixoVaga } },
+    });
+    await prisma.caixa.deleteMany({
+      where: { usuario: { email: { startsWith: prefixoEmail } } },
     });
     await prisma.usuario.deleteMany({
       where: { email: { startsWith: prefixoEmail } },
@@ -289,11 +298,13 @@ describe('Entrada, saída e cobrança (e2e)', () => {
       const res = await api()
         .post(`/api/registros/${registro.id}/saida`)
         .set(como(porteiro))
+        .send({ formaPagamento: 'pix', valorConfirmado: 20 })
         .expect(200);
       const finalizado = res.body as RegistroDetalhado;
       expect(finalizado).toMatchObject({
         status: 'finalizado',
         valorCobrado: 20,
+        formaPagamento: 'pix',
       });
       expect(finalizado.saida).toEqual(expect.any(String));
       expect(finalizado.usuarioSaidaId).toEqual(expect.any(String));
@@ -346,6 +357,7 @@ describe('Entrada, saída e cobrança (e2e)', () => {
       const saida = await api()
         .post(`/api/registros/${reg.id}/saida`)
         .set(como(porteiro))
+        .send({ formaPagamento: 'dinheiro' })
         .expect(200);
       expect((saida.body as RegistroDetalhado).valorCobrado).toBe(51);
     });

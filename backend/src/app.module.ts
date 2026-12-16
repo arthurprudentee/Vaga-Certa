@@ -3,6 +3,7 @@ import { ConfigModule } from '@nestjs/config';
 import { AppController } from './app.controller';
 import { AppService } from './app.service';
 import { AuthModule } from './auth/auth.module';
+import { CaixasModule } from './caixas/caixas.module';
 import { ClientesModule } from './clientes/clientes.module';
 import { MapaModule } from './mapa/mapa.module';
 import { validateEnv } from './config/env.validation';
@@ -26,6 +27,7 @@ import { VeiculosModule } from './veiculos/veiculos.module';
     VeiculosModule,
     PrecosModule,
     RegistrosModule,
+    CaixasModule,
     MapaModule,
     RelatoriosModule,
   ],

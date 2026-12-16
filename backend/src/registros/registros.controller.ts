@@ -20,6 +20,7 @@ import {
   CaixaQuery,
   EntradaDto,
   FiltroRegistrosQuery,
+  SaidaDto,
 } from './dto/registro.dto';
 import { RegistrosService } from './registros.service';
 
@@ -63,14 +64,19 @@ export class RegistrosController {
     return this.registros.previa(id);
   }
 
-  /** POST /api/registros/:id/saida — calcula, finaliza e libera a vaga. */
+  /**
+   * POST /api/registros/:id/saida — { formaPagamento?, valorConfirmado? }
+   * Calcula, finaliza e libera a vaga. Se houver cobrança, exige a forma de
+   * pagamento e o caixa do operador aberto.
+   */
   @Post(':id/saida')
   @HttpCode(200)
   saida(
     @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: SaidaDto,
     @UsuarioAtual() usuario: UsuarioAutenticado,
   ): Promise<RegistroDetalhado> {
-    return this.registros.saida(id, usuario.id);
+    return this.registros.saida(id, dto, usuario.id);
   }
 
   /** POST /api/registros/:id/cancelar — entrada lançada por engano. */

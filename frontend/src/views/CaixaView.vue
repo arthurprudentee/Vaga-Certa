@@ -28,7 +28,7 @@ import {
   intervaloDosDias,
   type AtalhoPeriodo,
 } from '../utils/periodo'
-import { NOMES_TIPO } from '../utils/rotulos'
+import { ICONES_FORMA, NOMES_FORMA, NOMES_TIPO } from '../utils/rotulos'
 
 const telaPequena = useTelaPequena()
 
@@ -122,6 +122,11 @@ const nomesOperadores = computed(
 )
 function operador(r: RegistroDetalhado): string {
   return (r.usuarioSaidaId && nomesOperadores.value.get(r.usuarioSaidaId)) || '—'
+}
+
+function formaDe(r: RegistroDetalhado): string {
+  if (r.formaPagamento) return NOMES_FORMA[r.formaPagamento]
+  return r.valorCobrado ? '—' : 'Sem cobrança'
 }
 
 function permanencia(r: RegistroDetalhado): string {
@@ -237,6 +242,21 @@ function permanencia(r: RegistroDetalhado): string {
       </section>
 
       <section class="painel-tabela">
+        <h2>Por forma de pagamento</h2>
+        <DataTable :value="resumo?.porForma ?? []" :loading="!resumo && !erro" data-key="forma" size="small">
+          <Column header="Forma">
+            <template #body="{ data }">
+              <i :class="ICONES_FORMA[(data as ResumoCaixa['porForma'][number]).forma]" class="icone-tipo" aria-hidden="true" />{{ NOMES_FORMA[(data as ResumoCaixa['porForma'][number]).forma] }}
+            </template>
+          </Column>
+          <Column field="saidas" header="Saídas" class="coluna-numero" />
+          <Column header="Recebido" class="coluna-numero">
+            <template #body="{ data }">{{ formatarMoeda((data as ResumoCaixa['porForma'][number]).total) }}</template>
+          </Column>
+        </DataTable>
+      </section>
+
+      <section class="painel-tabela">
         <h2>Por operador</h2>
         <DataTable :value="resumo?.porOperador ?? []" :loading="!resumo && !erro" data-key="usuarioId" size="small">
           <template #empty>Nenhuma saída no período.</template>
@@ -262,6 +282,7 @@ function permanencia(r: RegistroDetalhado): string {
           </span>
           <span class="texto-suave">
             Saída {{ formatarDataHora(r.saida!) }} · {{ permanencia(r) }} ·
+            <template v-if="r.formaPagamento">{{ NOMES_FORMA[r.formaPagamento] }} ·</template>
             <span class="sem-quebra">vaga {{ r.vaga.numero }}</span>
           </span>
         </div>
@@ -284,6 +305,9 @@ function permanencia(r: RegistroDetalhado): string {
         </Column>
         <Column header="Operador">
           <template #body="{ data }">{{ operador(data as RegistroDetalhado) }}</template>
+        </Column>
+        <Column header="Pagamento">
+          <template #body="{ data }">{{ formaDe(data as RegistroDetalhado) }}</template>
         </Column>
         <Column header="Valor" class="coluna-numero">
           <template #body="{ data }">{{ formatarMoeda((data as RegistroDetalhado).valorCobrado ?? 0) }}</template>
@@ -377,7 +401,7 @@ function permanencia(r: RegistroDetalhado): string {
 /* ---------- Tabelas ---------- */
 .divisoes {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
   gap: 1rem;
 }
 .painel-tabela {

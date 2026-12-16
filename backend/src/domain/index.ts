@@ -5,6 +5,7 @@ export type PapelUsuario = 'administrador' | 'porteiro';
 export type TipoVeiculo = 'carro' | 'moto' | 'van' | 'caminhao';
 export type StatusVaga = 'livre' | 'ocupada' | 'manutencao';
 export type StatusRegistro = 'em_aberto' | 'finalizado' | 'cancelado';
+export type FormaPagamento = 'dinheiro' | 'pix' | 'debito' | 'credito';
 
 /** Quem opera o sistema (tem login). */
 export interface Usuario {
@@ -54,6 +55,10 @@ export interface RegistroEstacionamento {
   valorCobrado?: number;
   usuarioEntradaId: string;
   usuarioSaidaId?: string;
+  /** Só nas saídas cobradas. */
+  formaPagamento?: FormaPagamento;
+  /** Turno de caixa em que a saída foi lançada. */
+  caixaId?: string;
 }
 
 // ---------- Respostas compostas da API ----------
@@ -135,8 +140,40 @@ export interface ResumoCaixa {
   porTipo: (TotalCaixa & { tipo: TipoVeiculo })[];
   /** Quem registrou as saídas, do maior para o menor valor. */
   porOperador: (TotalCaixa & { usuarioId: string; nome: string })[];
+  /** As 4 formas de pagamento, mesmo as sem movimento (saídas sem cobrança não entram). */
+  porForma: (TotalCaixa & { forma: FormaPagamento })[];
   /** Veículos estacionados agora e quanto pagariam se saíssem neste instante. */
   emAberto: { veiculos: number; valorEstimado: number; calculadoEm: string };
+}
+
+// ---------- Turnos de caixa ----------
+
+/** Totais de um turno de caixa, calculados a partir das saídas lançadas nele. */
+export interface TotaisTurno {
+  /** Saídas lançadas no turno (inclui as dentro da tolerância). */
+  saidas: number;
+  saidasSemCobranca: number;
+  /** Soma de todas as formas de pagamento. */
+  recebido: number;
+  /** As 4 formas, mesmo as sem movimento. */
+  porForma: (TotalCaixa & { forma: FormaPagamento })[];
+  /** Fundo de troco + recebido em dinheiro: o que deveria estar na gaveta. */
+  dinheiroEsperado: number;
+  /** Contado − esperado (positivo = sobra, negativo = falta). Só no caixa fechado. */
+  diferenca?: number;
+}
+
+/** GET /caixas/:id — turno de caixa de um operador. */
+export interface TurnoCaixa {
+  id: string;
+  operador: { id: string; nome: string };
+  abertoEm: string;
+  fundoTroco: number;
+  fechadoEm?: string;
+  fechadoPor?: { id: string; nome: string };
+  dinheiroContado?: number;
+  observacoes?: string;
+  totais: TotaisTurno;
 }
 
 // ---------- Mapa do estacionamento ----------

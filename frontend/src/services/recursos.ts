@@ -4,6 +4,7 @@ import type {
   Cliente,
   CelulaMapa,
   ClienteDetalhado,
+  FormaPagamento,
   PapelUsuario,
   StatusRegistro,
   TabelaPreco,
@@ -19,6 +20,7 @@ import type {
   ResumoVagas,
   StatusVaga,
   TipoVeiculo,
+  TurnoCaixa,
   Vaga,
   Veiculo,
   VeiculoDetalhado,
@@ -119,7 +121,9 @@ export const registrosApi = {
   entrada: (placa: string, vagaId: string) =>
     api.post<RegistroDetalhado>('/registros/entrada', { placa, vagaId }),
   previa: (id: string) => api.get<PreviaSaida>(`/registros/${id}/valor`),
-  saida: (id: string) => api.post<RegistroDetalhado>(`/registros/${id}/saida`),
+  /** `valorConfirmado`: o valor mostrado ao operador; se mudou, a API recusa (409). */
+  saida: (id: string, dados: { formaPagamento?: FormaPagamento; valorConfirmado?: number }) =>
+    api.post<RegistroDetalhado>(`/registros/${id}/saida`, dados),
   cancelar: (id: string) => api.post<RegistroDetalhado>(`/registros/${id}/cancelar`),
 }
 
@@ -188,6 +192,26 @@ export const historicoApi = {
 export const caixaApi = {
   /** Recebido nas saídas entre `de` e `ate` (ISO) e estimativa dos estacionados agora. */
   resumo: (de: string, ate: string) => api.get<ResumoCaixa>(`/registros/caixa${query({ de, ate })}`),
+}
+
+export interface FiltroCaixas {
+  pagina?: number
+  porPagina?: number
+  situacao?: 'aberto' | 'fechado'
+  /** Só administradores (o porteiro sempre vê apenas os próprios). */
+  usuarioId?: string
+  de?: string
+  ate?: string
+}
+
+/** Turnos de caixa: cada operador abre e fecha o próprio. */
+export const caixasApi = {
+  atual: async () => (await api.get<{ caixa: TurnoCaixa | null }>('/caixas/atual')).caixa,
+  abrir: (fundoTroco: number) => api.post<TurnoCaixa>('/caixas/abrir', { fundoTroco }),
+  fechar: (id: string, dados: { dinheiroContado: number; observacoes?: string }) =>
+    api.post<TurnoCaixa>(`/caixas/${id}/fechar`, dados),
+  obter: (id: string) => api.get<TurnoCaixa>(`/caixas/${id}`),
+  listar: (filtro: FiltroCaixas) => api.get<Pagina<TurnoCaixa>>(`/caixas${query({ ...filtro })}`),
 }
 
 /** Período dos relatórios: instantes ISO e o fuso (IANA) para separar dias e horas. */

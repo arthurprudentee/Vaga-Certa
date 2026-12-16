@@ -4,6 +4,7 @@ import {
   Injectable,
   NotFoundException,
 } from '@nestjs/common';
+import { CaixasService } from '../caixas/caixas.service';
 import { intervalo, paginar } from '../common/paginacao';
 import type {
   Pagina,
@@ -19,8 +20,12 @@ import {
   CaixaQuery,
   EntradaDto,
   FiltroRegistrosQuery,
+  SaidaDto,
 } from './dto/registro.dto';
 import { montarResumoCaixa } from './resumo-caixa';
+
+const emReais = (centavos: number) =>
+  `R$ ${(centavos / 100).toFixed(2).replace('.', ',')}`;
 
 /** Limite do período do caixa (evita somar anos de registros de uma vez). */
 const MAXIMO_DIAS_CAIXA = 366;
@@ -53,6 +58,8 @@ function registroParaApi(r: RegistroDb): RegistroDetalhado {
     ...(r.saida && { saida: r.saida.toISOString() }),
     ...(r.valorCobrado !== null && { valorCobrado: Number(r.valorCobrado) }),
     ...(r.usuarioSaidaId && { usuarioSaidaId: r.usuarioSaidaId }),
+    ...(r.formaPagamento && { formaPagamento: r.formaPagamento }),
+    ...(r.caixaId && { caixaId: r.caixaId }),
     vaga: r.vaga,
     veiculo: {
       id: veiculo.id,
@@ -69,6 +76,7 @@ export class RegistrosService {
   constructor(
     private readonly prisma: PrismaService,
     private readonly precos: PrecosService,
+    private readonly caixas: CaixasService,
   ) {}
 
   /**
@@ -148,19 +156,48 @@ export class RegistrosService {
     };
   }
 
-  /** Saída: calcula o valor, finaliza o registro e libera a vaga. */
-  async saida(id: string, usuarioId: string): Promise<RegistroDetalhado> {
+  /**
+   * Saída: calcula o valor, finaliza o registro e libera a vaga.
+   * Saída cobrada exige a forma de pagamento e o caixa do operador aberto;
+   * a saída entra no caixa aberto (se houver), mesmo sem cobrança.
+   */
+  async saida(
+    id: string,
+    dto: SaidaDto,
+    usuarioId: string,
+  ): Promise<RegistroDetalhado> {
     return this.prisma.$transaction(async (tx) => {
       const registro = await this.buscarEmAberto(tx, id);
       const agora = new Date();
       const preco = await this.precos.precoEmCentavos(registro.veiculo.tipo);
       const { centavos } = calcularValor(registro.entrada, agora, preco);
 
+      if (
+        dto.valorConfirmado !== undefined &&
+        paraCentavos(dto.valorConfirmado) !== centavos
+      ) {
+        throw new ConflictException(
+          `O valor mudou para ${emReais(centavos)}. Confira com o cliente e confirme de novo.`,
+        );
+      }
+      const cobrada = centavos > 0;
+      if (cobrada && !dto.formaPagamento) {
+        throw new BadRequestException('Informe a forma de pagamento');
+      }
+      const caixaId = await this.caixas.travarCaixaAberto(tx, usuarioId);
+      if (cobrada && !caixaId) {
+        throw new ConflictException(
+          'Abra o seu caixa antes de registrar saídas cobradas',
+        );
+      }
+
       return this.encerrar(tx, registro, {
         status: 'finalizado',
         saida: agora,
         valorCobrado: (centavos / 100).toFixed(2),
         usuarioSaidaId: usuarioId,
+        formaPagamento: cobrada ? (dto.formaPagamento ?? null) : null,
+        caixaId,
       });
     });
   }
@@ -230,6 +267,7 @@ export class RegistrosService {
         where: { status: 'finalizado', ...noPeriodo },
         select: {
           valorCobrado: true,
+          formaPagamento: true,
           veiculo: { select: { tipo: true } },
           usuarioSaida: { select: { id: true, nome: true } },
         },
@@ -253,6 +291,7 @@ export class RegistrosService {
         tipo: s.veiculo.tipo,
         // Registro finalizado sempre tem quem deu a saída.
         operador: s.usuarioSaida ?? { id: '-', nome: 'Desconhecido' },
+        forma: s.formaPagamento,
       })),
       cancelamentos,
       abertos: abertos.map((a) => ({

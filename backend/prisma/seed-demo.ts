@@ -10,6 +10,7 @@ import {
   PrismaClient,
   TipoVeiculo,
   StatusRegistro,
+  FormaPagamento,
 } from '../src/generated/prisma/client';
 import { calcularValor, paraCentavos } from '../src/registros/calculo-preco';
 
@@ -216,6 +217,7 @@ async function criarRegistros(
     valorCobrado: string | null;
     usuarioEntradaId: string;
     usuarioSaidaId: string | null;
+    formaPagamento: FormaPagamento | null;
   };
   const novos: Novo[] = [];
 
@@ -280,6 +282,10 @@ async function criarRegistros(
       valorCobrado: valor,
       usuarioEntradaId: escolher(usuarios),
       usuarioSaidaId: status === 'em_aberto' ? null : escolher(usuarios),
+      formaPagamento:
+        valor && Number(valor) > 0
+          ? escolher(['dinheiro', 'pix', 'pix', 'debito', 'credito'] as const)
+          : null,
     });
     const ocupadoAte = saida ?? Number.MAX_SAFE_INTEGER;
     livreEm.set(vaga.id, ocupadoAte);
@@ -308,6 +314,7 @@ async function criarRegistros(
       valorCobrado: null,
       usuarioEntradaId: escolher(usuarios),
       usuarioSaidaId: null,
+      formaPagamento: null,
     });
     livreEm.set(vaga.id, Number.MAX_SAFE_INTEGER);
     livreEm.set(veiculo.id, Number.MAX_SAFE_INTEGER);
