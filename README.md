@@ -14,9 +14,10 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 - **Painel de vagas** em tempo real: livres, ocupadas e em manutenção, com **ícone do tipo de veículo** (carro, moto, van, caminhão) em cada vaga; nas ocupadas, placa, **cronômetro** (hh:mm:ss) e **valor a pagar até o momento**; atualiza sozinho a cada 15 s
   - Duas visões, com os mesmos totalizadores no topo: **Grade** (cartões) e **Mapa** (a planta do estacionamento montada pelo administrador, com cada vaga no seu lugar). Cada navegador lembra a escolha do botão **Grade | Mapa**
 - **Entrada:** busca pela placa; se não estiver cadastrada, cadastro rápido do cliente e do veículo na hora; só oferece vagas livres do tipo certo
-- **Saída:** mostra permanência e **valor calculado** antes de confirmar
+- **Saída:** mostra permanência e **valor calculado** antes de confirmar; nas saídas cobradas, o operador escolhe a **forma de pagamento** (dinheiro, Pix, débito ou crédito) e, em dinheiro, informa o valor recebido para ver o **troco**. Se o valor mudar entre a prévia e a confirmação (virou a hora), a saída é recusada e o novo valor aparece para conferir
+- **Abertura e fechamento de caixa:** cada operador abre o **próprio caixa** no início do turno, informando o **fundo de troco**; saídas cobradas só são aceitas com o caixa aberto (dá para abrir na própria tela de saída). O caixa mostra o recebido em cada forma de pagamento e o **dinheiro esperado na gaveta** (fundo + recebido em dinheiro). No fechamento, o operador informa o **dinheiro contado** e o sistema mostra se **confere**, **sobra** ou **falta**, com campo de observações. O administrador vê os turnos de todos e pode fechar o caixa de qualquer operador
 - **Estacionados agora** (com cronômetro, valor até agora e o total se todos saíssem) e **histórico** com filtros por placa, status e período
-- **Caixa:** quanto foi recebido no período escolhido (**data inicial** e **data final**, com atalhos: hoje, ontem, últimos 7 dias, este mês e mês passado; até 366 dias), número de saídas, ticket médio, divisão por tipo de veículo e por operador, lista das saídas e quanto os estacionados pagariam se saíssem agora
+- **Caixa:** quanto foi recebido no período escolhido (**data inicial** e **data final**, com atalhos: hoje, ontem, últimos 7 dias, este mês e mês passado; até 366 dias), número de saídas, ticket médio, divisão por tipo de veículo, por **forma de pagamento** e por operador, lista das saídas (com a forma de pagamento) e quanto os estacionados pagariam se saíssem agora
 - **Cadastros** de clientes e veículos, com busca, validação de CPF e placa (antiga e Mercosul) e transferência de dono
 
 **Administração (somente administrador)**
@@ -72,6 +73,7 @@ Vaga Certa/
 │   │   ├── precos/       # Tabela de preços
 │   │   ├── mapa/         # Mapa do estacionamento (grade com vagas, corredores, entrada e saída)
 │   │   ├── registros/    # Entrada, saída, cancelamento, histórico e cálculo do valor
+│   │   ├── caixas/       # Abertura e fechamento de caixa (turnos) e totais por forma de pagamento
 │   │   ├── relatorios/   # Relatórios financeiro, operacional e informativo (cálculos em funções puras)
 │   │   ├── common/       # Validação de CPF/placa, paginação, erros, conversores
 │   │   ├── inicializacao/ # Criação do primeiro administrador num banco vazio
@@ -310,11 +312,16 @@ Todas as rotas exigem o header `Authorization: Bearer <token>`, exceto as marcad
 | PUT | `/api/mapa` | admin | Substitui o mapa inteiro. `tipo`: `vaga` (com `vagaId`), `corredor`, `entrada` ou `saida`; grade de 1 a 40 em cada direção, um item por quadro e cada vaga uma vez só |
 | POST | `/api/registros/entrada` | logado | `{ placa, vagaId }` — ocupa a vaga e abre o registro |
 | GET | `/api/registros/:id/valor` | logado | Prévia: quanto custaria sair agora (não grava) |
-| POST | `/api/registros/:id/saida` | logado | Calcula o valor, finaliza o registro e libera a vaga |
+| POST | `/api/registros/:id/saida` | logado | `{ formaPagamento?, valorConfirmado? }` — calcula o valor, finaliza o registro e libera a vaga. Com cobrança, exige `formaPagamento` (`dinheiro`, `pix`, `debito`, `credito`) e o caixa do operador aberto (409). Se `valorConfirmado` for diferente do valor calculado → 409 |
 | POST | `/api/registros/:id/cancelar` | admin | Cancela entrada lançada por engano (libera a vaga sem cobrar) |
 | GET | `/api/registros` | logado | Histórico paginado; `?status=`, `?placa=`, `?vagaId=`, `?clienteId=`, `?de=`, `?ate=` (datas ISO) e `?periodoPor=saida` (período pela data de saída; padrão: entrada) |
-| GET | `/api/registros/caixa` | logado | `?de=&ate=` (ISO, obrigatórios, máx. 366 dias): total recebido nas saídas do período, por tipo e por operador, e valor estimado dos estacionados agora |
+| GET | `/api/registros/caixa` | logado | `?de=&ate=` (ISO, obrigatórios, máx. 366 dias): total recebido nas saídas do período, por tipo, por forma de pagamento e por operador, e valor estimado dos estacionados agora |
 | GET | `/api/registros/:id` | logado | Detalha um registro |
+| GET | `/api/caixas/atual` | logado | Caixa aberto do usuário logado: `{ caixa }` (`null` se estiver fechado) |
+| POST | `/api/caixas/abrir` | logado | `{ fundoTroco }` — abre o caixa do usuário (409 se já houver um aberto) |
+| POST | `/api/caixas/:id/fechar` | logado | `{ dinheiroContado, observacoes? }` — fecha o caixa e calcula a diferença. Porteiro só fecha o próprio; admin, qualquer um |
+| GET | `/api/caixas` | logado | Turnos paginados, mais recentes primeiro; `?situacao=aberto\|fechado`, `?de=&ate=` (abertura) e, só para admin, `?usuarioId=`. Porteiro vê apenas os próprios |
+| GET | `/api/caixas/:id` | logado | Detalha um turno: recebido por forma de pagamento, dinheiro esperado e diferença |
 | GET | `/api/relatorios/financeiro` | admin | Receita das saídas do período (por dia, tipo, permanência e operador), comparação com o período anterior, maiores cobranças e valor a receber dos estacionados |
 | GET | `/api/relatorios/operacional` | admin | Entradas e saídas (por dia e por hora), permanência, ocupação média, pico de veículos simultâneos, uso das vagas e movimento por operador |
 | GET | `/api/relatorios/informativo` | admin | Totais de clientes, veículos, vagas e usuários, novos cadastros no período e clientes mais frequentes |
@@ -428,7 +435,8 @@ Valores iniciais criados pela migration; o administrador altera via `PUT /api/pr
 | `vagas` | Vagas do estacionamento, com tipo de veículo e status |
 | `tabela_precos` | Preço por tipo de veículo (editável pelo admin) |
 | `mapa_estacionamento` | Mapa do estacionamento (linha única): tamanho da grade e o que há em cada quadro, em JSON |
-| `registros` | Entradas e saídas; o banco impede dois registros em aberto na mesma vaga ou para o mesmo veículo |
+| `registros` | Entradas e saídas, com a forma de pagamento e o caixa em que entraram; o banco impede dois registros em aberto na mesma vaga ou para o mesmo veículo |
+| `caixas` | Turnos de caixa: operador, fundo de troco, abertura, fechamento e dinheiro contado; o banco impede dois caixas abertos para o mesmo operador |
 
 O schema completo está em `backend/prisma/schema.prisma`.
 
@@ -469,7 +477,7 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 **Melhorias e funcionalidades** (antes da publicação)
 - [ ] Recuperação de senha
 - [x] Cronômetro e valor ao vivo nas vagas ocupadas; resumo do caixa por período
-- [ ] Forma de pagamento na saída e fechamento de caixa (abertura/fechamento de turno)
+- [x] Forma de pagamento na saída e fechamento de caixa (abertura/fechamento de turno)
 - [ ] LGPD: aviso de privacidade e exclusão de dados do cliente
 - [x] Relatórios financeiro, operacional e informativo (com CSV e impressão)
 - [ ] Mensalistas

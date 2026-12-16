@@ -1,22 +1,26 @@
 <script setup lang="ts">
 import Button from 'primevue/button'
 import Dialog from 'primevue/dialog'
+import InputNumber from 'primevue/inputnumber'
 import Message from 'primevue/message'
+import SelectButton from 'primevue/selectbutton'
 import Skeleton from 'primevue/skeleton'
 import { useConfirm } from 'primevue/useconfirm'
 import { useToast } from 'primevue/usetoast'
 import { computed, ref, watch } from 'vue'
-import { mensagemDeErro } from '../../services/api'
+import { useMeuCaixa } from '../../composables/useMeuCaixa'
+import { ErroApi, mensagemDeErro } from '../../services/api'
 import { registrosApi } from '../../services/recursos'
 import { useAuthStore } from '../../stores/auth'
-import type { PreviaSaida, RegistroDetalhado } from '../../types'
+import type { FormaPagamento, PreviaSaida, RegistroDetalhado } from '../../types'
+import { calcularTroco } from '../../utils/caixa'
 import {
   formatarDataHora,
   formatarDuracao,
   formatarMoeda,
   formatarPlaca,
 } from '../../utils/formatacao'
-import { NOMES_TIPO } from '../../utils/rotulos'
+import { FORMAS_PAGAMENTO, ICONES_FORMA, NOMES_FORMA, NOMES_TIPO } from '../../utils/rotulos'
 import IconeVeiculo from '../IconeVeiculo.vue'
 
 /** Registro em aberto a encerrar; `null` fecha o diálogo. */
@@ -26,10 +30,19 @@ const emit = defineEmits<{ concluido: [] }>()
 const auth = useAuthStore()
 const toast = useToast()
 const confirm = useConfirm()
+const meuCaixa = useMeuCaixa()
 
 const previa = ref<PreviaSaida | null>(null)
 const erro = ref('')
 const enviando = ref(false)
+
+const forma = ref<FormaPagamento | null>(null)
+/** Dinheiro entregue pelo cliente (opcional, só para calcular o troco). */
+const recebido = ref<number | null>(null)
+const fundoTroco = ref<number | null>(0)
+const abrindoCaixa = ref(false)
+
+const opcoesForma = FORMAS_PAGAMENTO.map((f) => ({ valor: f, rotulo: NOMES_FORMA[f], icone: ICONES_FORMA[f] }))
 
 const visivel = computed({
   get: () => registro.value !== null,
@@ -38,33 +51,80 @@ const visivel = computed({
   },
 })
 
-// Ao abrir, busca o valor atual.
+const cobrada = computed(() => (previa.value?.valor ?? 0) > 0)
+/** Saída cobrada exige o caixa do operador aberto. */
+const precisaAbrirCaixa = computed(() => cobrada.value && meuCaixa.carregado.value && !meuCaixa.caixa.value)
+const troco = computed(() =>
+  previa.value && forma.value === 'dinheiro' && recebido.value !== null
+    ? calcularTroco(previa.value.valor, recebido.value)
+    : null,
+)
+const recebidoInsuficiente = computed(
+  () => forma.value === 'dinheiro' && recebido.value !== null && troco.value === null,
+)
+const podeConfirmar = computed(() => {
+  if (!previa.value) return false
+  if (!cobrada.value) return true
+  return !!meuCaixa.caixa.value && !!forma.value && !recebidoInsuficiente.value
+})
+
+async function carregarPrevia(id: string) {
+  previa.value = await registrosApi.previa(id)
+}
+
+// Ao abrir, busca o valor atual e o caixa do operador.
 watch(registro, async (atual) => {
   previa.value = null
   erro.value = ''
+  forma.value = null
+  recebido.value = null
+  fundoTroco.value = 0
   if (!atual) return
   try {
-    previa.value = await registrosApi.previa(atual.id)
+    await Promise.all([carregarPrevia(atual.id), meuCaixa.carregar()])
   } catch (e) {
     erro.value = mensagemDeErro(e)
   }
 })
 
+// Troco só faz sentido em dinheiro.
+watch(forma, () => (recebido.value = null))
+
+async function abrirCaixa() {
+  abrindoCaixa.value = true
+  try {
+    await meuCaixa.abrir(fundoTroco.value ?? 0)
+    toast.add({ severity: 'success', summary: 'Caixa aberto', detail: `Fundo de troco: ${formatarMoeda(fundoTroco.value ?? 0)}`, life: 4000 })
+    erro.value = ''
+  } catch (e) {
+    erro.value = mensagemDeErro(e)
+  } finally {
+    abrindoCaixa.value = false
+  }
+}
+
 async function confirmarSaida() {
-  if (!registro.value) return
+  if (!registro.value || !previa.value) return
+  const id = registro.value.id
   enviando.value = true
   try {
-    const finalizado = await registrosApi.saida(registro.value.id)
-    toast.add({
-      severity: 'success',
-      summary: 'Saída registrada',
-      detail: `${formatarPlaca(finalizado.veiculo.placa)} — ${formatarMoeda(finalizado.valorCobrado ?? 0)}`,
-      life: 5000,
+    const finalizado = await registrosApi.saida(id, {
+      valorConfirmado: previa.value.valor,
+      ...(cobrada.value && forma.value && { formaPagamento: forma.value }),
     })
+    const detalhes = [formatarPlaca(finalizado.veiculo.placa), formatarMoeda(finalizado.valorCobrado ?? 0)]
+    if (finalizado.formaPagamento) detalhes.push(NOMES_FORMA[finalizado.formaPagamento])
+    if (troco.value) detalhes.push(`troco ${formatarMoeda(troco.value)}`)
+    toast.add({ severity: 'success', summary: 'Saída registrada', detail: detalhes.join(' — '), life: 5000 })
     registro.value = null
     emit('concluido')
   } catch (e) {
     erro.value = mensagemDeErro(e)
+    // O valor mudou desde a prévia (virou a hora) ou o caixa foi fechado em outra tela: atualiza.
+    if (e instanceof ErroApi && e.status === 409) {
+      recebido.value = null
+      await Promise.allSettled([carregarPrevia(id), meuCaixa.carregar()])
+    }
   } finally {
     enviando.value = false
   }
@@ -98,7 +158,7 @@ function cancelarEntrada() {
     v-model:visible="visivel"
     modal
     header="Registrar saída"
-    :style="{ width: '28rem' }"
+    :style="{ width: '32rem' }"
     :breakpoints="{ '575px': '95vw' }"
     :draggable="false"
   >
@@ -132,6 +192,61 @@ function cancelarEntrada() {
         <small v-if="previa?.valor === 0" class="texto-suave">Dentro da tolerância</small>
       </div>
 
+      <!-- Saída cobrada sem caixa aberto: abre aqui mesmo -->
+      <div v-if="precisaAbrirCaixa" class="abrir-caixa">
+        <Message severity="warn" :closable="false">
+          Seu caixa está fechado. Abra o caixa para registrar saídas cobradas.
+        </Message>
+        <div class="linha-campo">
+          <div class="campo">
+            <label for="saida-fundo">Fundo de troco</label>
+            <InputNumber v-model="fundoTroco" input-id="saida-fundo" mode="currency" currency="BRL" locale="pt-BR" :min="0" :max="100000" fluid />
+          </div>
+          <Button label="Abrir caixa" icon="pi pi-lock-open" :loading="abrindoCaixa" @click="abrirCaixa" />
+        </div>
+      </div>
+
+      <!-- Forma de pagamento -->
+      <div v-else-if="previa && cobrada" class="pagamento">
+        <span class="rotulo-campo" id="saida-forma">Forma de pagamento</span>
+        <SelectButton
+          v-model="forma"
+          :options="opcoesForma"
+          option-label="rotulo"
+          option-value="valor"
+          aria-labelledby="saida-forma"
+          class="formas"
+        >
+          <template #option="{ option }">
+            <i :class="option.icone" aria-hidden="true" />
+            <span>{{ option.rotulo }}</span>
+          </template>
+        </SelectButton>
+
+        <div v-if="forma === 'dinheiro'" class="linha-campo">
+          <div class="campo">
+            <label for="saida-recebido">Valor recebido <small class="texto-suave">(opcional)</small></label>
+            <InputNumber
+              v-model="recebido"
+              input-id="saida-recebido"
+              mode="currency"
+              currency="BRL"
+              locale="pt-BR"
+              :min="0"
+              :max="100000"
+              :invalid="recebidoInsuficiente"
+              fluid
+            />
+          </div>
+          <div class="troco" aria-live="polite">
+            <span class="texto-suave">Troco</span>
+            <strong v-if="troco !== null">{{ formatarMoeda(troco) }}</strong>
+            <small v-else-if="recebidoInsuficiente" class="texto-erro">Menor que o valor</small>
+            <span v-else class="texto-suave">—</span>
+          </div>
+        </div>
+      </div>
+
       <Message v-if="erro" severity="error" :closable="false">{{ erro }}</Message>
     </div>
 
@@ -150,7 +265,7 @@ function cancelarEntrada() {
           :label="previa ? `Confirmar saída · ${formatarMoeda(previa.valor)}` : 'Confirmar saída'"
           icon="pi pi-check"
           :loading="enviando"
-          :disabled="!previa"
+          :disabled="!podeConfirmar"
           @click="confirmarSaida"
         />
       </div>
@@ -195,6 +310,55 @@ function cancelarEntrada() {
 .valor strong {
   font-size: 2rem;
   color: var(--p-primary-color);
+}
+.abrir-caixa,
+.pagamento {
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+.rotulo-campo,
+.campo label {
+  font-size: 0.8125rem;
+  color: var(--vc-texto-suave);
+}
+.formas {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.formas :deep(.p-togglebutton-content) {
+  flex-direction: column;
+  gap: 0.25rem;
+}
+.linha-campo {
+  display: flex;
+  align-items: flex-end;
+  gap: 0.75rem;
+}
+.campo {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 0.3rem;
+}
+.troco {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  min-width: 7rem;
+  padding-bottom: 0.4rem;
+}
+.troco strong {
+  font-size: 1.25rem;
+  font-variant-numeric: tabular-nums;
+}
+.texto-erro {
+  color: var(--p-red-500);
+}
+@media (max-width: 575px) {
+  .formas {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .rodape {
   display: flex;

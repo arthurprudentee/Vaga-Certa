@@ -59,10 +59,10 @@ describe('montarResumoCaixa', () => {
       ...base,
       cancelamentos: 1,
       saidas: [
-        { centavos: 2000, tipo: 'carro', operador: ana },
-        { centavos: 1050, tipo: 'carro', operador: bruno },
-        { centavos: 0, tipo: 'moto', operador: ana },
-        { centavos: 5100, tipo: 'moto', operador: bruno },
+        { centavos: 2000, tipo: 'carro', operador: ana, forma: 'pix' },
+        { centavos: 1050, tipo: 'carro', operador: bruno, forma: 'dinheiro' },
+        { centavos: 0, tipo: 'moto', operador: ana, forma: null },
+        { centavos: 5100, tipo: 'moto', operador: bruno, forma: 'dinheiro' },
       ],
     });
     expect(r.totalRecebido).toBe(81.5);
@@ -81,6 +81,13 @@ describe('montarResumoCaixa', () => {
     expect(r.porOperador).toEqual([
       { usuarioId: 'u2', nome: 'Bruno', saidas: 2, total: 61.5 },
       { usuarioId: 'u1', nome: 'Ana', saidas: 2, total: 20 },
+    ]);
+    // Saída sem cobrança não entra em nenhuma forma.
+    expect(r.porForma).toEqual([
+      { forma: 'dinheiro', saidas: 2, total: 61.5 },
+      { forma: 'pix', saidas: 1, total: 20 },
+      { forma: 'debito', saidas: 0, total: 0 },
+      { forma: 'credito', saidas: 0, total: 0 },
     ]);
   });
 

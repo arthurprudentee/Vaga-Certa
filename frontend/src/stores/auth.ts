@@ -1,5 +1,6 @@
 import { defineStore } from 'pinia'
 import { computed, ref } from 'vue'
+import { useMeuCaixa } from '../composables/useMeuCaixa'
 import { api, ErroApi } from '../services/api'
 import {
   lerToken,
@@ -25,11 +26,13 @@ export const useAuthStore = defineStore('auth', () => {
     const resposta = await api.post<RespostaLogin>('/auth/login', { email, senha })
     salvarSessao(resposta.accessToken, resposta.usuario)
     usuario.value = resposta.usuario
+    useMeuCaixa().limpar()
   }
 
   function logout(): void {
     limparSessao()
     usuario.value = null
+    useMeuCaixa().limpar()
   }
 
   /** Confere com a API se o token salvo ainda vale (e atualiza nome/papel). */

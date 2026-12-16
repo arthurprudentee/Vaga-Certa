@@ -1,7 +1,13 @@
 // Monta o resumo do caixa a partir das saídas do período e dos veículos ainda estacionados.
 // Função pura (sem banco), para ser testada isoladamente. Somas em CENTAVOS.
 
-import type { ResumoCaixa, TipoVeiculo, TotalCaixa } from '../domain';
+import { listarPorForma } from '../caixas/totais-turno';
+import type {
+  FormaPagamento,
+  ResumoCaixa,
+  TipoVeiculo,
+  TotalCaixa,
+} from '../domain';
 import {
   calcularValor,
   paraReais,
@@ -15,6 +21,8 @@ export interface SaidaParaCaixa {
   centavos: number;
   tipo: TipoVeiculo;
   operador: { id: string; nome: string };
+  /** `null` nas saídas sem cobrança. */
+  forma: FormaPagamento | null;
 }
 
 export interface AbertoParaCaixa {
@@ -101,6 +109,7 @@ export function montarResumoCaixa(dados: DadosCaixa): ResumoCaixa {
     porOperador: [...porOperador.entries()]
       .map(([usuarioId, o]) => ({ usuarioId, nome: o.nome, ...paraTotal(o) }))
       .sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome)),
+    porForma: listarPorForma(dados.saidas),
     emAberto: {
       veiculos: dados.abertos.length,
       valorEstimado: paraReais(estimadoCentavos),
