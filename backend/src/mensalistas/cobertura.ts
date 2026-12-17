@@ -46,8 +46,16 @@ export function situacaoContrato(
   dados: DadosSituacao,
   agora: Date,
 ): SituacaoContrato {
-  // TODO(human)
-  throw new Error('situacaoContrato ainda não implementada');
+  // Encerrado vale mais que qualquer data (mesmo com meses ainda pagos).
+  if (dados.encerradoEm) return 'encerrado';
+  const instante = agora.getTime();
+  // pagoAte é exclusivo: no instante do vencimento já começa a carência.
+  if (instante < dados.pagoAte.getTime()) return 'em_dia';
+  // Com carência zero, o fim da carência é o próprio vencimento: vence e já atrasa.
+  if (instante < fimDaCarencia(dados.pagoAte, dados.carenciaDias).getTime()) {
+    return 'carencia';
+  }
+  return 'atrasado';
 }
 
 /** Mensalista entra e sai sem cobrança enquanto estiver em dia ou na carência. */
