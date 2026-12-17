@@ -114,7 +114,19 @@ export class VeiculosService {
     if (dto.cor !== undefined) data.cor = dto.cor;
 
     try {
-      const veiculo = await this.prisma.veiculo.update({ where: { id }, data });
+      const veiculo = await this.prisma.$transaction(async (tx) => {
+        const atualizado = await tx.veiculo.update({ where: { id }, data });
+        // Transferido para outro dono: sai do contrato de mensalista do dono anterior.
+        if (dto.clienteId !== undefined) {
+          await tx.contratoVeiculo.deleteMany({
+            where: {
+              veiculoId: id,
+              contrato: { clienteId: { not: dto.clienteId } },
+            },
+          });
+        }
+        return atualizado;
+      });
       return veiculoParaApi(veiculo);
     } catch (error) {
       throw traduzirErroPrisma(error, MENSAGENS);

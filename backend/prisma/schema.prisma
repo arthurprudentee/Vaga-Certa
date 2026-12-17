@@ -59,25 +59,27 @@ model Usuario {
   criadoEm     DateTime     @default(now()) @map("criado_em") @db.Timestamptz
   atualizadoEm DateTime     @updatedAt @map("atualizado_em") @db.Timestamptz
 
-  entradasRegistradas Registro[] @relation("UsuarioEntrada")
-  saidasRegistradas   Registro[] @relation("UsuarioSaida")
-  caixas              Caixa[]    @relation("CaixaOperador")
-  caixasFechados      Caixa[]    @relation("CaixaFechamento")
+  entradasRegistradas Registro[]    @relation("UsuarioEntrada")
+  saidasRegistradas   Registro[]    @relation("UsuarioSaida")
+  caixas              Caixa[]       @relation("CaixaOperador")
+  caixasFechados      Caixa[]       @relation("CaixaFechamento")
+  mensalidades        Mensalidade[]
 
   @@map("usuarios")
 }
 
 /// Dono dos veículos (não tem login).
 model Cliente {
-  id           String    @id @default(uuid()) @db.Uuid
+  id           String   @id @default(uuid()) @db.Uuid
   nome         String
-  cpf          String    @unique @db.Char(11)
+  cpf          String   @unique @db.Char(11)
   telefone     String
   email        String?
-  criadoEm     DateTime  @default(now()) @map("criado_em") @db.Timestamptz
-  atualizadoEm DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz
+  criadoEm     DateTime @default(now()) @map("criado_em") @db.Timestamptz
+  atualizadoEm DateTime @updatedAt @map("atualizado_em") @db.Timestamptz
 
-  veiculos Veiculo[]
+  veiculos  Veiculo[]
+  contratos Contrato[]
 
   @@map("clientes")
 }
@@ -91,8 +93,9 @@ model Veiculo {
   clienteId String      @map("cliente_id") @db.Uuid
   criadoEm  DateTime    @default(now()) @map("criado_em") @db.Timestamptz
 
-  cliente   Cliente    @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  cliente   Cliente           @relation(fields: [clienteId], references: [id], onDelete: Restrict)
   registros Registro[]
+  contratos ContratoVeiculo[]
 
   @@index([clienteId])
   @@map("veiculos")
@@ -111,29 +114,34 @@ model Vaga {
 }
 
 model Registro {
-  id               String         @id @default(uuid()) @db.Uuid
-  vagaId           String         @map("vaga_id") @db.Uuid
-  veiculoId        String         @map("veiculo_id") @db.Uuid
-  entrada          DateTime       @default(now()) @db.Timestamptz
-  saida            DateTime?      @db.Timestamptz
-  status           StatusRegistro @default(em_aberto)
-  valorCobrado     Decimal?       @map("valor_cobrado") @db.Decimal(10, 2)
-  usuarioEntradaId String         @map("usuario_entrada_id") @db.Uuid
-  usuarioSaidaId   String?        @map("usuario_saida_id") @db.Uuid
+  id               String          @id @default(uuid()) @db.Uuid
+  vagaId           String          @map("vaga_id") @db.Uuid
+  veiculoId        String          @map("veiculo_id") @db.Uuid
+  entrada          DateTime        @default(now()) @db.Timestamptz
+  saida            DateTime?       @db.Timestamptz
+  status           StatusRegistro  @default(em_aberto)
+  valorCobrado     Decimal?        @map("valor_cobrado") @db.Decimal(10, 2)
+  usuarioEntradaId String          @map("usuario_entrada_id") @db.Uuid
+  usuarioSaidaId   String?         @map("usuario_saida_id") @db.Uuid
   /// Como o valor foi pago (só nas saídas cobradas).
   formaPagamento   FormaPagamento? @map("forma_pagamento")
   /// Turno de caixa em que a saída foi lançada.
-  caixaId          String?        @map("caixa_id") @db.Uuid
+  caixaId          String?         @map("caixa_id") @db.Uuid
+  /// Contrato de mensalista pelo qual o veículo entrou (null = avulso).
+  contratoId       String?         @map("contrato_id") @db.Uuid
 
-  vaga           Vaga     @relation(fields: [vagaId], references: [id], onDelete: Restrict)
-  veiculo        Veiculo  @relation(fields: [veiculoId], references: [id], onDelete: Restrict)
-  usuarioEntrada Usuario  @relation("UsuarioEntrada", fields: [usuarioEntradaId], references: [id], onDelete: Restrict)
-  usuarioSaida   Usuario? @relation("UsuarioSaida", fields: [usuarioSaidaId], references: [id], onDelete: Restrict)
-  caixa          Caixa?   @relation(fields: [caixaId], references: [id], onDelete: Restrict)
+  vaga           Vaga      @relation(fields: [vagaId], references: [id], onDelete: Restrict)
+  veiculo        Veiculo   @relation(fields: [veiculoId], references: [id], onDelete: Restrict)
+  usuarioEntrada Usuario   @relation("UsuarioEntrada", fields: [usuarioEntradaId], references: [id], onDelete: Restrict)
+  usuarioSaida   Usuario?  @relation("UsuarioSaida", fields: [usuarioSaidaId], references: [id], onDelete: Restrict)
+  caixa          Caixa?    @relation(fields: [caixaId], references: [id], onDelete: Restrict)
+  contrato       Contrato? @relation(fields: [contratoId], references: [id], onDelete: Restrict)
 
-  // Garante no banco: no máximo um registro em aberto por vaga e por veículo.
+  // Garante no banco: no máximo um registro em aberto por vaga e por veículo,
+  // e um veículo de cada vez estacionado como mensalista em cada contrato.
   @@unique([vagaId], map: "registros_vaga_em_aberto_key", where: raw("status = 'em_aberto'"))
   @@unique([veiculoId], map: "registros_veiculo_em_aberto_key", where: raw("status = 'em_aberto'"))
+  @@unique([contratoId], map: "registros_contrato_em_aberto_key", where: raw("status = 'em_aberto'"))
   @@index([entrada])
   @@index([caixaId])
   @@map("registros")
@@ -153,14 +161,80 @@ model Caixa {
   dinheiroContado     Decimal?  @map("dinheiro_contado") @db.Decimal(10, 2)
   observacoes         String?
 
-  usuario           Usuario    @relation("CaixaOperador", fields: [usuarioId], references: [id], onDelete: Restrict)
-  usuarioFechamento Usuario?   @relation("CaixaFechamento", fields: [usuarioFechamentoId], references: [id], onDelete: Restrict)
+  usuario           Usuario       @relation("CaixaOperador", fields: [usuarioId], references: [id], onDelete: Restrict)
+  usuarioFechamento Usuario?      @relation("CaixaFechamento", fields: [usuarioFechamentoId], references: [id], onDelete: Restrict)
   registros         Registro[]
+  mensalidades      Mensalidade[]
 
   // No máximo um caixa aberto por operador.
   @@unique([usuarioId], map: "caixas_usuario_aberto_key", where: raw("fechado_em IS NULL"))
   @@index([abertoEm])
   @@map("caixas")
+}
+
+/// Contrato de mensalista: o cliente paga por mês e os veículos do contrato entram
+/// sem cobrança (um de cada vez) enquanto a mensalidade estiver em dia ou na carência.
+/// A cobertura vai de `inicio` até `inicio` + total de meses pagos.
+model Contrato {
+  id           String    @id @default(uuid()) @db.Uuid
+  clienteId    String    @map("cliente_id") @db.Uuid
+  /// Valor de um mês.
+  valorMensal  Decimal   @map("valor_mensal") @db.Decimal(10, 2)
+  /// Dias de tolerância depois do vencimento antes de passar a cobrar como avulso.
+  carenciaDias Int       @default(5) @map("carencia_dias")
+  /// Início da cobertura e âncora dos vencimentos (todo mês no mesmo dia).
+  inicio       DateTime  @db.Timestamptz
+  encerradoEm  DateTime? @map("encerrado_em") @db.Timestamptz
+  observacoes  String?
+  criadoEm     DateTime  @default(now()) @map("criado_em") @db.Timestamptz
+  atualizadoEm DateTime  @updatedAt @map("atualizado_em") @db.Timestamptz
+
+  cliente      Cliente           @relation(fields: [clienteId], references: [id], onDelete: Restrict)
+  veiculos     ContratoVeiculo[]
+  mensalidades Mensalidade[]
+  registros    Registro[]
+
+  // No máximo um contrato ativo por cliente.
+  @@unique([clienteId], map: "contratos_cliente_ativo_key", where: raw("encerrado_em IS NULL"))
+  @@map("contratos")
+}
+
+/// Veículos cobertos por um contrato.
+model ContratoVeiculo {
+  contratoId String @map("contrato_id") @db.Uuid
+  veiculoId  String @map("veiculo_id") @db.Uuid
+
+  contrato Contrato @relation(fields: [contratoId], references: [id], onDelete: Cascade)
+  veiculo  Veiculo  @relation(fields: [veiculoId], references: [id], onDelete: Cascade)
+
+  @@id([contratoId, veiculoId])
+  @@index([veiculoId])
+  @@map("contrato_veiculos")
+}
+
+/// Pagamento de mensalidade (um ou mais meses), recebido no caixa de um operador.
+model Mensalidade {
+  id             String         @id @default(uuid()) @db.Uuid
+  contratoId     String         @map("contrato_id") @db.Uuid
+  /// Quantos meses este pagamento cobre.
+  meses          Int
+  valor          Decimal        @db.Decimal(10, 2)
+  /// Período coberto: de periodoInicio (inclusive) até periodoFim (exclusive).
+  periodoInicio  DateTime       @map("periodo_inicio") @db.Timestamptz
+  periodoFim     DateTime       @map("periodo_fim") @db.Timestamptz
+  formaPagamento FormaPagamento @map("forma_pagamento")
+  caixaId        String         @map("caixa_id") @db.Uuid
+  usuarioId      String         @map("usuario_id") @db.Uuid
+  pagoEm         DateTime       @default(now()) @map("pago_em") @db.Timestamptz
+
+  contrato Contrato @relation(fields: [contratoId], references: [id], onDelete: Restrict)
+  caixa    Caixa    @relation(fields: [caixaId], references: [id], onDelete: Restrict)
+  usuario  Usuario  @relation(fields: [usuarioId], references: [id], onDelete: Restrict)
+
+  @@index([contratoId])
+  @@index([caixaId])
+  @@index([pagoEm])
+  @@map("mensalidades")
 }
 
 /// Preço por tipo de veículo. Editável pelo administrador via API.

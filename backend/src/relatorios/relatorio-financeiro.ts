@@ -36,6 +36,8 @@ export interface DadosFinanceiro {
   fuso: string;
   /** Saídas finalizadas no período. */
   saidas: SaidaParaFinanceiro[];
+  /** Mensalidades pagas no período. */
+  mensalidades?: { pagamentos: number; centavos: number };
   anterior: { de: Date; ate: Date; centavos: number; saidas: number };
   abertos: AbertoParaCaixa[];
   precos: Map<TipoVeiculo, PrecoEmCentavos>;
@@ -99,6 +101,10 @@ export function montarRelatorioFinanceiro(
     ate: d.ate.toISOString(),
     fuso: d.fuso,
     receita: paraReais(centavos),
+    mensalidades: {
+      pagamentos: d.mensalidades?.pagamentos ?? 0,
+      receita: paraReais(d.mensalidades?.centavos ?? 0),
+    },
     saidas: d.saidas.length,
     saidasSemCobranca: semCobranca,
     ticketMedio: ticket(centavos, cobradas),

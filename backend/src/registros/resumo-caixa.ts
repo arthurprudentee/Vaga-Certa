@@ -25,9 +25,18 @@ export interface SaidaParaCaixa {
   forma: FormaPagamento | null;
 }
 
+/** Pagamento de mensalidade recebido no período. */
+export interface MensalidadeParaCaixa {
+  centavos: number;
+  operador: { id: string; nome: string };
+  forma: FormaPagamento;
+}
+
 export interface AbertoParaCaixa {
   entrada: Date;
   tipo: TipoVeiculo;
+  /** Entrou como mensalista: a estimativa conta como isento. */
+  mensalista?: boolean;
 }
 
 export interface DadosCaixa {
@@ -35,6 +44,7 @@ export interface DadosCaixa {
   ate: Date;
   agora: Date;
   saidas: SaidaParaCaixa[];
+  mensalidades?: MensalidadeParaCaixa[];
   cancelamentos: number;
   abertos: AbertoParaCaixa[];
   precos: Map<TipoVeiculo, PrecoEmCentavos>;
@@ -58,6 +68,7 @@ export function estimarAbertos(
 ): number {
   let centavos = 0;
   for (const a of abertos) {
+    if (a.mensalista) continue;
     const preco = precos.get(a.tipo);
     if (preco) centavos += calcularValor(a.entrada, agora, preco).centavos;
   }
@@ -69,25 +80,38 @@ export function montarResumoCaixa(dados: DadosCaixa): ResumoCaixa {
     TIPOS.map((t) => [t, { saidas: 0, centavos: 0 }]),
   );
   const porOperador = new Map<string, Acumulador & { nome: string }>();
-  let totalCentavos = 0;
+  const somarAoOperador = (
+    quem: { id: string; nome: string },
+    centavos: number,
+  ) => {
+    const operador = porOperador.get(quem.id) ?? {
+      nome: quem.nome,
+      saidas: 0,
+      centavos: 0,
+    };
+    operador.saidas++;
+    operador.centavos += centavos;
+    porOperador.set(quem.id, operador);
+  };
+  let saidasCentavos = 0;
   let semCobranca = 0;
 
   for (const s of dados.saidas) {
-    totalCentavos += s.centavos;
+    saidasCentavos += s.centavos;
     if (s.centavos === 0) semCobranca++;
 
     const tipo = porTipo.get(s.tipo)!;
     tipo.saidas++;
     tipo.centavos += s.centavos;
 
-    const operador = porOperador.get(s.operador.id) ?? {
-      nome: s.operador.nome,
-      saidas: 0,
-      centavos: 0,
-    };
-    operador.saidas++;
-    operador.centavos += s.centavos;
-    porOperador.set(s.operador.id, operador);
+    somarAoOperador(s.operador, s.centavos);
+  }
+
+  const mensalidades = dados.mensalidades ?? [];
+  let mensalidadesCentavos = 0;
+  for (const m of mensalidades) {
+    mensalidadesCentavos += m.centavos;
+    somarAoOperador(m.operador, m.centavos);
   }
 
   const estimadoCentavos = estimarAbertos(
@@ -100,16 +124,22 @@ export function montarResumoCaixa(dados: DadosCaixa): ResumoCaixa {
   return {
     de: dados.de.toISOString(),
     ate: dados.ate.toISOString(),
-    totalRecebido: paraReais(totalCentavos),
+    totalRecebido: paraReais(saidasCentavos + mensalidadesCentavos),
+    mensalidades: {
+      saidas: mensalidades.length,
+      total: paraReais(mensalidadesCentavos),
+    },
     saidas: dados.saidas.length,
     saidasSemCobranca: semCobranca,
-    ticketMedio: cobradas ? paraReais(Math.round(totalCentavos / cobradas)) : 0,
+    ticketMedio: cobradas
+      ? paraReais(Math.round(saidasCentavos / cobradas))
+      : 0,
     cancelamentos: dados.cancelamentos,
     porTipo: TIPOS.map((tipo) => ({ tipo, ...paraTotal(porTipo.get(tipo)!) })),
     porOperador: [...porOperador.entries()]
       .map(([usuarioId, o]) => ({ usuarioId, nome: o.nome, ...paraTotal(o) }))
       .sort((a, b) => b.total - a.total || a.nome.localeCompare(b.nome)),
-    porForma: listarPorForma(dados.saidas),
+    porForma: listarPorForma([...dados.saidas, ...mensalidades]),
     emAberto: {
       veiculos: dados.abertos.length,
       valorEstimado: paraReais(estimadoCentavos),

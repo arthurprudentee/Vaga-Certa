@@ -106,4 +106,42 @@ describe('montarResumoCaixa', () => {
       calculadoEm: agora.toISOString(),
     });
   });
+
+  it('mensalista estacionado conta como veículo, mas não na estimativa', () => {
+    const r = montarResumoCaixa({
+      ...base,
+      abertos: [
+        { entrada: minutosAtras(150), tipo: 'carro' }, // R$ 20
+        { entrada: minutosAtras(150), tipo: 'carro', mensalista: true },
+      ],
+    });
+    expect(r.emAberto).toMatchObject({ veiculos: 2, valorEstimado: 20 });
+  });
+
+  it('mensalidades entram no total, nas formas e no operador, mas não no ticket médio', () => {
+    const r = montarResumoCaixa({
+      ...base,
+      saidas: [
+        { centavos: 2000, tipo: 'carro', operador: ana, forma: 'pix' },
+        { centavos: 1000, tipo: 'carro', operador: ana, forma: 'dinheiro' },
+      ],
+      mensalidades: [
+        { centavos: 30000, operador: bruno, forma: 'pix' },
+        { centavos: 25000, operador: ana, forma: 'dinheiro' },
+      ],
+    });
+    expect(r.totalRecebido).toBe(580);
+    expect(r.mensalidades).toEqual({ saidas: 2, total: 550 });
+    expect(r.saidas).toBe(2);
+    expect(r.ticketMedio).toBe(15);
+    expect(r.porTipo[0]).toEqual({ tipo: 'carro', saidas: 2, total: 30 });
+    expect(r.porForma.slice(0, 2)).toEqual([
+      { forma: 'dinheiro', saidas: 2, total: 260 },
+      { forma: 'pix', saidas: 2, total: 320 },
+    ]);
+    expect(r.porOperador).toEqual([
+      { usuarioId: 'u2', nome: 'Bruno', saidas: 1, total: 300 },
+      { usuarioId: 'u1', nome: 'Ana', saidas: 3, total: 280 },
+    ]);
+  });
 });

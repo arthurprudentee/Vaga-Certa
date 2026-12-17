@@ -6,6 +6,8 @@ import {
 } from '@nestjs/common';
 import { CaixasService } from '../caixas/caixas.service';
 import { intervalo, paginar } from '../common/paginacao';
+import { isento } from '../mensalistas/cobertura';
+import { MensalistasService } from '../mensalistas/mensalistas.service';
 import type {
   Pagina,
   PreviaSaida,
@@ -60,6 +62,7 @@ function registroParaApi(r: RegistroDb): RegistroDetalhado {
     ...(r.usuarioSaidaId && { usuarioSaidaId: r.usuarioSaidaId }),
     ...(r.formaPagamento && { formaPagamento: r.formaPagamento }),
     ...(r.caixaId && { caixaId: r.caixaId }),
+    ...(r.contratoId && { contratoId: r.contratoId }),
     vaga: r.vaga,
     veiculo: {
       id: veiculo.id,
@@ -77,11 +80,13 @@ export class RegistrosService {
     private readonly prisma: PrismaService,
     private readonly precos: PrecosService,
     private readonly caixas: CaixasService,
+    private readonly mensalistas: MensalistasService,
   ) {}
 
   /**
    * Entrada: valida veículo e vaga, ocupa a vaga e abre o registro — tudo numa transação.
-   * Se qualquer passo falhar, nada é gravado.
+   * Se qualquer passo falhar, nada é gravado. Veículo coberto por contrato de mensalista
+   * entra ligado ao contrato (um veículo do contrato por vez; os demais entram como avulsos).
    */
   async entrada(
     dto: EntradaDto,
@@ -116,12 +121,18 @@ export class RegistrosService {
       if (count === 0)
         await this.explicarVagaIndisponivel(tx, dto.vagaId, veiculo.tipo);
 
+      const contratoId = await this.mensalistas.contratoParaEntrada(
+        tx,
+        veiculo,
+      );
+
       try {
         const registro = await tx.registro.create({
           data: {
             vagaId: dto.vagaId,
             veiculoId: veiculo.id,
             usuarioEntradaId: usuarioId,
+            contratoId,
           },
           include: DETALHES,
         });
@@ -145,14 +156,25 @@ export class RegistrosService {
   async previa(id: string): Promise<PreviaSaida> {
     const registro = await this.buscarEmAberto(this.prisma, id);
     const agora = new Date();
-    const preco = await this.precos.precoEmCentavos(registro.veiculo.tipo);
-    const { minutos, centavos } = calcularValor(registro.entrada, agora, preco);
+    const { minutos, centavos, mensalista } = await this.calcularSaida(
+      this.prisma,
+      registro,
+      agora,
+    );
     return {
       registroId: registro.id,
       entrada: registro.entrada.toISOString(),
       saida: agora.toISOString(),
       minutos,
       valor: paraReais(centavos),
+      ...(mensalista && {
+        mensalista: {
+          contratoId: mensalista.contratoId,
+          situacao: mensalista.situacao,
+          pagoAte: mensalista.pagoAte.toISOString(),
+          isento: mensalista.isento,
+        },
+      }),
     };
   }
 
@@ -169,8 +191,7 @@ export class RegistrosService {
     return this.prisma.$transaction(async (tx) => {
       const registro = await this.buscarEmAberto(tx, id);
       const agora = new Date();
-      const preco = await this.precos.precoEmCentavos(registro.veiculo.tipo);
-      const { centavos } = calcularValor(registro.entrada, agora, preco);
+      const { centavos } = await this.calcularSaida(tx, registro, agora);
 
       if (
         dto.valorConfirmado !== undefined &&
@@ -262,25 +283,38 @@ export class RegistrosService {
     }
 
     const noPeriodo = { saida: { gte: de, lte: ate } };
-    const [saidas, cancelamentos, abertos, precos] = await Promise.all([
-      this.prisma.registro.findMany({
-        where: { status: 'finalizado', ...noPeriodo },
-        select: {
-          valorCobrado: true,
-          formaPagamento: true,
-          veiculo: { select: { tipo: true } },
-          usuarioSaida: { select: { id: true, nome: true } },
-        },
-      }),
-      this.prisma.registro.count({
-        where: { status: 'cancelado', ...noPeriodo },
-      }),
-      this.prisma.registro.findMany({
-        where: { status: 'em_aberto' },
-        select: { entrada: true, veiculo: { select: { tipo: true } } },
-      }),
-      this.precos.todosEmCentavos(),
-    ]);
+    const [saidas, mensalidades, cancelamentos, abertos, precos] =
+      await Promise.all([
+        this.prisma.registro.findMany({
+          where: { status: 'finalizado', ...noPeriodo },
+          select: {
+            valorCobrado: true,
+            formaPagamento: true,
+            veiculo: { select: { tipo: true } },
+            usuarioSaida: { select: { id: true, nome: true } },
+          },
+        }),
+        this.prisma.mensalidade.findMany({
+          where: { pagoEm: { gte: de, lte: ate } },
+          select: {
+            valor: true,
+            formaPagamento: true,
+            usuario: { select: { id: true, nome: true } },
+          },
+        }),
+        this.prisma.registro.count({
+          where: { status: 'cancelado', ...noPeriodo },
+        }),
+        this.prisma.registro.findMany({
+          where: { status: 'em_aberto' },
+          select: {
+            entrada: true,
+            contratoId: true,
+            veiculo: { select: { tipo: true } },
+          },
+        }),
+        this.precos.todosEmCentavos(),
+      ]);
 
     return montarResumoCaixa({
       de,
@@ -293,10 +327,16 @@ export class RegistrosService {
         operador: s.usuarioSaida ?? { id: '-', nome: 'Desconhecido' },
         forma: s.formaPagamento,
       })),
+      mensalidades: mensalidades.map((m) => ({
+        centavos: paraCentavos(m.valor),
+        forma: m.formaPagamento,
+        operador: m.usuario,
+      })),
       cancelamentos,
       abertos: abertos.map((a) => ({
         entrada: a.entrada,
         tipo: a.veiculo.tipo,
+        mensalista: a.contratoId !== null,
       })),
       precos,
     });
@@ -312,6 +352,37 @@ export class RegistrosService {
   }
 
   // ---------- auxiliares ----------
+
+  /**
+   * Valor da saída em `agora`: o avulso pela tabela de preços, ou zero se o veículo
+   * entrou como mensalista e o contrato está em dia ou na carência.
+   */
+  private async calcularSaida(
+    db: Transacao | PrismaService,
+    registro: RegistroDb,
+    agora: Date,
+  ) {
+    const preco = await this.precos.precoEmCentavos(registro.veiculo.tipo);
+    const avulso = calcularValor(registro.entrada, agora, preco);
+    if (!registro.contratoId) return { ...avulso, mensalista: null };
+
+    const { situacao, pagoAte } = await this.mensalistas.situacaoEm(
+      db,
+      registro.contratoId,
+      agora,
+    );
+    const semCobranca = isento(situacao);
+    return {
+      minutos: avulso.minutos,
+      centavos: semCobranca ? 0 : avulso.centavos,
+      mensalista: {
+        contratoId: registro.contratoId,
+        situacao,
+        pagoAte,
+        isento: semCobranca,
+      },
+    };
+  }
 
   private async buscarEmAberto(
     db: Transacao | PrismaService,
