@@ -187,7 +187,12 @@ function permanencia(r: RegistroDetalhado): string {
       <div class="cartao-resumo destaque">
         <span class="rotulo">Recebido {{ descricaoPeriodo }}</span>
         <Skeleton v-if="!resumo" width="9rem" height="2.25rem" />
-        <strong v-else class="valor-grande">{{ formatarMoeda(resumo.totalRecebido) }}</strong>
+        <template v-else>
+          <strong class="valor-grande">{{ formatarMoeda(resumo.totalRecebido) }}</strong>
+          <small v-if="resumo.mensalidades.saidas" class="texto-suave">
+            inclui {{ formatarMoeda(resumo.mensalidades.total) }} de {{ resumo.mensalidades.saidas }} mensalidade(s)
+          </small>
+        </template>
       </div>
       <div class="cartao-resumo">
         <span class="rotulo">Saídas</span>
@@ -195,7 +200,7 @@ function permanencia(r: RegistroDetalhado): string {
         <template v-else>
           <strong class="valor-grande">{{ resumo.saidas }}</strong>
           <small v-if="resumo.saidasSemCobranca" class="texto-suave">
-            {{ resumo.saidasSemCobranca }} na tolerância (sem cobrança)
+            {{ resumo.saidasSemCobranca }} sem cobrança (tolerância ou mensalista)
           </small>
         </template>
       </div>

@@ -35,8 +35,9 @@ function cronometro(r: RegistroDetalhado): string {
   return formatarCronometro(agora.value - new Date(r.entrada).getTime())
 }
 
-/** "R$ 15,00", "Tolerância" ou "—" (tabela de preços indisponível). */
+/** "R$ 15,00", "Tolerância", "Mensalista" ou "—" (tabela de preços indisponível). */
 function valorAgora(r: RegistroDetalhado): string {
+  if (r.contratoId) return 'Mensalista'
   const valor = valorDe(r, agora.value)
   if (valor === null) return '—'
   return valor === 0 ? 'Tolerância' : formatarMoeda(valor)

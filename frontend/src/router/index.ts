@@ -23,6 +23,7 @@ const routes: RouteRecordRaw[] = [
       { path: 'turnos', name: 'turnos', component: () => import('../views/TurnosView.vue'), meta: { titulo: 'Abertura e fechamento de caixa' } },
       { path: 'clientes', name: 'clientes', component: () => import('../views/ClientesView.vue'), meta: { titulo: 'Clientes' } },
       { path: 'clientes/:id', name: 'cliente-detalhe', component: () => import('../views/ClienteDetalheView.vue'), props: true, meta: { titulo: 'Cliente' } },
+      { path: 'mensalistas', name: 'mensalistas', component: () => import('../views/MensalistasView.vue'), meta: { titulo: 'Mensalistas' } },
       { path: 'veiculos', name: 'veiculos', component: () => import('../views/VeiculosView.vue'), meta: { titulo: 'Veículos' } },
       { path: 'admin/vagas', name: 'admin-vagas', component: () => import('../views/admin/AdminVagasView.vue'), meta: { titulo: 'Vagas', papeis: SO_ADMIN } },
       { path: 'admin/usuarios', name: 'admin-usuarios', component: () => import('../views/admin/AdminUsuariosView.vue'), meta: { titulo: 'Usuários', papeis: SO_ADMIN } },

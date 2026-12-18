@@ -4,12 +4,16 @@ import type {
   Cliente,
   CelulaMapa,
   ClienteDetalhado,
+  ContratoComMensalidades,
+  ContratoMensalista,
   FormaPagamento,
   PapelUsuario,
+  SituacaoContrato,
   StatusRegistro,
   TabelaPreco,
   Usuario,
   MapaEstacionamento,
+  MensalistaDoVeiculo,
   Pagina,
   PreviaSaida,
   RegistroDetalhado,
@@ -228,6 +232,43 @@ export const relatoriosApi = {
     api.get<RelatorioOperacional>(`/relatorios/operacional${query({ ...p })}`),
   financeiro: (p: PeriodoRelatorio) =>
     api.get<RelatorioFinanceiro>(`/relatorios/financeiro${query({ ...p })}`),
+}
+
+export interface DadosContrato {
+  clienteId: string
+  veiculoIds: string[]
+  valorMensal: number
+  carenciaDias?: number
+  /** ISO: início da cobertura (os vencimentos caem todo mês neste dia). */
+  inicio: string
+  observacoes?: string
+}
+
+/** Na edição o cliente e o início não mudam; `null` apaga as observações. */
+export interface AlteracaoContrato {
+  veiculoIds?: string[]
+  valorMensal?: number
+  carenciaDias?: number
+  observacoes?: string | null
+}
+
+/** Contratos de mensalistas: admin cria/edita/encerra; todos recebem mensalidades no caixa. */
+export const mensalistasApi = {
+  /** Sem situação: só os contratos ativos. */
+  listar: (filtro: FiltroPaginado & { situacao?: SituacaoContrato } = {}) =>
+    api.get<Pagina<ContratoMensalista>>(`/mensalistas${query({ ...filtro })}`),
+  obter: (id: string) => api.get<ContratoComMensalidades>(`/mensalistas/${id}`),
+  doVeiculo: (veiculoId: string) =>
+    api.get<MensalistaDoVeiculo>(`/mensalistas/veiculo/${veiculoId}`),
+  doCliente: (clienteId: string) =>
+    api.get<ContratoMensalista[]>(`/mensalistas/cliente/${clienteId}`),
+  criar: (dados: DadosContrato) => api.post<ContratoMensalista>('/mensalistas', dados),
+  atualizar: (id: string, dados: AlteracaoContrato) =>
+    api.patch<ContratoMensalista>(`/mensalistas/${id}`, dados),
+  encerrar: (id: string) => api.post<ContratoMensalista>(`/mensalistas/${id}/encerrar`),
+  /** Exige o caixa do operador aberto. */
+  pagar: (id: string, dados: { meses: number; formaPagamento: FormaPagamento }) =>
+    api.post<ContratoComMensalidades>(`/mensalistas/${id}/mensalidades`, dados),
 }
 
 export const mapaApi = {

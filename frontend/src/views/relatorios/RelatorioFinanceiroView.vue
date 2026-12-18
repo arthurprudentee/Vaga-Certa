@@ -90,7 +90,7 @@ const csvMaiores = () => ({
     <Message v-if="erro" severity="error" :closable="false">Não foi possível carregar o relatório: {{ erro }}</Message>
 
     <div class="rel-indicadores">
-      <IndicadorRelatorio rotulo="Receita no período" :valor="moeda(r?.receita)" destaque>
+      <IndicadorRelatorio rotulo="Receita das saídas" :valor="moeda(r?.receita)" destaque>
         <template #detalhe>
           <template v-if="r?.periodoAnterior.variacao != null">
             <span :class="classeVariacao">{{ formatarVariacao(r.periodoAnterior.variacao) }}</span>
@@ -102,7 +102,12 @@ const csvMaiores = () => ({
       <IndicadorRelatorio
         rotulo="Saídas"
         :valor="r ? String(r.saidas) : null"
-        :detalhe="r?.saidasSemCobranca ? `${r.saidasSemCobranca} na tolerância (sem cobrança)` : undefined"
+        :detalhe="r?.saidasSemCobranca ? `${r.saidasSemCobranca} sem cobrança (tolerância ou mensalista)` : undefined"
+      />
+      <IndicadorRelatorio
+        rotulo="Mensalidades"
+        :valor="moeda(r?.mensalidades.receita)"
+        :detalhe="r ? `${r.mensalidades.pagamentos} pagamento(s) no período` : undefined"
       />
       <IndicadorRelatorio rotulo="Ticket médio" :valor="moeda(r?.ticketMedio)" detalhe="por saída cobrada" />
       <IndicadorRelatorio rotulo="Média por dia" :valor="moeda(r?.mediaDiaria)" :detalhe="r ? `${r.porDia.length} dia(s)` : undefined" />

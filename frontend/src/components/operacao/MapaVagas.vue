@@ -54,6 +54,7 @@ function rotulo(item: VagaNoMapa): string {
 }
 
 function valor(registro: RegistroDetalhado): string | null {
+  if (registro.contratoId) return 'Mensalista'
   const v = props.valorDe(registro, props.agora)
   if (v === null) return null
   return v === 0 ? 'Tolerância' : formatarMoeda(v)

@@ -121,14 +121,14 @@ const caixa = computed(() => meuCaixa.caixa.value)
       <template v-else-if="caixa">
         <p class="texto-suave subtitulo">
           Aberto em {{ formatarDataHora(caixa.abertoEm) }} · fundo de troco {{ formatarMoeda(caixa.fundoTroco) }} ·
-          {{ caixa.totais.saidas }} saída(s)<template v-if="caixa.totais.saidasSemCobranca">, {{ caixa.totais.saidasSemCobranca }} sem cobrança</template>
+          {{ caixa.totais.saidas }} saída(s)<template v-if="caixa.totais.saidasSemCobranca">, {{ caixa.totais.saidasSemCobranca }} sem cobrança</template><template v-if="caixa.totais.mensalidades.saidas"> · {{ caixa.totais.mensalidades.saidas }} mensalidade(s) ({{ formatarMoeda(caixa.totais.mensalidades.total) }})</template>
         </p>
 
         <div class="formas">
           <div v-for="f in caixa.totais.porForma" :key="f.forma" class="forma">
             <span class="rotulo"><i :class="ICONES_FORMA[f.forma]" aria-hidden="true" /> {{ NOMES_FORMA[f.forma] }}</span>
             <strong class="valor">{{ formatarMoeda(f.total) }}</strong>
-            <small class="texto-suave">{{ f.saidas }} saída(s)</small>
+            <small class="texto-suave">{{ f.saidas }} lançamento(s)</small>
           </div>
         </div>
 
@@ -298,6 +298,10 @@ const caixa = computed(() => meuCaixa.caixa.value)
           </template>
           <dt class="total">Total recebido</dt>
           <dd class="total">{{ formatarMoeda(detalhe.totais.recebido) }}</dd>
+          <template v-if="detalhe.totais.mensalidades.saidas">
+            <dt class="texto-suave">Inclui {{ detalhe.totais.mensalidades.saidas }} mensalidade(s)</dt>
+            <dd class="texto-suave">{{ formatarMoeda(detalhe.totais.mensalidades.total) }}</dd>
+          </template>
         </dl>
 
         <dl class="dados valores">

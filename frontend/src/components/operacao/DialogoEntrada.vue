@@ -8,8 +8,8 @@ import SelectButton from 'primevue/selectbutton'
 import { useToast } from 'primevue/usetoast'
 import { computed, nextTick, reactive, ref, watch } from 'vue'
 import { ErroApi, mensagemDeErro } from '../../services/api'
-import { clientesApi, registrosApi, vagasApi, veiculosApi } from '../../services/recursos'
-import type { Cliente, TipoVeiculo, Vaga } from '../../types'
+import { clientesApi, mensalistasApi, registrosApi, vagasApi, veiculosApi } from '../../services/recursos'
+import type { Cliente, MensalistaDoVeiculo, TipoVeiculo, Vaga } from '../../types'
 import { apenasDigitos, cpfValido, normalizarPlaca, placaValida } from '../../utils/documentos'
 import {
   formatarCpf,
@@ -17,6 +17,7 @@ import {
   mascararCpf,
   mascararTelefone,
 } from '../../utils/formatacao'
+import { formatarData } from '../../utils/mensalistas'
 import { NOMES_TIPO, TIPOS_VEICULO } from '../../utils/rotulos'
 import IconeVeiculo from '../IconeVeiculo.vue'
 
@@ -28,6 +29,7 @@ const toast = useToast()
 
 /** Veículo escolhido para a entrada (encontrado ou recém-cadastrado). */
 interface VeiculoEscolhido {
+  id: string
   placa: string
   tipo: TipoVeiculo
   modelo?: string
@@ -40,6 +42,8 @@ const placa = ref('')
 const veiculo = ref<VeiculoEscolhido | null>(null)
 const vagasLivres = ref<Vaga[]>([])
 const vagaId = ref<string | null>(null)
+/** Contrato de mensalista que cobre o veículo (consultado na etapa da vaga). */
+const mensalista = ref<MensalistaDoVeiculo | null>(null)
 const carregando = ref(false)
 const erro = ref('')
 const campoPlaca = ref<{ $el: HTMLInputElement } | null>(null)
@@ -58,6 +62,31 @@ const cadastro = reactive({
 const opcoesTipo = TIPOS_VEICULO.map((t) => ({ label: NOMES_TIPO[t], value: t }))
 
 const placaNormalizada = computed(() => normalizarPlaca(placa.value))
+/** Aviso na etapa da vaga: se o veículo entra como mensalista ou paga como avulso. */
+const avisoMensalista = computed(() => {
+  const m = mensalista.value
+  if (!m?.contrato) return null
+  const { situacao, pagoAte } = m.contrato
+  if (m.outroVeiculoEstacionado) {
+    return {
+      severidade: 'warn' as const,
+      texto: `Mensalista, mas o veículo ${formatarPlaca(m.outroVeiculoEstacionado)} do mesmo contrato já está estacionado: este entra como avulso.`,
+    }
+  }
+  if (situacao === 'em_dia') {
+    return { severidade: 'success' as const, texto: `Mensalista em dia (vence em ${formatarData(pagoAte)}): sai sem cobrança.` }
+  }
+  if (situacao === 'carencia') {
+    return {
+      severidade: 'warn' as const,
+      texto: `Mensalidade venceu em ${formatarData(pagoAte)} e está na carência: sai sem cobrança, mas avise o cliente.`,
+    }
+  }
+  return {
+    severidade: 'error' as const,
+    texto: `Mensalidade atrasada desde ${formatarData(pagoAte)}: paga como avulso, a menos que quite a mensalidade antes de sair.`,
+  }
+})
 const titulo = computed(() =>
   props.vagaInicial ? `Entrada na vaga ${props.vagaInicial.numero}` : 'Registrar entrada',
 )
@@ -69,6 +98,7 @@ watch(visivel, async (aberto) => {
   placa.value = ''
   veiculo.value = null
   vagaId.value = null
+  mensalista.value = null
   erro.value = ''
   Object.assign(cadastro, {
     cpf: '',
@@ -95,6 +125,7 @@ async function buscarPlaca() {
   try {
     const encontrado = await veiculosApi.porPlaca(placaNormalizada.value)
     veiculo.value = {
+      id: encontrado.id,
       placa: encontrado.placa,
       tipo: encontrado.tipo,
       ...(encontrado.modelo && { modelo: encontrado.modelo }),
@@ -168,6 +199,7 @@ async function cadastrarEContinuar() {
       ...(cadastro.cor.trim() && { cor: cadastro.cor.trim() }),
     })
     veiculo.value = {
+      id: criado.id,
       placa: criado.placa,
       tipo: criado.tipo,
       ...(criado.modelo && { modelo: criado.modelo }),
@@ -186,7 +218,13 @@ async function cadastrarEContinuar() {
 async function irParaVaga() {
   if (!veiculo.value) return
   etapa.value = 'vaga'
-  vagasLivres.value = await vagasApi.listar({ status: 'livre', tipo: veiculo.value.tipo })
+  const [livres, doVeiculo] = await Promise.all([
+    vagasApi.listar({ status: 'livre', tipo: veiculo.value.tipo }),
+    // Sem o aviso a entrada ainda funciona: a API decide sozinha se é mensalista.
+    mensalistasApi.doVeiculo(veiculo.value.id).catch(() => null),
+  ])
+  vagasLivres.value = livres
+  mensalista.value = doVeiculo
   const inicial = props.vagaInicial
   if (inicial && vagasLivres.value.some((v) => v.id === inicial.id)) {
     vagaId.value = inicial.id
@@ -338,6 +376,10 @@ async function confirmarEntrada() {
           </div>
         </template>
       </form>
+
+      <Message v-if="etapa === 'vaga' && avisoMensalista" :severity="avisoMensalista.severidade" :closable="false">
+        <i class="pi pi-calendar" aria-hidden="true" /> {{ avisoMensalista.texto }}
+      </Message>
 
       <!-- Etapa 3: vaga -->
       <div v-if="etapa === 'vaga'" class="campo">

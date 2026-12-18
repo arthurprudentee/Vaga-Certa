@@ -18,7 +18,9 @@ export function usePrecos() {
     }
   }
 
+  /** Mensalista (entrou ligado a um contrato) aparece como isento. */
   function valorDe(registro: RegistroDetalhado, agora: number): number | null {
+    if (registro.contratoId) return 0
     const preco = precos.value.get(registro.veiculo.tipo)
     return preco ? valorAteAgora(registro.entrada, agora, preco) : null
   }
