@@ -6,6 +6,7 @@ import { AuthModule } from './auth/auth.module';
 import { CaixasModule } from './caixas/caixas.module';
 import { ClientesModule } from './clientes/clientes.module';
 import { MapaModule } from './mapa/mapa.module';
+import { MensalistasModule } from './mensalistas/mensalistas.module';
 import { validateEnv } from './config/env.validation';
 import { PrimeiroAdminService } from './inicializacao/primeiro-admin.service';
 import { PrecosModule } from './precos/precos.module';
@@ -29,6 +30,7 @@ import { VeiculosModule } from './veiculos/veiculos.module';
     RegistrosModule,
     CaixasModule,
     MapaModule,
+    MensalistasModule,
     RelatoriosModule,
   ],
   controllers: [AppController],

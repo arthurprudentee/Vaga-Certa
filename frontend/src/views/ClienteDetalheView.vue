@@ -9,16 +9,20 @@ import { computed, onMounted, ref } from 'vue'
 import { useRouter } from 'vue-router'
 import DialogoCliente from '../components/cadastros/DialogoCliente.vue'
 import DialogoVeiculo from '../components/cadastros/DialogoVeiculo.vue'
+import DialogoContrato from '../components/mensalistas/DialogoContrato.vue'
+import Tag from 'primevue/tag'
 import { mensagemDeErro } from '../services/api'
-import { clientesApi, veiculosApi } from '../services/recursos'
+import { clientesApi, mensalistasApi, veiculosApi } from '../services/recursos'
 import { useAuthStore } from '../stores/auth'
-import type { ClienteDetalhado, Veiculo, VeiculoDetalhado } from '../types'
+import type { ClienteDetalhado, ContratoMensalista, Veiculo, VeiculoDetalhado } from '../types'
 import {
   formatarCpf,
   formatarDataHora,
+  formatarMoeda,
   formatarPlaca,
   formatarTelefone,
 } from '../utils/formatacao'
+import { COR_SITUACAO, formatarData, NOMES_SITUACAO } from '../utils/mensalistas'
 import { NOMES_TIPO } from '../utils/rotulos'
 import IconeVeiculo from '../components/IconeVeiculo.vue'
 
@@ -34,6 +38,10 @@ const erro = ref('')
 const editarAberto = ref(false)
 const veiculoAberto = ref(false)
 const veiculoEmEdicao = ref<VeiculoDetalhado | null>(null)
+const contratos = ref<ContratoMensalista[]>([])
+const contratoAberto = ref(false)
+/** O contrato ativo, se houver (a API devolve o ativo primeiro). */
+const contratoAtivo = computed(() => contratos.value.find((c) => c.situacao !== 'encerrado') ?? null)
 
 const dono = computed(() =>
   cliente.value
@@ -43,7 +51,10 @@ const dono = computed(() =>
 
 async function carregar() {
   try {
-    cliente.value = await clientesApi.obter(props.id)
+    ;[cliente.value, contratos.value] = await Promise.all([
+      clientesApi.obter(props.id),
+      mensalistasApi.doCliente(props.id).catch(() => []),
+    ])
     erro.value = ''
   } catch (e) {
     erro.value = mensagemDeErro(e)
@@ -182,6 +193,40 @@ function excluirCliente() {
         </template>
       </Card>
 
+      <Card>
+        <template #title>
+          <div class="cabecalho">
+            <h2>Mensalista</h2>
+            <Button
+              v-if="auth.ehAdmin && !contratoAtivo"
+              label="Tornar mensalista"
+              icon="pi pi-calendar-plus"
+              size="small"
+              :disabled="cliente.veiculos.length === 0"
+              @click="contratoAberto = true"
+            />
+          </div>
+        </template>
+        <template #content>
+          <div v-if="contratoAtivo" class="contrato">
+            <Tag :value="NOMES_SITUACAO[contratoAtivo.situacao]" :severity="COR_SITUACAO[contratoAtivo.situacao]" />
+            <span>
+              {{ formatarMoeda(contratoAtivo.valorMensal) }}/mês · vence em {{ formatarData(contratoAtivo.pagoAte) }} ·
+              {{ contratoAtivo.veiculos.map((v) => formatarPlaca(v.placa)).join(', ') }}
+            </span>
+            <RouterLink :to="{ name: 'mensalistas' }">Ver em Mensalistas</RouterLink>
+          </div>
+          <p v-else class="texto-suave">
+            Não é mensalista.<template v-if="contratos.length"> {{ contratos.length }} contrato(s) encerrado(s).</template>
+          </p>
+        </template>
+      </Card>
+
+      <DialogoContrato
+        v-model:visible="contratoAberto"
+        :cliente-fixo="dono"
+        @salvo="carregar"
+      />
       <DialogoCliente v-model:visible="editarAberto" :cliente="cliente" @salvo="carregar" />
       <DialogoVeiculo
         v-model:visible="veiculoAberto"
@@ -262,5 +307,14 @@ function excluirCliente() {
 }
 .mb {
   margin-bottom: 0.75rem;
+}
+</style>
+
+<style scoped>
+.contrato {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 0.75rem;
 }
 </style>

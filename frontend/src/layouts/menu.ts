@@ -28,6 +28,7 @@ export const MENU: GrupoMenu[] = [
     itens: [
       { rota: 'clientes', rotulo: 'Clientes', icone: 'pi pi-users' },
       { rota: 'veiculos', rotulo: 'Veículos', icone: 'pi pi-id-card' },
+      { rota: 'mensalistas', rotulo: 'Mensalistas', icone: 'pi pi-calendar' },
     ],
   },
   {

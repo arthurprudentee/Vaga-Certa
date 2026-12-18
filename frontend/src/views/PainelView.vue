@@ -249,7 +249,8 @@ function rotuloAcessivel(item: VagaNoMapa): string {
             <span class="cronometro">{{ formatarCronometro(agora - new Date(item.registro.entrada).getTime()) }}</span>
           </span>
           <span v-if="valorDe(item.registro, agora) !== null" class="vaga-valor" title="Valor se sair agora">
-            <template v-if="valorDe(item.registro, agora) === 0">Tolerância</template>
+            <template v-if="item.registro.contratoId">Mensalista</template>
+            <template v-else-if="valorDe(item.registro, agora) === 0">Tolerância</template>
             <template v-else>{{ formatarMoeda(valorDe(item.registro, agora)!) }}</template>
           </span>
         </template>

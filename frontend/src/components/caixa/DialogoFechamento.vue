@@ -109,6 +109,10 @@ async function fechar() {
         </template>
         <dt class="total">Total recebido</dt>
         <dd class="total">{{ formatarMoeda(atual.totais.recebido) }}</dd>
+        <template v-if="atual.totais.mensalidades.saidas">
+          <dt class="texto-suave">Inclui {{ atual.totais.mensalidades.saidas }} mensalidade(s)</dt>
+          <dd class="texto-suave">{{ formatarMoeda(atual.totais.mensalidades.total) }}</dd>
+        </template>
       </dl>
 
       <div class="gaveta">

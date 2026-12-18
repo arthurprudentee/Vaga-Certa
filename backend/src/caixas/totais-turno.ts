@@ -48,22 +48,35 @@ export function listarPorForma(
 export interface DadosTurno {
   fundoTrocoCentavos: number;
   saidas: SaidaComForma[];
+  /** Mensalidades recebidas no turno (sempre têm forma de pagamento). */
+  mensalidades?: SaidaComForma[];
   /** Só no caixa fechado. */
   dinheiroContadoCentavos?: number;
 }
 
 export function calcularTotaisTurno(dados: DadosTurno): TotaisTurno {
-  const porForma = somarPorForma(dados.saidas);
+  const mensalidades = dados.mensalidades ?? [];
+  // Para a gaveta, saída e mensalidade são iguais: dinheiro que entrou por uma forma.
+  const lancamentos = [...dados.saidas, ...mensalidades];
+  const porForma = somarPorForma(lancamentos);
   let recebidoCentavos = 0;
   for (const { centavos } of porForma.values()) recebidoCentavos += centavos;
   const esperadoCentavos =
     dados.fundoTrocoCentavos + porForma.get('dinheiro')!.centavos;
+  const mensalidadesCentavos = mensalidades.reduce(
+    (soma, m) => soma + m.centavos,
+    0,
+  );
 
   return {
     saidas: dados.saidas.length,
     saidasSemCobranca: dados.saidas.filter((s) => s.centavos === 0).length,
+    mensalidades: {
+      saidas: mensalidades.length,
+      total: paraReais(mensalidadesCentavos),
+    },
     recebido: paraReais(recebidoCentavos),
-    porForma: listarPorForma(dados.saidas),
+    porForma: listarPorForma(lancamentos),
     dinheiroEsperado: paraReais(esperadoCentavos),
     ...(dados.dinheiroContadoCentavos !== undefined && {
       diferenca: paraReais(dados.dinheiroContadoCentavos - esperadoCentavos),

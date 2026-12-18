@@ -6,6 +6,7 @@ describe('calcularTotaisTurno', () => {
     expect(t).toEqual({
       saidas: 0,
       saidasSemCobranca: 0,
+      mensalidades: { saidas: 0, total: 0 },
       recebido: 0,
       porForma: [
         { forma: 'dinheiro', saidas: 0, total: 0 },
@@ -41,6 +42,28 @@ describe('calcularTotaisTurno', () => {
     ]);
     // 100,00 de fundo + 35,50 recebidos em dinheiro
     expect(t.dinheiroEsperado).toBe(135.5);
+  });
+
+  it('mensalidades entram nas formas, no recebido e na gaveta, mas não nas saídas', () => {
+    const t = calcularTotaisTurno({
+      fundoTrocoCentavos: 5000,
+      saidas: [
+        { centavos: 1000, forma: 'dinheiro' },
+        { centavos: 0, forma: null },
+      ],
+      mensalidades: [
+        { centavos: 25000, forma: 'dinheiro' },
+        { centavos: 30000, forma: 'pix' },
+      ],
+    });
+    expect(t.saidas).toBe(2);
+    expect(t.saidasSemCobranca).toBe(1);
+    expect(t.mensalidades).toEqual({ saidas: 2, total: 550 });
+    expect(t.recebido).toBe(560);
+    expect(t.porForma[0]).toEqual({ forma: 'dinheiro', saidas: 2, total: 260 });
+    expect(t.porForma[1]).toEqual({ forma: 'pix', saidas: 1, total: 300 });
+    // 50 de fundo + 10 da saída + 250 da mensalidade
+    expect(t.dinheiroEsperado).toBe(310);
   });
 
   it('fechado: diferença positiva é sobra, negativa é falta', () => {

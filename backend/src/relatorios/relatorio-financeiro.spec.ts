@@ -65,6 +65,18 @@ describe('montarRelatorioFinanceiro', () => {
     });
     expect(r.porDia.map((d) => d.dia)).toEqual(['2026-12-08', '2026-12-09']);
     expect(r.porTipo.every((t) => t.participacao === 0)).toBe(true);
+    expect(r.mensalidades).toEqual({ pagamentos: 0, receita: 0 });
+  });
+
+  it('mensalidades ficam à parte da receita das saídas', () => {
+    const r = montarRelatorioFinanceiro({
+      ...base,
+      saidas: [saida({ saida: new Date('2026-12-08T15:00:00Z') })],
+      mensalidades: { pagamentos: 2, centavos: 55000 },
+    });
+    expect(r.receita).toBe(15);
+    expect(r.mediaDiaria).toBe(7.5);
+    expect(r.mensalidades).toEqual({ pagamentos: 2, receita: 550 });
   });
 
   it('soma receita por dia, tipo, faixa e operador; compara com o anterior', () => {

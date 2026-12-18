@@ -17,6 +17,13 @@ import {
 } from './dto/caixa.dto';
 import { calcularTotaisTurno, type SaidaComForma } from './totais-turno';
 
+/** Saídas e mensalidades lançadas num turno. */
+interface Lancamentos {
+  saidas: SaidaComForma[];
+  mensalidades: SaidaComForma[];
+}
+const SEM_LANCAMENTOS: Lancamentos = { saidas: [], mensalidades: [] };
+
 const PESSOAS = {
   usuario: { select: { id: true, nome: true } },
   usuarioFechamento: { select: { id: true, nome: true } },
@@ -25,7 +32,7 @@ const PESSOAS = {
 type CaixaDb = Prisma.CaixaGetPayload<{ include: typeof PESSOAS }>;
 type Db = Prisma.TransactionClient | PrismaService;
 
-function caixaParaApi(c: CaixaDb, saidas: SaidaComForma[]): TurnoCaixa {
+function caixaParaApi(c: CaixaDb, lancamentos: Lancamentos): TurnoCaixa {
   const contado =
     c.dinheiroContado !== null ? paraCentavos(c.dinheiroContado) : undefined;
   return {
@@ -41,7 +48,8 @@ function caixaParaApi(c: CaixaDb, saidas: SaidaComForma[]): TurnoCaixa {
     ...(c.observacoes !== null && { observacoes: c.observacoes }),
     totais: calcularTotaisTurno({
       fundoTrocoCentavos: paraCentavos(c.fundoTroco),
-      saidas,
+      saidas: lancamentos.saidas,
+      mensalidades: lancamentos.mensalidades,
       ...(contado !== undefined && { dinheiroContadoCentavos: contado }),
     }),
   };
@@ -73,7 +81,7 @@ export class CaixasService {
         data: { usuarioId, fundoTroco: dto.fundoTroco.toFixed(2) },
         include: PESSOAS,
       });
-      return caixaParaApi(caixa, []);
+      return caixaParaApi(caixa, SEM_LANCAMENTOS);
     } catch (error) {
       // Índice único parcial: um caixa aberto por operador.
       if (
@@ -156,19 +164,21 @@ export class CaixasService {
       this.prisma.caixa.count({ where }),
     ]);
 
-    const saidas = await this.saidasDosCaixas(
+    const lancamentos = await this.lancamentosDosCaixas(
       this.prisma,
       caixas.map((c) => c.id),
     );
     return paginar(
-      caixas.map((c) => caixaParaApi(c, saidas.get(c.id) ?? [])),
+      caixas.map((c) =>
+        caixaParaApi(c, lancamentos.get(c.id) ?? SEM_LANCAMENTOS),
+      ),
       total,
       query,
     );
   }
 
   /**
-   * Usado na saída de veículo: trava e devolve o id do caixa aberto do operador
+   * Usado na saída de veículo e no pagamento de mensalidade: trava e devolve o id do caixa aberto do operador
    * (ou `null`). Enquanto a transação da saída não terminar, o caixa não fecha.
    */
   async travarCaixaAberto(
@@ -185,28 +195,43 @@ export class CaixasService {
   // ---------- auxiliares ----------
 
   private async detalhar(db: Db, caixa: CaixaDb): Promise<TurnoCaixa> {
-    const saidas = await this.saidasDosCaixas(db, [caixa.id]);
-    return caixaParaApi(caixa, saidas.get(caixa.id) ?? []);
+    const lancamentos = await this.lancamentosDosCaixas(db, [caixa.id]);
+    return caixaParaApi(caixa, lancamentos.get(caixa.id) ?? SEM_LANCAMENTOS);
   }
 
-  /** Saídas finalizadas de cada caixa, com valor e forma de pagamento. */
-  private async saidasDosCaixas(
+  /** Saídas finalizadas e mensalidades de cada caixa, com valor e forma de pagamento. */
+  private async lancamentosDosCaixas(
     db: Db,
     ids: string[],
-  ): Promise<Map<string, SaidaComForma[]>> {
-    const porCaixa = new Map<string, SaidaComForma[]>();
+  ): Promise<Map<string, Lancamentos>> {
+    const porCaixa = new Map<string, Lancamentos>();
     if (ids.length === 0) return porCaixa;
-    const registros = await db.registro.findMany({
-      where: { caixaId: { in: ids }, status: 'finalizado' },
-      select: { caixaId: true, valorCobrado: true, formaPagamento: true },
-    });
+    const [registros, mensalidades] = await Promise.all([
+      db.registro.findMany({
+        where: { caixaId: { in: ids }, status: 'finalizado' },
+        select: { caixaId: true, valorCobrado: true, formaPagamento: true },
+      }),
+      db.mensalidade.findMany({
+        where: { caixaId: { in: ids } },
+        select: { caixaId: true, valor: true, formaPagamento: true },
+      }),
+    ]);
+    const doCaixa = (id: string) => {
+      let l = porCaixa.get(id);
+      if (!l) porCaixa.set(id, (l = { saidas: [], mensalidades: [] }));
+      return l;
+    };
     for (const r of registros) {
-      const lista = porCaixa.get(r.caixaId!) ?? [];
-      lista.push({
+      doCaixa(r.caixaId!).saidas.push({
         centavos: paraCentavos(r.valorCobrado ?? 0),
         forma: r.formaPagamento,
       });
-      porCaixa.set(r.caixaId!, lista);
+    }
+    for (const m of mensalidades) {
+      doCaixa(m.caixaId).mensalidades.push({
+        centavos: paraCentavos(m.valor),
+        forma: m.formaPagamento,
+      });
     }
     return porCaixa;
   }

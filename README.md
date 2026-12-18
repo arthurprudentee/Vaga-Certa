@@ -19,6 +19,7 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 - **Estacionados agora** (com cronômetro, valor até agora e o total se todos saíssem) e **histórico** com filtros por placa, status e período
 - **Caixa:** quanto foi recebido no período escolhido (**data inicial** e **data final**, com atalhos: hoje, ontem, últimos 7 dias, este mês e mês passado; até 366 dias), número de saídas, ticket médio, divisão por tipo de veículo, por **forma de pagamento** e por operador, lista das saídas (com a forma de pagamento) e quanto os estacionados pagariam se saíssem agora
 - **Cadastros** de clientes e veículos, com busca, validação de CPF e placa (antiga e Mercosul) e transferência de dono
+- **Mensalistas:** contrato mensal por cliente, cobrindo um ou mais veículos dele (um por vez entra como mensalista; os demais pagam como avulsos). O vencimento é todo mês no dia do início. A mensalidade é recebida no **caixa do operador** (com forma de pagamento e troco) e pode quitar vários meses de uma vez; a tela mostra quem está **em dia**, **na carência** ou **atrasado**. Na entrada o operador vê a situação do contrato; na saída o mensalista em dia ou na carência sai **sem cobrança**, e o atrasado paga como avulso, a menos que quite a mensalidade antes de sair. As mensalidades entram no fechamento de caixa, no resumo do caixa e no relatório financeiro (à parte da receita das saídas)
 
 **Administração (somente administrador)**
 - **Vagas:** criar, editar, manutenção e exclusão
@@ -30,6 +31,7 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
   - **Operacional:** entradas, saídas, permanência média, **ocupação média** e **pico de veículos simultâneos**; gráficos de movimento por dia e por **hora do dia** (horários de pico); divisão por tipo e por tempo de permanência; produção de cada operador; uso de cada vaga (vezes usada, tempo e % ocupada)
   - **Informativo:** clientes e veículos cadastrados (e novos no período), quantos clientes estacionaram, situação das vagas por tipo, usuários ativos e os **10 clientes mais frequentes**
 - Cancelar entradas lançadas por engano e excluir cadastros sem histórico
+- **Mensalistas:** criar, editar (veículos, valor, carência) e encerrar contratos; o porteiro consulta e recebe mensalidades
 
 **Geral:** visual neutro e sóbrio (tons de cinza com destaque em azul) com **tema claro e escuro** (segue o sistema ou o botão ☀/☾, e lembra a escolha); funciona no computador e no celular; textos em português; o banco impede dois veículos na mesma vaga mesmo com cliques simultâneos.
 
@@ -74,6 +76,7 @@ Vaga Certa/
 │   │   ├── mapa/         # Mapa do estacionamento (grade com vagas, corredores, entrada e saída)
 │   │   ├── registros/    # Entrada, saída, cancelamento, histórico e cálculo do valor
 │   │   ├── caixas/       # Abertura e fechamento de caixa (turnos) e totais por forma de pagamento
+│   │   ├── mensalistas/  # Contratos de mensalistas, mensalidades e regra de cobertura/carência
 │   │   ├── relatorios/   # Relatórios financeiro, operacional e informativo (cálculos em funções puras)
 │   │   ├── common/       # Validação de CPF/placa, paginação, erros, conversores
 │   │   ├── inicializacao/ # Criação do primeiro administrador num banco vazio
@@ -315,14 +318,22 @@ Todas as rotas exigem o header `Authorization: Bearer <token>`, exceto as marcad
 | POST | `/api/registros/:id/saida` | logado | `{ formaPagamento?, valorConfirmado? }` — calcula o valor, finaliza o registro e libera a vaga. Com cobrança, exige `formaPagamento` (`dinheiro`, `pix`, `debito`, `credito`) e o caixa do operador aberto (409). Se `valorConfirmado` for diferente do valor calculado → 409 |
 | POST | `/api/registros/:id/cancelar` | admin | Cancela entrada lançada por engano (libera a vaga sem cobrar) |
 | GET | `/api/registros` | logado | Histórico paginado; `?status=`, `?placa=`, `?vagaId=`, `?clienteId=`, `?de=`, `?ate=` (datas ISO) e `?periodoPor=saida` (período pela data de saída; padrão: entrada) |
-| GET | `/api/registros/caixa` | logado | `?de=&ate=` (ISO, obrigatórios, máx. 366 dias): total recebido nas saídas do período, por tipo, por forma de pagamento e por operador, e valor estimado dos estacionados agora |
+| GET | `/api/registros/caixa` | logado | `?de=&ate=` (ISO, obrigatórios, máx. 366 dias): total recebido nas saídas e mensalidades do período, por tipo, por forma de pagamento e por operador, e valor estimado dos estacionados agora |
 | GET | `/api/registros/:id` | logado | Detalha um registro |
 | GET | `/api/caixas/atual` | logado | Caixa aberto do usuário logado: `{ caixa }` (`null` se estiver fechado) |
 | POST | `/api/caixas/abrir` | logado | `{ fundoTroco }` — abre o caixa do usuário (409 se já houver um aberto) |
 | POST | `/api/caixas/:id/fechar` | logado | `{ dinheiroContado, observacoes? }` — fecha o caixa e calcula a diferença. Porteiro só fecha o próprio; admin, qualquer um |
 | GET | `/api/caixas` | logado | Turnos paginados, mais recentes primeiro; `?situacao=aberto\|fechado`, `?de=&ate=` (abertura) e, só para admin, `?usuarioId=`. Porteiro vê apenas os próprios |
 | GET | `/api/caixas/:id` | logado | Detalha um turno: recebido por forma de pagamento, dinheiro esperado e diferença |
-| GET | `/api/relatorios/financeiro` | admin | Receita das saídas do período (por dia, tipo, permanência e operador), comparação com o período anterior, maiores cobranças e valor a receber dos estacionados |
+| GET | `/api/mensalistas` | logado | Contratos paginados com a situação de hoje (`em_dia`, `carencia`, `atrasado`, `encerrado`), quem precisa de atenção primeiro; `?situacao=` (sem ela: só os ativos) e `?busca=` (cliente ou placa) |
+| GET | `/api/mensalistas/:id` | logado | Contrato com o histórico de mensalidades |
+| GET | `/api/mensalistas/veiculo/:veiculoId` | logado | Contrato ativo que cobre o veículo e, se houver, a placa do outro veículo do contrato já estacionado (usado na entrada) |
+| GET | `/api/mensalistas/cliente/:clienteId` | logado | Contratos do cliente, o ativo primeiro |
+| POST | `/api/mensalistas` | admin | `{ clienteId, veiculoIds, valorMensal, inicio, carenciaDias?, observacoes? }` — um contrato ativo por cliente (409); veículos precisam ser do cliente (400) |
+| PATCH | `/api/mensalistas/:id` | admin | `{ veiculoIds?, valorMensal?, carenciaDias?, observacoes? }` (o início não muda) |
+| POST | `/api/mensalistas/:id/encerrar` | admin | Encerra o contrato (409 se um veículo dele estiver estacionado como mensalista) |
+| POST | `/api/mensalistas/:id/mensalidades` | logado | `{ meses (1 a 12), formaPagamento }` — recebe no caixa aberto do operador (409 sem caixa) e estende a cobertura a partir do vencimento atual |
+| GET | `/api/relatorios/financeiro` | admin | Receita das saídas do período (por dia, tipo, permanência e operador), mensalidades recebidas, comparação com o período anterior, maiores cobranças e valor a receber dos estacionados |
 | GET | `/api/relatorios/operacional` | admin | Entradas e saídas (por dia e por hora), permanência, ocupação média, pico de veículos simultâneos, uso das vagas e movimento por operador |
 | GET | `/api/relatorios/informativo` | admin | Totais de clientes, veículos, vagas e usuários, novos cadastros no período e clientes mais frequentes |
 
@@ -480,7 +491,7 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 - [x] Forma de pagamento na saída e fechamento de caixa (abertura/fechamento de turno)
 - [ ] LGPD: aviso de privacidade e exclusão de dados do cliente
 - [x] Relatórios financeiro, operacional e informativo (com CSV e impressão)
-- [ ] Mensalistas
+- [x] Mensalistas (contratos, mensalidade no caixa, carência e cobrança avulsa em atraso)
 
 **Preparação para produção**
 - [ ] Limite de tentativas de login

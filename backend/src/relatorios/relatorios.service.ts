@@ -160,38 +160,48 @@ export class RelatoriosService {
     const { de, ate } = this.periodo(query);
     const anterior = periodoAnterior(de, ate);
 
-    const [saidas, somaAnterior, abertos, precos] = await Promise.all([
-      this.prisma.registro.findMany({
-        where: { status: 'finalizado', saida: { gte: de, lte: ate } },
-        select: {
-          id: true,
-          entrada: true,
-          saida: true,
-          valorCobrado: true,
-          veiculo: {
-            select: {
-              placa: true,
-              tipo: true,
-              cliente: { select: { nome: true } },
+    const [saidas, mensalidades, somaAnterior, abertos, precos] =
+      await Promise.all([
+        this.prisma.registro.findMany({
+          where: { status: 'finalizado', saida: { gte: de, lte: ate } },
+          select: {
+            id: true,
+            entrada: true,
+            saida: true,
+            valorCobrado: true,
+            veiculo: {
+              select: {
+                placa: true,
+                tipo: true,
+                cliente: { select: { nome: true } },
+              },
             },
+            usuarioSaida: { select: { id: true, nome: true } },
           },
-          usuarioSaida: { select: { id: true, nome: true } },
-        },
-      }),
-      this.prisma.registro.aggregate({
-        where: {
-          status: 'finalizado',
-          saida: { gte: anterior.de, lte: anterior.ate },
-        },
-        _sum: { valorCobrado: true },
-        _count: { _all: true },
-      }),
-      this.prisma.registro.findMany({
-        where: { status: 'em_aberto' },
-        select: { entrada: true, veiculo: { select: { tipo: true } } },
-      }),
-      this.precos.todosEmCentavos(),
-    ]);
+        }),
+        this.prisma.mensalidade.aggregate({
+          where: { pagoEm: { gte: de, lte: ate } },
+          _sum: { valor: true },
+          _count: { _all: true },
+        }),
+        this.prisma.registro.aggregate({
+          where: {
+            status: 'finalizado',
+            saida: { gte: anterior.de, lte: anterior.ate },
+          },
+          _sum: { valorCobrado: true },
+          _count: { _all: true },
+        }),
+        this.prisma.registro.findMany({
+          where: { status: 'em_aberto' },
+          select: {
+            entrada: true,
+            contratoId: true,
+            veiculo: { select: { tipo: true } },
+          },
+        }),
+        this.precos.todosEmCentavos(),
+      ]);
 
     return montarRelatorioFinanceiro({
       de,
@@ -209,6 +219,10 @@ export class RelatoriosService {
         centavos: paraCentavos(s.valorCobrado ?? 0),
         operador: s.usuarioSaida ?? { id: '-', nome: 'Desconhecido' },
       })),
+      mensalidades: {
+        pagamentos: mensalidades._count._all,
+        centavos: paraCentavos(mensalidades._sum.valor ?? 0),
+      },
       anterior: {
         ...anterior,
         centavos: paraCentavos(somaAnterior._sum.valorCobrado ?? 0),
@@ -217,6 +231,7 @@ export class RelatoriosService {
       abertos: abertos.map((a) => ({
         entrada: a.entrada,
         tipo: a.veiculo.tipo,
+        mensalista: a.contratoId !== null,
       })),
       precos,
     });

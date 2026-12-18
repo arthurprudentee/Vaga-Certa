@@ -59,6 +59,8 @@ export interface RegistroEstacionamento {
   formaPagamento?: FormaPagamento;
   /** Turno de caixa em que a saída foi lançada. */
   caixaId?: string;
+  /** Contrato de mensalista pelo qual o veículo entrou (ausente = avulso). */
+  contratoId?: string;
 }
 
 // ---------- Respostas compostas da API ----------
@@ -113,10 +115,23 @@ export interface PreviaSaida {
   entrada: string;
   saida: string;
   minutos: number;
+  /** 0 quando o mensalista sai isento. */
   valor: number;
+  /** Só quando o veículo entrou como mensalista. */
+  mensalista?: {
+    contratoId: string;
+    situacao: SituacaoContrato;
+    pagoAte: string;
+    /** false = contrato atrasado ou encerrado: paga como avulso. */
+    isento: boolean;
+  };
 }
 
-/** Total de saídas e valor recebido num grupo (tipo de veículo ou operador). */
+/**
+ * Quantidade de lançamentos e valor recebido num grupo (tipo de veículo, operador,
+ * forma de pagamento). Em `porForma` e `porOperador`, `saidas` conta também os
+ * pagamentos de mensalidade.
+ */
 export interface TotalCaixa {
   saidas: number;
   total: number;
@@ -126,19 +141,21 @@ export interface TotalCaixa {
 export interface ResumoCaixa {
   de: string;
   ate: string;
-  /** Soma dos valores cobrados nas saídas do período. */
+  /** Soma dos valores cobrados nas saídas e das mensalidades pagas no período. */
   totalRecebido: number;
+  /** Mensalidades pagas no período (`saidas` = número de pagamentos). */
+  mensalidades: TotalCaixa;
   /** Saídas finalizadas no período (inclui as dentro da tolerância). */
   saidas: number;
-  /** Saídas dentro da tolerância (R$ 0,00). */
+  /** Saídas sem cobrança (R$ 0,00): dentro da tolerância ou mensalistas isentos. */
   saidasSemCobranca: number;
-  /** Total dividido pelas saídas cobradas. */
+  /** Recebido nas saídas dividido pelas saídas cobradas (mensalidades não entram). */
   ticketMedio: number;
   /** Entradas canceladas no período (sem cobrança). */
   cancelamentos: number;
-  /** Os 4 tipos de veículo, mesmo os sem movimento. */
+  /** Os 4 tipos de veículo, mesmo os sem movimento (só saídas). */
   porTipo: (TotalCaixa & { tipo: TipoVeiculo })[];
-  /** Quem registrou as saídas, do maior para o menor valor. */
+  /** Quem registrou saídas e mensalidades, do maior para o menor valor. */
   porOperador: (TotalCaixa & { usuarioId: string; nome: string })[];
   /** As 4 formas de pagamento, mesmo as sem movimento (saídas sem cobrança não entram). */
   porForma: (TotalCaixa & { forma: FormaPagamento })[];
@@ -146,16 +163,75 @@ export interface ResumoCaixa {
   emAberto: { veiculos: number; valorEstimado: number; calculadoEm: string };
 }
 
+// ---------- Mensalistas ----------
+
+/**
+ * Situação do contrato num instante:
+ * - em_dia: dentro do período pago;
+ * - carencia: venceu há no máximo `carenciaDias` dias (ainda entra isento, com aviso);
+ * - atrasado: passou da carência (paga como avulso até quitar);
+ * - encerrado: contrato encerrado pelo administrador.
+ */
+export type SituacaoContrato = 'em_dia' | 'carencia' | 'atrasado' | 'encerrado';
+
+/** GET /mensalistas/:id — contrato de mensalista. */
+export interface ContratoMensalista {
+  id: string;
+  cliente: Pick<Cliente, 'id' | 'nome' | 'cpf' | 'telefone'>;
+  /** Veículos cobertos (só um de cada vez entra como mensalista). */
+  veiculos: Pick<Veiculo, 'id' | 'placa' | 'tipo' | 'modelo'>[];
+  valorMensal: number;
+  carenciaDias: number;
+  inicio: string;
+  /** Fim da cobertura paga (= vencimento). Igual a `inicio` enquanto nada foi pago. */
+  pagoAte: string;
+  situacao: SituacaoContrato;
+  encerradoEm?: string;
+  observacoes?: string;
+  criadoEm: string;
+}
+
+/** Pagamento de mensalidade, lançado no caixa do operador. */
+export interface Mensalidade {
+  id: string;
+  contratoId: string;
+  meses: number;
+  valor: number;
+  /** Período coberto: de `periodoInicio` até `periodoFim` (exclusive). */
+  periodoInicio: string;
+  periodoFim: string;
+  formaPagamento: FormaPagamento;
+  caixaId: string;
+  operador: { id: string; nome: string };
+  pagoEm: string;
+}
+
+/** GET /mensalistas/:id/mensalidades e resposta do pagamento. */
+export interface ContratoComMensalidades extends ContratoMensalista {
+  /** Mais recentes primeiro. */
+  mensalidades: Mensalidade[];
+}
+
+/** GET /mensalistas/veiculo/:veiculoId — usado na entrada. */
+export interface MensalistaDoVeiculo {
+  /** Contrato ativo do dono que cobre o veículo (null = avulso). */
+  contrato: ContratoMensalista | null;
+  /** Placa do outro veículo do contrato que já está estacionado como mensalista. */
+  outroVeiculoEstacionado?: string;
+}
+
 // ---------- Turnos de caixa ----------
 
-/** Totais de um turno de caixa, calculados a partir das saídas lançadas nele. */
+/** Totais de um turno de caixa, calculados a partir das saídas e mensalidades lançadas nele. */
 export interface TotaisTurno {
-  /** Saídas lançadas no turno (inclui as dentro da tolerância). */
+  /** Saídas lançadas no turno (inclui as dentro da tolerância e as de mensalistas). */
   saidas: number;
   saidasSemCobranca: number;
-  /** Soma de todas as formas de pagamento. */
+  /** Mensalidades recebidas no turno (`saidas` = número de pagamentos). */
+  mensalidades: TotalCaixa;
+  /** Soma de todas as formas de pagamento (saídas + mensalidades). */
   recebido: number;
-  /** As 4 formas, mesmo as sem movimento. */
+  /** As 4 formas, mesmo as sem movimento (saídas + mensalidades). */
   porForma: (TotalCaixa & { forma: FormaPagamento })[];
   /** Fundo de troco + recebido em dinheiro: o que deveria estar na gaveta. */
   dinheiroEsperado: number;
@@ -304,7 +380,10 @@ export interface RelatorioOperacional extends PeriodoRelatorio {
 
 /** GET /relatorios/financeiro — faturamento do período (pela data de saída). */
 export interface RelatorioFinanceiro extends PeriodoRelatorio {
+  /** Receita das saídas (avulsos). As mensalidades ficam à parte, em `mensalidades`. */
   receita: number;
+  /** Mensalidades pagas no período (pela data do pagamento). */
+  mensalidades: { pagamentos: number; receita: number };
   saidas: number;
   saidasSemCobranca: number;
   /** Receita ÷ saídas cobradas. */

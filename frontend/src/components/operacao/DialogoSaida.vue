@@ -20,6 +20,7 @@ import {
   formatarMoeda,
   formatarPlaca,
 } from '../../utils/formatacao'
+import { formatarData, NOMES_SITUACAO } from '../../utils/mensalistas'
 import { FORMAS_PAGAMENTO, ICONES_FORMA, NOMES_FORMA, NOMES_TIPO } from '../../utils/rotulos'
 import IconeVeiculo from '../IconeVeiculo.vue'
 
@@ -189,8 +190,17 @@ function cancelarEntrada() {
         <span class="texto-suave">Valor a cobrar</span>
         <Skeleton v-if="!previa && !erro" width="8rem" height="2.5rem" />
         <strong v-else-if="previa">{{ formatarMoeda(previa.valor) }}</strong>
-        <small v-if="previa?.valor === 0" class="texto-suave">Dentro da tolerância</small>
+        <small v-if="previa?.mensalista?.isento" class="texto-suave">
+          Mensalista ({{ NOMES_SITUACAO[previa.mensalista.situacao].toLowerCase() }}, vence em {{ formatarData(previa.mensalista.pagoAte) }}) — sem cobrança
+        </small>
+        <small v-else-if="previa?.valor === 0" class="texto-suave">Dentro da tolerância</small>
       </div>
+
+      <Message v-if="previa?.mensalista && !previa.mensalista.isento" severity="warn" :closable="false">
+        Mensalista com contrato {{ NOMES_SITUACAO[previa.mensalista.situacao].toLowerCase() }}
+        (venceu em {{ formatarData(previa.mensalista.pagoAte) }}): cobrado como avulso. Se o cliente quitar a
+        mensalidade em Mensalistas antes de sair, a saída fica sem cobrança.
+      </Message>
 
       <!-- Saída cobrada sem caixa aberto: abre aqui mesmo -->
       <div v-if="precisaAbrirCaixa" class="abrir-caixa">
