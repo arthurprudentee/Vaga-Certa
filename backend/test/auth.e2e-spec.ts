@@ -127,6 +127,20 @@ describe('Autenticação e usuários (e2e)', () => {
     });
   });
 
+  describe('limite de tentativas', () => {
+    it('5 senhas erradas → 429 com Retry-After, sem afetar outros emails', async () => {
+      const alvo = `${prefixo}-alvo@teste.com`;
+      for (let i = 0; i < 5; i++) {
+        expect((await login(alvo, 'senha-errada')).status).toBe(401);
+      }
+      const bloqueado = await login(alvo, 'senha-errada');
+      expect(bloqueado.status).toBe(429);
+      expect(Number(bloqueado.headers['retry-after'])).toBeGreaterThan(0);
+
+      expect((await login(admin.email, admin.senha)).status).toBe(200);
+    });
+  });
+
   describe('usuários (somente admin)', () => {
     let idPorteiro: string;
     let tokenPorteiro: string;

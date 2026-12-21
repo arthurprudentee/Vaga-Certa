@@ -6,6 +6,8 @@ export interface Env {
   JWT_EXPIRES_IN: string;
   /** Origens liberadas no CORS, separadas por vírgula. */
   CORS_ORIGIN: string[];
+  /** Quantos proxies existem na frente da API (0 = acesso direto). */
+  PROXIES_CONFIAVEIS: number;
   /** Primeiro administrador, criado só se o banco não tiver nenhum usuário. */
   ADMIN_EMAIL?: string;
   ADMIN_SENHA?: string;
@@ -59,6 +61,13 @@ export function validateEnv(config: Record<string, unknown>): Env {
     .map((origem) => origem.trim())
     .filter(Boolean);
 
+  const proxies = opcional(config, 'PROXIES_CONFIAVEIS', '0').trim();
+  if (!/^\d+$/.test(proxies)) {
+    throw new Error(
+      `PROXIES_CONFIAVEIS inválida: "${proxies}" (use 0, 1, 2...)`,
+    );
+  }
+
   const adminEmail = opcional(config, 'ADMIN_EMAIL', '').trim().toLowerCase();
   const adminSenha = opcional(config, 'ADMIN_SENHA', '');
   if (Boolean(adminEmail) !== Boolean(adminSenha)) {
@@ -76,6 +85,7 @@ export function validateEnv(config: Record<string, unknown>): Env {
     JWT_SECRET: jwtSecret,
     JWT_EXPIRES_IN: jwtExpiresIn,
     CORS_ORIGIN: corsOrigin,
+    PROXIES_CONFIAVEIS: Number(proxies),
     ...(adminEmail && { ADMIN_EMAIL: adminEmail, ADMIN_SENHA: adminSenha }),
   };
 }

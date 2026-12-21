@@ -6,6 +6,7 @@ import type { Env } from '../config/env.validation';
 import { AuthController } from './auth.controller';
 import { AuthGuard } from './auth.guard';
 import { AuthService } from './auth.service';
+import { LimiteLoginService } from './limite-login.service';
 import { PapeisGuard } from './papeis.guard';
 
 @Module({
@@ -24,6 +25,7 @@ import { PapeisGuard } from './papeis.guard';
   controllers: [AuthController],
   providers: [
     AuthService,
+    LimiteLoginService,
     // A ordem importa: primeiro autentica, depois checa o papel.
     { provide: APP_GUARD, useClass: AuthGuard },
     { provide: APP_GUARD, useClass: PapeisGuard },
