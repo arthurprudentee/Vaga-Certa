@@ -12,7 +12,17 @@ describe('validateEnv', () => {
       PORT: 3000,
       JWT_EXPIRES_IN: '8h',
       CORS_ORIGIN: ['http://localhost:5173'],
+      PROXIES_CONFIAVEIS: 0,
     });
+  });
+
+  it('PROXIES_CONFIAVEIS vira número e recusa valor inválido', () => {
+    expect(
+      validateEnv({ ...base, PROXIES_CONFIAVEIS: '1' }).PROXIES_CONFIAVEIS,
+    ).toBe(1);
+    expect(() => validateEnv({ ...base, PROXIES_CONFIAVEIS: 'sim' })).toThrow(
+      'PROXIES_CONFIAVEIS',
+    );
   });
 
   it('separa várias origens de CORS', () => {

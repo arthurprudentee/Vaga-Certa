@@ -36,6 +36,8 @@ services:
       JWT_SECRET: ${JWT_SECRET:-}
       JWT_EXPIRES_IN: ${JWT_EXPIRES_IN:-8h}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost:8080}
+      # O nginx do frontend é o único proxy. Se puser outro na frente (HTTPS), use 2.
+      PROXIES_CONFIAVEIS: ${PROXIES_CONFIAVEIS:-1}
       # Primeiro administrador: criado só se o banco não tiver nenhum usuário.
       ADMIN_EMAIL: ${ADMIN_EMAIL:-}
       ADMIN_SENHA: ${ADMIN_SENHA:-}

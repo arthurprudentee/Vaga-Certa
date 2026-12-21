@@ -4,7 +4,7 @@ Sistema web de gestão de estacionamentos privados, com controle de vagas, veíc
 
 ## 🚧 Status
 
-**Primeira versão funcional** — API e telas completas (operação, cadastros, administração e histórico), rodando via Docker. Pronta para testes internos e demonstração; antes de uso com clientes reais, veja [Próximos passos](#-próximos-passos) (hospedagem com HTTPS, backups e limite de tentativas de login).
+**Primeira versão funcional** — API e telas completas (operação, cadastros, administração e histórico), rodando via Docker. Pronta para testes internos e demonstração; antes de uso com clientes reais, veja [Próximos passos](#-próximos-passos) (hospedagem com HTTPS e backups).
 
 > 🚀 **Quer só usar o sistema?** Vá direto para [Como iniciar o projeto](#como-iniciar).
 
@@ -286,7 +286,7 @@ Todas as rotas exigem o header `Authorization: Bearer <token>`, exceto as marcad
 | Método | Rota | Acesso | Descrição |
 |---|---|---|---|
 | GET | `/api/health` | público | Status da API e do banco |
-| POST | `/api/auth/login` | público | `{ email, senha }` → `{ accessToken, usuario }` |
+| POST | `/api/auth/login` | público | `{ email, senha }` → `{ accessToken, usuario }`; 5 senhas erradas → `429` por 15 min |
 | GET | `/api/auth/me` | logado | Dados do usuário do token |
 | GET | `/api/usuarios` | admin | Lista usuários |
 | GET | `/api/usuarios/:id` | admin | Detalha um usuário |
@@ -393,10 +393,11 @@ Para parar, `Ctrl + C`. Outros atalhos da raiz:
 | `JWT_EXPIRES_IN` | não | Validade do login (padrão `8h`; ex.: `30m`, `1d`) |
 | `PORT` | não | Porta da API (padrão `3000`) |
 | `CORS_ORIGIN` | não | Origens liberadas, separadas por vírgula (padrão `http://localhost:5173`) |
+| `PROXIES_CONFIAVEIS` | não | Quantos proxies há na frente da API, para saber o IP de quem faz login (padrão `0`; no Docker, `1`) |
 | `SEED_ADMIN_EMAIL` / `SEED_ADMIN_SENHA` | só para o seed | Administrador criado por `npm run prisma:seed` |
 | `ADMIN_EMAIL` / `ADMIN_SENHA` | não | Primeiro administrador, criado ao iniciar se não houver nenhum usuário |
 
-**`devops/.env`** (sistema completo no Docker) — modelo em `devops/.env.example`: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_SENHA` (e opcionalmente `JWT_EXPIRES_IN`, `CORS_ORIGIN` e `FRONTEND_PORTA` — porta do site, padrão 8080).
+**`devops/.env`** (sistema completo no Docker) — modelo em `devops/.env.example`: `POSTGRES_USER`, `POSTGRES_PASSWORD`, `POSTGRES_DB`, `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_SENHA` (e opcionalmente `JWT_EXPIRES_IN`, `CORS_ORIGIN`, `PROXIES_CONFIAVEIS` e `FRONTEND_PORTA` — porta do site, padrão 8080).
 
 Os arquivos `.env` têm segredos e **não vão para o Git**.
 
@@ -458,6 +459,7 @@ O schema completo está em `backend/prisma/schema.prisma`.
 | `docker: command not found` ou "Cannot connect to the Docker daemon" | Abra o **Docker Desktop** e espere "Engine running" |
 | API não sobe no Docker, log com "authentication failed" | A senha em `devops/.env` difere da usada quando o banco foi criado — veja o aviso em *Como iniciar o projeto* |
 | API não sobe: "JWT_SECRET não definida" ou "pelo menos 32 caracteres" | Preencha `JWT_SECRET` no `.env` com um segredo longo |
+| "Muitas tentativas de login" | Espere o tempo indicado (ou reinicie a API, que zera a contagem) |
 | Login recusado com o `ADMIN_EMAIL` do `.env` | O banco já tinha usuários, então o primeiro administrador não foi criado — use um usuário existente |
 | Esqueci a senha / nenhuma senha funciona | Redefina pelo banco: veja [Acesso e senhas](#acesso-e-senhas) |
 | `npm run dev` na pasta raiz: "Could not read package.json" | Rode `npm install` na raiz primeiro (o `package.json` da raiz existe a partir da PR #21; faça `git pull`) |
@@ -494,7 +496,7 @@ O workflow `.github/workflows/ci.yml` roda a cada `push` ou `pull request` na br
 - [x] Mensalistas (contratos, mensalidade no caixa, carência e cobrança avulsa em atraso)
 
 **Preparação para produção**
-- [ ] Limite de tentativas de login
+- [x] Limite de tentativas de login (por email + IP e por IP)
 - [ ] Backup automático do banco (com restauração testada)
 - [ ] Cabeçalhos de segurança no nginx e logs da API
 
